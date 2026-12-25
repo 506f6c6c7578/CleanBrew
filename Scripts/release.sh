@@ -36,14 +36,14 @@ public_key="$(plutil -extract SUPublicEDKey raw "$info")"
     fail "La clé de signature ne correspond pas à Info.plist. Lancez Scripts/setup-updates.sh."
 
 /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $version" -c "Set :CFBundleVersion $version" "$info"
-"$root/Scripts/build-app.sh"
+"$root/Scripts/build-dmg.sh"
 if codesign --display --verbose=2 "$root/build/CleanBrew.app" 2>&1 | grep -q '^Authority=.*@'; then
     fail "Ce certificat contient une adresse e-mail, qui deviendrait publique. Lancez Scripts/create-certificate.sh."
 fi
 
 rm -rf "$staging"
 mkdir -p "$staging"
-ditto -c -k --sequesterRsrc --keepParent "$root/build/CleanBrew.app" "$staging/CleanBrew-$version.zip"
+mv "$root/build/CleanBrew.dmg" "$staging/CleanBrew-$version.dmg"
 cp "$notes" "$staging/CleanBrew-$version.md"
 "$tools/generate_appcast" --embed-release-notes --maximum-deltas 0 \
     --download-url-prefix "https://github.com/$repository/releases/download/v$version/" "$staging"
@@ -54,7 +54,7 @@ if [[ -n "$(git -C "$root" status --porcelain -- "$info" "$notes")" ]]; then
 fi
 git -C "$root" push origin HEAD
 
-gh release create "v$version" "$staging/CleanBrew-$version.zip" "$staging/appcast.xml" \
+gh release create "v$version" "$staging/CleanBrew-$version.dmg" "$staging/appcast.xml" \
     --repo "$repository" --target "$(git -C "$root" rev-parse HEAD)" --title "CleanBrew $version" --notes-file "$notes"
 
 echo "Version $version publiée."

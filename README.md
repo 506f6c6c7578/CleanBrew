@@ -39,8 +39,8 @@ retrouve, explique pourquoi chaque fichier est concerné et vous laisse décider
 
 CleanBrew demande macOS 14 ou plus récent et un Mac Apple Silicon.
 
-1. Téléchargez le fichier `.zip` de la [dernière version](https://github.com/506f6c6c7578/CleanBrew/releases/latest).
-2. Ouvrez-le, puis glissez **CleanBrew** dans le dossier **Applications**.
+1. Téléchargez le fichier `.dmg` de la [dernière version](https://github.com/506f6c6c7578/CleanBrew/releases/latest).
+2. Ouvrez-le, puis glissez **CleanBrew** sur le dossier **Applications**.
 3. Ouvrez CleanBrew. macOS bloque ce premier lancement, car l'application n'est pas notariée par Apple.
 4. Allez dans **Réglages Système > Confidentialité et sécurité**, puis cliquez sur **Ouvrir quand même**.
 

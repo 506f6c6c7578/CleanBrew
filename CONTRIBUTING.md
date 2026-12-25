@@ -20,7 +20,8 @@ Scripts/create-certificate.sh
 CODESIGN_IDENTITY="CleanBrew" Scripts/build-app.sh
 ```
 
-`Scripts/install.sh` construit l'application et la copie dans `/Applications`.
+`Scripts/install.sh` construit l'application et la copie dans `/Applications`. `Scripts/build-dmg.sh` crée l'image disque
+`build/CleanBrew.dmg`.
 
 ## Tester
 
@@ -61,5 +62,6 @@ toute mise à jour.
 CODESIGN_IDENTITY="CleanBrew" Scripts/release.sh <version>
 ```
 
-Le script change le numéro de version, construit et signe l'application, enregistre et envoie la version dans git, puis crée la
-release GitHub. Seule une version publiée ainsi est proposée aux utilisateurs : un commit ou un push ne déclenche rien.
+Le script change le numéro de version, construit et signe l'application, crée son image disque, enregistre et envoie la version
+dans git, puis crée la release GitHub. Tout se passe sur votre Mac, sans GitHub Actions. Seule une version publiée ainsi est
+proposée aux utilisateurs : un commit ou un push ne déclenche rien.
