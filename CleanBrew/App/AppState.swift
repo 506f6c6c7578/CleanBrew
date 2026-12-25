@@ -1,0 +1,321 @@
+import AppKit
+import CleanBrewCore
+import Observation
+
+enum AppSection: String, CaseIterable, Identifiable {
+    case applications
+    case homebrew
+    case maintenance
+    case settings
+
+    var id: Self { self }
+
+    var title: String {
+        switch self {
+        case .applications: "Applications"
+        case .homebrew: "Homebrew"
+        case .maintenance: "Orphelins et démarrage"
+        case .settings: "Réglages"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .applications: "square.grid.2x2"
+        case .homebrew: "mug"
+        case .maintenance: "wand.and.stars"
+        case .settings: "gearshape"
+        }
+    }
+}
+
+struct AlertContent: Identifiable {
+    let id = UUID()
+    let title: String
+    let message: String
+}
+
+@MainActor
+@Observable
+final class AppState {
+    let settings: SettingsStore
+    let console = BrewConsole()
+    let updates = UpdateController()
+
+    var section: AppSection = .applications
+    var alert: AlertContent?
+    var target: ResidualsModel?
+    var isShowingAccessGuide = false
+    var releaseNotes: ReleaseNotes?
+    private(set) var inventory = BrewInventory.empty
+    private(set) var catalog = AppCatalog.empty
+    private(set) var applications: [InstalledApp] = []
+    private(set) var removedApplications: [InstalledApp] = []
+    private(set) var hasFullDiskAccess = false
+    private(set) var isLoading = false
+    private(set) var activity: Activity?
+
+    @ObservationIgnored let runtime: any ApplicationRuntime = SystemApplicationRuntime()
+    @ObservationIgnored let brew: HomebrewService
+    @ObservationIgnored let journal: OperationJournal
+    @ObservationIgnored let launchItems = LaunchItemService()
+    @ObservationIgnored private let cleaner: SafeCleanerService
+    @ObservationIgnored private let uninstaller: UninstallService
+    @ObservationIgnored private let discovery = AppDiscoveryService()
+    @ObservationIgnored private let permissions = PermissionManager()
+    @ObservationIgnored private let notifier = RemovalNotifier()
+    @ObservationIgnored private var watcher: ApplicationWatcher?
+    @ObservationIgnored private var sizeTask: Task<Void, Never>?
+    @ObservationIgnored private var showMainWindow: (() -> Void)?
+    @ObservationIgnored private var refreshTask: Task<Void, Never>?
+
+    init(settings: SettingsStore = SettingsStore()) {
+        self.settings = settings
+        brew = HomebrewService(askpass: Bundle.main.url(forResource: "askpass", withExtension: "sh"))
+        journal = OperationJournal(fileURL: OperationJournal.defaultURL())
+        cleaner = SafeCleanerService(trash: SystemTrash(), journal: journal)
+        uninstaller = UninstallService(
+            brew: brew,
+            cleaner: cleaner,
+            journal: journal,
+            launchItems: launchItems,
+            runtime: runtime
+        )
+    }
+
+    var safety: SafetyGuard { SafetyGuard(exclusions: settings.exclusions) }
+    var isCleaning: Bool { activity != nil }
+    var isBusy: Bool { isCleaning || console.isRunning }
+    var isBrewInstalled: Bool { brew.executable != nil }
+
+    var needsFullDiskAccess: Bool { !hasFullDiskAccess && !catalog.applications.isEmpty }
+
+    var artifactScanner: ArtifactScanner {
+        ArtifactScanner(safety: safety, runtime: runtime, hasFullDiskAccess: hasFullDiskAccess)
+    }
+
+    var orphanDetector: OrphanDetector {
+        OrphanDetector(safety: safety, runtime: runtime, hasFullDiskAccess: hasFullDiskAccess)
+    }
+
+    func activate(showMainWindow: @escaping () -> Void) async {
+        guard self.showMainWindow == nil else { return }
+        self.showMainWindow = showMainWindow
+        notifier.activate { [weak self] in self?.reviewFirstRemoval() }
+        await refresh()
+        updateWatcher()
+    }
+
+    func refresh() async {
+        if let refreshTask { return await refreshTask.value }
+        let task = Task {
+            await reload()
+            refreshTask = nil
+        }
+        refreshTask = task
+        await task.value
+    }
+
+    func loadIfNeeded() async {
+        if catalog.applications.isEmpty { await refresh() }
+    }
+
+    func openMainWindow() {
+        showMainWindow?()
+        showUnseenReleaseNotes()
+    }
+
+    func startUpdates() {
+        updates.start { [weak self] in
+            self?.canRestartUnattended ?? false
+        } notify: { [notifier] version in
+            notifier.notifyUpdate(version: version)
+        }
+    }
+
+    func acceptUpdateOffer() {
+        if case .available = updates.offer { openMainWindow() }
+        updates.acceptOffer()
+    }
+
+    func showUnseenReleaseNotes() {
+        if let notes = updates.takeUnseenReleaseNotes() { releaseNotes = notes }
+    }
+
+    func testNotification() async -> Bool {
+        guard await notifier.requestAuthorization() else { return false }
+        notifier.notifyTest()
+        return true
+    }
+
+    func updatePermissions() {
+        hasFullDiskAccess = permissions.hasFullDiskAccess()
+    }
+
+    func relaunch() {
+        let configuration = NSWorkspace.OpenConfiguration()
+        configuration.createsNewApplicationInstance = true
+        Task {
+            do {
+                _ = try await NSWorkspace.shared.openApplication(at: Bundle.main.bundleURL, configuration: configuration)
+                NSApplication.shared.terminate(nil)
+            } catch {
+                report(error)
+            }
+        }
+    }
+
+    func updateWatcher() {
+        watcher?.stop()
+        watcher = nil
+        guard settings.watchesRemovals else { return }
+        Task { await notifier.requestAuthorization() }
+        let folders = FileSystemLayout.system.applicationDirectories
+            + catalog.applications.map { $0.identity.bundleURL.deletingLastPathComponent() }
+        let watcher = ApplicationWatcher(directories: Array(Set(folders.map(\.path))).map { URL(filePath: $0) }) { [weak self] in
+            await self?.detectRemovals()
+        }
+        watcher.start()
+        self.watcher = watcher
+    }
+
+    func review(_ app: InstalledApp, isRemoved: Bool) {
+        section = .applications
+        target = ResidualsModel(app: app, isApplicationRemoved: isRemoved, state: self)
+    }
+
+    func reviewRemoval(_ app: InstalledApp) {
+        review(app, isRemoved: true)
+        openMainWindow()
+    }
+
+    func acknowledgeRemoval(of app: InstalledApp) {
+        removedApplications.removeAll { $0.id == app.id }
+    }
+
+    func dismissRemoval(of app: InstalledApp) {
+        acknowledgeRemoval(of: app)
+        if target?.app.id == app.id { target = nil }
+    }
+
+    func clean(_ files: [CleanableFile], origin: String) async -> [CleaningOutcome]? {
+        await perform(Activity(title: settings.isDryRun ? "Simulation en cours..." : "Mise à la Corbeille...")) {
+            try await self.cleaner.clean(files, origin: origin, safety: self.safety, dryRun: self.settings.isDryRun)
+        }
+    }
+
+    func uninstall(_ request: UninstallRequest) async -> [CleaningOutcome]? {
+        let console = console
+        let title = settings.isDryRun ? "Simulation en cours..." : "Suppression de \(request.app.displayName)..."
+        return await perform(Activity(title: title)) {
+            let outcomes = try await self.uninstaller.uninstall(
+                request,
+                safety: self.safety,
+                options: self.settings.cleaningOptions
+            ) { line in
+                await console.append(line)
+                await self.describeActivity(line)
+            }
+            if !self.settings.isDryRun {
+                self.describeActivity("Actualisation de la liste")
+                await self.refreshAfterChange()
+            }
+            return outcomes
+        }
+    }
+
+    func restore(_ entry: JournalEntry) async {
+        await perform(Activity(title: "Restauration en cours...")) {
+            try await self.cleaner.restore(entry, safety: self.safety)
+            await self.refreshAfterChange()
+        }
+    }
+
+    func perform(_ actions: [BrewAction]) {
+        let dryRun = settings.isDryRun
+        console.start { [brew, console] in
+            defer { Task { await self.refreshAfterChange() } }
+            for action in actions {
+                try await brew.perform(action, dryRun: dryRun) { line in await console.append(line) }
+            }
+        }
+    }
+
+    func report(_ error: any Error, title: String = "Opération impossible") {
+        alert = AlertContent(title: title, message: error.localizedDescription)
+    }
+
+    private var canRestartUnattended: Bool {
+        NSApplication.shared.isInMenuBar && !isBusy && !isLoading && removedApplications.isEmpty
+    }
+
+    private func refreshAfterChange() async {
+        await refreshTask?.value
+        await refresh()
+    }
+
+    private func describeActivity(_ detail: String) {
+        activity?.detail = detail
+    }
+
+    @discardableResult
+    private func perform<Result: Sendable>(
+        _ activity: Activity,
+        _ operation: @MainActor () async throws -> Result
+    ) async -> Result? {
+        guard !isCleaning else { return nil }
+        self.activity = activity
+        defer { self.activity = nil }
+        do {
+            return try await operation()
+        } catch {
+            report(error)
+            return nil
+        }
+    }
+
+    private func reload() async {
+        isLoading = true
+        defer { isLoading = false }
+        updatePermissions()
+        if isBrewInstalled {
+            do { inventory = try await brew.inventory() } catch { report(error, title: "Inventaire Homebrew indisponible") }
+        }
+        catalog = await discovery.catalog(brew: inventory)
+        let knownSizes = Dictionary(applications.map { ($0.id, $0) }) { first, _ in first }
+        applications = catalog.applications.map { app in
+            var app = app
+            if let known = knownSizes[app.id], known.version == app.version { app.size = known.size }
+            return app
+        }
+        removedApplications.removeAll { removed in catalog.applications.contains { $0.id == removed.id } }
+        measureApplications()
+    }
+
+    private func measureApplications() {
+        sizeTask?.cancel()
+        let pending = applications.filter { $0.size == nil }.map(\.identity.bundleURL)
+        sizeTask = Task { [weak self] in
+            for url in pending {
+                let size = await Task.detached(priority: .utility) { FileInspector.size(of: url) }.value
+                guard !Task.isCancelled, let self else { return }
+                guard let index = applications.firstIndex(where: { $0.id == url.path }) else { continue }
+                applications[index].size = size
+            }
+        }
+    }
+
+    private func detectRemovals() async {
+        guard !isBusy else { return }
+        let removed = ApplicationWatcher.removedApplications(among: catalog.applications, runtime: runtime)
+        await refresh()
+        for app in removed where !removedApplications.contains(where: { $0.id == app.id }) {
+            removedApplications.append(app)
+            notifier.notifyRemoval(of: app.identity.displayName)
+        }
+    }
+
+    private func reviewFirstRemoval() {
+        if let app = removedApplications.first { reviewRemoval(app) } else { openMainWindow() }
+    }
+}
