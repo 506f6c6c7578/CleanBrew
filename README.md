@@ -4,9 +4,9 @@
 
 # Nucleus
 
-**Désinstallez proprement vos applications Mac et gérez Homebrew, sans ligne de commande.**
+**Désinstallez proprement vos applications, libérez de l'espace, gérez Homebrew et contrôlez la sécurité de votre Mac.**
 
-[![Dernière version](https://img.shields.io/github/v/release/506f6c6c7578/Nucleus?label=version&color=e08a3c)](https://github.com/506f6c6c7578/Nucleus/releases/latest)
+[![Dernière version](https://img.shields.io/github/v/release/506f6c6c7578/Nucleus?label=version&color=6d28d9)](https://github.com/506f6c6c7578/Nucleus/releases/latest)
 ![macOS 14 ou plus récent](https://img.shields.io/badge/macOS-14%2B-555?logo=apple)
 ![Swift 6](https://img.shields.io/badge/Swift-6-f05138?logo=swift&logoColor=white)
 [![Licence MIT](https://img.shields.io/badge/licence-MIT-3a7bd5)](LICENSE)
@@ -23,17 +23,64 @@
 </div>
 
 Mettre une application à la Corbeille laisse souvent des caches, des réglages et des programmes de démarrage. Nucleus les
-retrouve, explique pourquoi chaque fichier est concerné et vous laisse décider.
+retrouve, explique pourquoi chaque fichier est concerné et vous laisse décider. Il réunit aussi, dans une seule application
+native, l'entretien du disque, Homebrew et le contrôle des autorisations.
 
 ## Fonctionnalités
 
-- **Désinstallation complète** : l'application et ses fichiers résiduels, classés par niveau de certitude.
-- **Homebrew en interface graphique** : applications, outils, services, mises à jour, diagnostic et nettoyage du cache.
-- **Orphelins** : les fichiers laissés par des applications déjà supprimées.
-- **Démarrage et caches** : ce qui se lance avec votre Mac et ce qui prend de la place.
-- **Surveillance** : Nucleus propose un nettoyage quand vous supprimez une application depuis le Finder.
-- **Historique** : ce que Nucleus a mis à la Corbeille peut être restauré tant qu'elle n'est pas vidée.
-- **Mises à jour intégrées** : vérifiées à chaque lancement, puis installées en un clic ou automatiquement.
+### Applications
+
+| Section | Ce qu'elle fait |
+| --- | --- |
+| **Désinstalleur** | Supprime une application et ses fichiers résiduels, classés par niveau de certitude |
+| **Fichiers orphelins** | Retrouve ce qu'ont laissé des applications déjà supprimées |
+| **Associations** | Choisit l'application qui ouvre chaque type de fichier et répare le menu « Ouvrir avec » |
+
+### Système et démarrage
+
+| Section | Ce qu'elle fait |
+| --- | --- |
+| **Éléments de démarrage** | Désactive ou supprime ce qui se lance en arrière-plan |
+| **Extensions et plugins** | Liste les modules ajoutés au Finder, à Safari, à Coup d'œil ou au système |
+| **Caches et espace disque** | Nettoie les caches des applications, de Xcode, npm, pnpm, pip, Cargo, Go ou Gradle, et ceux de Docker |
+
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/storage-dark.png">
+  <img src="docs/images/storage-light.png" width="860" alt="Caches des outils de développement et espace utilisé par Docker">
+</picture>
+
+</div>
+
+### Homebrew
+
+| Section | Ce qu'elle fait |
+| --- | --- |
+| **Paquets et casks** | Installe, met à jour et désinstalle, sans ligne de commande |
+| **Dépendances** | Montre pourquoi un paquet est installé et ce qui en a besoin |
+| **Services et dépôts** | Démarre et arrête les services, ajoute et retire les dépôts tiers |
+| **Profils** | Exporte et importe un `Brewfile` pour retrouver vos logiciels sur un autre Mac |
+
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/dependencies-dark.png">
+  <img src="docs/images/dependencies-light.png" width="860" alt="Paquets Homebrew qui dépendent d'openssl">
+</picture>
+
+</div>
+
+### Sécurité et audit
+
+| Section | Ce qu'elle fait |
+| --- | --- |
+| **Confidentialité** | Montre quelles applications ont accès au disque, à l'écran ou au clavier |
+| **Signatures** | Identifie l'éditeur de chaque application et vérifie que ses fichiers n'ont pas été modifiés |
+| **Historique et quarantaine** | Restaure ce que Nucleus a mis à la Corbeille et montre l'origine des fichiers téléchargés |
+
+Avec `⌘K`, vous trouvez une section, une application ou un paquet. Depuis la barre des menus, Nucleus propose un nettoyage
+quand vous supprimez une application dans le Finder.
 
 ## Installation
 
@@ -44,13 +91,15 @@ Nucleus demande macOS 14 ou plus récent et un Mac Apple Silicon.
 3. Ouvrez Nucleus. macOS bloque ce premier lancement, car l'application n'est pas notariée par Apple.
 4. Allez dans **Réglages Système > Confidentialité et sécurité**, puis cliquez sur **Ouvrir quand même**.
 
-Homebrew est facultatif. Sans lui, seule la section Homebrew est indisponible.
+Homebrew et Docker sont facultatifs. Sans eux, seules leurs fonctions sont indisponibles.
 
 ### Autorisations
 
+Elles sont toutes facultatives.
+
 | Autorisation | Utilité |
 | --- | --- |
-| Accès complet au disque | Mesurer et nettoyer les conteneurs d'applications |
+| Accès complet au disque | Nettoyer les conteneurs d'applications et lire les autorisations accordées |
 | Automatisation | Laisser Homebrew fermer une application pendant sa désinstallation |
 | Notifications | Signaler une application supprimée depuis le Finder ou une mise à jour de Nucleus |
 
@@ -58,13 +107,25 @@ Homebrew est facultatif. Sans lui, seule la section Homebrew est indisponible.
 
 Nucleus supprime des fichiers : la prudence passe avant l'exhaustivité.
 
-- **Vous gardez le contrôle.** Vos fichiers ne sont jamais supprimés sans confirmation. Un mode simulation
-  montre le résultat sans rien modifier.
-- **Tout passe par la Corbeille.** Seule exception : Homebrew supprime définitivement ses paquets et son cache.
-- **Les fichiers partagés sont protégés.** Un fichier utilisé par une autre application est verrouillé ou masqué.
-- **Chaque chemin est vérifié deux fois**, à l'analyse puis juste avant la suppression.
-- **Les mises à jour sont signées.** Une version modifiée est refusée avant même d'être ouverte.
-- **Aucune télémétrie.** Nucleus ne collecte aucune donnée.
+**Avant une suppression**
+
+- Rien n'est supprimé sans votre confirmation, et un mode simulation montre le résultat sans rien modifier.
+- Chaque chemin est vérifié deux fois, à l'analyse puis juste avant l'action.
+- Un fichier utilisé par une autre application est verrouillé ou masqué.
+- Le nettoyage des outils de développement se limite à une liste fixe de caches. Vos projets n'en font jamais partie.
+
+**Pendant une suppression**
+
+- Vos fichiers vont dans la Corbeille et peuvent être restaurés tant qu'elle n'est pas vidée.
+- Homebrew et Docker suppriment définitivement ce que vous leur demandez de nettoyer. Les volumes Docker sont affichés,
+  jamais supprimés.
+
+**Le reste du temps**
+
+- Les autorisations, les signatures et la quarantaine sont lues, jamais modifiées.
+- Un `Brewfile` peut contenir du code. Nucleus refuse toute ligne qui n'est pas une simple déclaration de paquet.
+- Les mises à jour sont signées. Une version modifiée est refusée avant même d'être ouverte.
+- Aucune donnée n'est collectée. Nucleus ne contacte que GitHub, pour chercher ses mises à jour.
 
 ### Comment un fichier est reconnu
 
@@ -90,4 +151,4 @@ Les idées, rapports de bugs et contributions sont les bienvenus dans les
 ## Licence
 
 Nucleus est distribué sous [licence MIT](LICENSE). Les mises à jour utilisent [Sparkle](https://sparkle-project.org), dont
-la licence est incluse dans l'application. Nucleus n'est pas affilié à Homebrew.
+la licence est incluse dans l'application. Nucleus n'est affilié ni à Homebrew, ni à Docker, ni à Apple.

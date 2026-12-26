@@ -24,20 +24,20 @@ struct FullDiskAccessGuide: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(16)
-            .background(.quaternary.opacity(0.5), in: .rect(cornerRadius: 10))
+            .card()
             HStack {
                 Button("Plus tard", role: .cancel) { dismiss() }.keyboardShortcut(.cancelAction)
                 Spacer()
                 Button("Relancer Nucleus", action: state.relaunch)
-                Button("Ouvrir les réglages") { PermissionManager.fullDiskAccessSettings.map { openURL($0) } }
-                    .buttonStyle(.borderedProminent)
+                Button("Ouvrir les réglages") { PrivacyPermission.fullDiskAccess.settingsURL.map { openURL($0) } }
+                    .prominent()
                     .keyboardShortcut(.defaultAction)
             }
         }
         .padding(24)
         .frame(width: 480)
         .task {
-            while !Task.isCancelled, state.needsFullDiskAccess {
+            while !Task.isCancelled, !state.hasFullDiskAccess {
                 try? await Task.sleep(for: .seconds(1))
                 state.updatePermissions()
             }
@@ -50,7 +50,7 @@ struct FullDiskAccessGuide: View {
             Text(number, format: .number)
                 .font(.callout.weight(.semibold))
                 .frame(width: 22, height: 22)
-                .background(.tint.opacity(0.2), in: .circle)
+                .background(.brand.opacity(0.2), in: .circle)
             Text(text).fixedSize(horizontal: false, vertical: true)
         }
     }

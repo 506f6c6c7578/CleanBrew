@@ -11,7 +11,6 @@ struct UninstallCompletion {
 
 struct UninstallCompletionView: View {
     @Environment(AppState.self) private var state
-    @AppStorage(SettingsTab.storageKey) private var settingsTab = SettingsTab.general
 
     let completion: UninstallCompletion
     let onClose: () -> Void
@@ -22,7 +21,7 @@ struct UninstallCompletionView: View {
             Image(systemName: hasProblems ? "exclamationmark.triangle.fill" : "checkmark.circle.fill")
                 .font(.system(size: 56))
                 .symbolRenderingMode(.hierarchical)
-                .foregroundStyle(hasProblems ? .orange : .green)
+                .foregroundStyle(hasProblems ? .caution : .safe)
                 .accessibilityHidden(true)
             VStack(spacing: 6) {
                 Text(title).font(.title2.weight(.semibold))
@@ -35,21 +34,21 @@ struct UninstallCompletionView: View {
                 metric(completion.removedSize.formatted(.byteCount(style: .file)), "Taille mesurée")
             }
             .padding(.vertical, 14)
-            .background(.quaternary.opacity(0.5), in: .rect(cornerRadius: 12))
+            .card(cornerRadius: 12)
             if hasProblems {
                 VStack(alignment: .leading, spacing: 10) {
                     Text("Éléments conservés").font(.headline)
                     ProblemList(problems: completion.outcomes.problems)
                 }
                 .padding(14)
-                .background(.quaternary.opacity(0.5), in: .rect(cornerRadius: 12))
+                .card(cornerRadius: 12)
             }
             Spacer(minLength: 0)
             HStack {
                 Button("Voir l'historique", action: showHistory)
                 Spacer()
                 Button("Terminé", action: onClose)
-                    .buttonStyle(.borderedProminent)
+                    .prominent()
                     .keyboardShortcut(.defaultAction)
             }
             .controlSize(.large)
@@ -84,8 +83,7 @@ struct UninstallCompletionView: View {
     }
 
     private func showHistory() {
-        settingsTab = .history
-        state.section = .settings
+        state.section = .activity
         onClose()
     }
 }

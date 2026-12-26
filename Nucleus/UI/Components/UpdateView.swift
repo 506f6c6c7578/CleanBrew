@@ -27,7 +27,7 @@ struct UpdateView: View {
                 Spacer()
                 Button("Plus tard", role: .cancel, action: presenter.postpone).keyboardShortcut(.cancelAction)
                 Button("Installer et redémarrer", action: presenter.install)
-                    .buttonStyle(.borderedProminent)
+                    .prominent()
                     .keyboardShortcut(.defaultAction)
                     .disabled(state.isBusy)
                     .help(state.isBusy ? "Disponible à la fin de l'opération en cours" : "")
@@ -62,5 +62,6 @@ private struct UpdateProgress: View {
             Text(title).font(.callout).foregroundStyle(.secondary)
         }
         .progressViewStyle(.linear)
+        .tint(.brand)
     }
 }

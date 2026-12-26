@@ -1,57 +1,62 @@
 import NucleusCore
 import SwiftUI
 
-struct HomebrewView: View {
-    private enum Tab: String, CaseIterable, Identifiable {
-        case casks = "Applications"
-        case formulae = "Outils"
-        case services = "Services"
-        case updates = "Mises à jour"
+enum PackageTab: String, CaseIterable, Identifiable {
+    case casks = "Applications"
+    case formulae = "Outils"
+    case updates = "Mises à jour"
 
-        var id: Self { self }
+    var id: Self { self }
 
-        var explanation: String {
-            switch self {
-            case .casks: "Applications avec interface installées par Homebrew, qui les appelle « casks »."
-            case .formulae: "Outils en ligne de commande et leurs dépendances. Homebrew les appelle « formulae »."
-            case .services: "Programmes d'arrière-plan fournis par vos outils, par exemple une base de données."
-            case .updates: "Une version plus récente de ces paquets est disponible."
-            }
+    var explanation: String {
+        switch self {
+        case .casks: "Applications avec interface installées par Homebrew, qui les appelle « casks »."
+        case .formulae: "Outils en ligne de commande et leurs dépendances. Homebrew les appelle « formulae »."
+        case .updates: "Une version plus récente de ces paquets est disponible."
         }
     }
+}
 
+struct PackagesView: View {
     @Environment(AppState.self) private var state
-    @AppStorage("homebrewTab") private var tab = Tab.casks
-    @State private var search = ""
     @State private var isConfirmingMaintenance = false
+    @State private var isInstalling = false
+    @State private var newPackage = ""
+
+    private var tab: PackageTab { state.packageTab }
+    private var search: String { state.packageSearch }
 
     var body: some View {
-        if state.isBrewInstalled {
-            VStack(spacing: 0) {
-                SectionBar(tabs: Tab.allCases, selection: $tab, title: title) {
-                    Button("Tout mettre à jour et nettoyer...") { isConfirmingMaintenance = true }
-                        .buttonStyle(.borderedProminent)
-                        .disabled(state.isBusy)
-                }
-                list
-                    .frame(maxHeight: .infinity)
-                    .loading(state.isLoading ? Activity(title: "Lecture de Homebrew...") : nil)
-                ConsoleView(console: state.console)
+        @Bindable var state = state
+
+        VStack(spacing: 0) {
+            SectionBar(tabs: PackageTab.allCases, selection: $state.packageTab, title: title) {
+                Button("Installer...") { isInstalling = true }
+                    .disabled(state.isBusy)
+                Button("Tout mettre à jour et nettoyer...") { isConfirmingMaintenance = true }
+                    .prominent()
+                    .disabled(state.isBusy)
             }
-            .searchable(text: $search, prompt: "Nom du paquet")
-            .toolbar { toolbar }
-            .confirmationDialog("Tout mettre à jour et nettoyer ?", isPresented: $isConfirmingMaintenance) {
-                Button("Mettre à jour et nettoyer") { state.perform([.update, .upgradeAll, .cleanup]) }
-                Button("Annuler", role: .cancel) {}
-            } message: {
-                Text("Homebrew recherchera les nouvelles versions, mettra à jour tous les paquets, puis videra son cache.")
-            }
-        } else {
-            EmptyStateView(
-                title: "Homebrew est introuvable",
-                symbol: "mug",
-                message: "Installez Homebrew depuis brew.sh, puis actualisez."
-            )
+            list
+                .frame(maxHeight: .infinity)
+                .slides(along: .horizontal, position: tab.position)
+                .loading(state.isLoading ? Activity(title: "Lecture de Homebrew...") : nil)
+        }
+        .searchable(text: $state.packageSearch, prompt: "Nom du paquet")
+        .toolbar { toolbar }
+        .confirmationDialog("Tout mettre à jour et nettoyer ?", isPresented: $isConfirmingMaintenance) {
+            Button("Mettre à jour et nettoyer") { state.perform([.update, .upgradeAll, .cleanup]) }
+            Button("Annuler", role: .cancel) {}
+        } message: {
+            Text("Homebrew recherchera les nouvelles versions, mettra à jour tous les paquets, puis videra son cache.")
+        }
+        .alert("Installer un paquet", isPresented: $isInstalling) {
+            TextField("Nom exact, par exemple firefox", text: $newPackage)
+            Button("Application") { install(.cask) }
+            Button("Outil") { install(.formula) }
+            Button("Annuler", role: .cancel) { newPackage = "" }
+        } message: {
+            Text("Indiquez le nom utilisé par Homebrew, visible sur formulae.brew.sh.")
         }
     }
 
@@ -61,7 +66,6 @@ struct HomebrewView: View {
         case .casks: packageList(state.inventory.casks)
         case .formulae: packageList(state.inventory.formulae)
         case .updates: packageList(state.inventory.outdated)
-        case .services: ServicesView(explanation: tab.explanation, search: $search)
         }
     }
 
@@ -69,7 +73,7 @@ struct HomebrewView: View {
     private func packageList(_ packages: [BrewPackage]) -> some View {
         let matches = filtered(packages)
         if matches.isEmpty, !search.isEmpty {
-            EmptySearchView(search: $search)
+            EmptySearchView(search: Binding { search } set: { state.packageSearch = $0 })
         } else if matches.isEmpty, !state.isLoading {
             EmptyStateView(
                 title: tab == .updates ? "Tout est à jour" : "Aucun paquet",
@@ -96,12 +100,16 @@ struct HomebrewView: View {
         }
     }
 
-    private func title(of tab: Tab) -> String {
+    private func install(_ kind: BrewPackage.Kind) {
+        state.perform([.install(kind, token: newPackage.trimmingCharacters(in: .whitespaces))])
+        newPackage = ""
+    }
+
+    private func title(of tab: PackageTab) -> String {
         switch tab {
         case .casks: "\(tab.rawValue) (\(state.inventory.casks.count))"
         case .formulae: "\(tab.rawValue) (\(state.inventory.formulae.count))"
         case .updates: "\(tab.rawValue) (\(state.inventory.outdated.count))"
-        case .services: tab.rawValue
         }
     }
 
@@ -167,8 +175,8 @@ private struct PackageRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
                     Text(package.name).fontWeight(.medium)
-                    if package.isPinned { Badge(text: "Épinglé", color: .blue) }
-                    if package.isDeprecated { Badge(text: "Obsolète", color: .red) }
+                    if package.isPinned { Badge(text: "Épinglé", color: .brandSoft) }
+                    if package.isDeprecated { Badge(text: "Obsolète", color: .critical) }
                     if !package.isInstalledOnRequest { Badge(text: "Dépendance", color: .secondary) }
                 }
                 if let summary = package.summary {
@@ -178,7 +186,7 @@ private struct PackageRow: View {
             Spacer(minLength: 8)
             Text(package.isOutdated ? "\(package.installedVersion) → \(package.latestVersion)" : package.installedVersion)
                 .font(.callout.monospacedDigit())
-                .foregroundStyle(package.isOutdated ? AnyShapeStyle(.orange) : AnyShapeStyle(.secondary))
+                .foregroundStyle(package.isOutdated ? AnyShapeStyle(.caution) : AnyShapeStyle(.secondary))
                 .lineLimit(1)
             if package.isOutdated, !package.isPinned {
                 Button("Mettre à jour") { state.perform([.upgrade(package)]) }.disabled(state.isBusy)

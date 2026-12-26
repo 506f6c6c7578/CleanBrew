@@ -2,33 +2,6 @@ import AppKit
 import NucleusCore
 import Observation
 
-enum AppSection: String, CaseIterable, Identifiable {
-    case applications
-    case homebrew
-    case maintenance
-    case settings
-
-    var id: Self { self }
-
-    var title: String {
-        switch self {
-        case .applications: "Applications"
-        case .homebrew: "Homebrew"
-        case .maintenance: "Orphelins et démarrage"
-        case .settings: "Réglages"
-        }
-    }
-
-    var symbol: String {
-        switch self {
-        case .applications: "square.grid.2x2"
-        case .homebrew: "mug"
-        case .maintenance: "wand.and.stars"
-        case .settings: "gearshape"
-        }
-    }
-}
-
 struct AlertContent: Identifiable {
     let id = UUID()
     let title: String
@@ -42,7 +15,10 @@ final class AppState {
     let console = BrewConsole()
     let updates = UpdateController()
 
-    var section: AppSection = .applications
+    var section: AppSection = .uninstaller
+    var packageSearch = ""
+    var packageTab = PackageTab.casks
+    var isSearching = false
     var alert: AlertContent?
     var target: ResidualsModel?
     var isShowingAccessGuide = false
@@ -59,6 +35,7 @@ final class AppState {
     @ObservationIgnored let brew: HomebrewService
     @ObservationIgnored let journal: OperationJournal
     @ObservationIgnored let launchItems = LaunchItemService()
+    @ObservationIgnored let docker = DockerService()
     @ObservationIgnored private let cleaner: SafeCleanerService
     @ObservationIgnored private let uninstaller: UninstallService
     @ObservationIgnored private let discovery = AppDiscoveryService()
@@ -180,8 +157,14 @@ final class AppState {
     }
 
     func review(_ app: InstalledApp, isRemoved: Bool) {
-        section = .applications
+        section = .uninstaller
         target = ResidualsModel(app: app, isApplicationRemoved: isRemoved, state: self)
+    }
+
+    func showPackage(_ package: BrewPackage) {
+        packageSearch = package.token
+        packageTab = package.kind == .cask ? .casks : .formulae
+        section = .packages
     }
 
     func reviewRemoval(_ app: InstalledApp) {
@@ -232,12 +215,19 @@ final class AppState {
     }
 
     func perform(_ actions: [BrewAction]) {
+        runHomebrew { brew, dryRun, onLine in
+            for action in actions { try await brew.perform(action, dryRun: dryRun, onLine: onLine) }
+        }
+    }
+
+    func install(_ brewfile: Brewfile) {
+        runHomebrew { brew, dryRun, onLine in try await brew.install(brewfile, dryRun: dryRun, onLine: onLine) }
+    }
+
+    func prune(_ resource: DockerResource) {
         let dryRun = settings.isDryRun
-        console.start { [brew, console] in
-            defer { Task { await self.refreshAfterChange() } }
-            for action in actions {
-                try await brew.perform(action, dryRun: dryRun) { line in await console.append(line) }
-            }
+        console.start { [docker, console] in
+            try await docker.prune(resource, dryRun: dryRun) { line in await console.append(line) }
         }
     }
 
@@ -247,6 +237,16 @@ final class AppState {
 
     private var canRestartUnattended: Bool {
         NSApplication.shared.isInMenuBar && !isBusy && !isLoading && removedApplications.isEmpty
+    }
+
+    private func runHomebrew(
+        _ operation: @escaping @Sendable (HomebrewService, Bool, @escaping @Sendable (String) async -> Void) async throws -> Void
+    ) {
+        let dryRun = settings.isDryRun
+        console.start { [brew, console] in
+            defer { Task { await self.refreshAfterChange() } }
+            try await operation(brew, dryRun) { line in await console.append(line) }
+        }
     }
 
     private func refreshAfterChange() async {

@@ -52,7 +52,7 @@ struct HistoryView: View {
                     Badge(text: entry.status.label, color: entry.status.color)
                 }
                 Text(entry.sourcePath)
-                    .font(.caption)
+                    .font(.technical)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
                     .truncationMode(.middle)
@@ -114,11 +114,11 @@ private extension JournalEntry.Status {
 
     var color: Color {
         switch self {
-        case .trashed: .blue
+        case .trashed: .brandSoft
         case .removedFromTrash: .secondary
-        case .restored: .green
-        case .uninstalledByHomebrew: .orange
-        case .failed: .red
+        case .restored: .safe
+        case .uninstalledByHomebrew: .caution
+        case .failed: .critical
         }
     }
 }

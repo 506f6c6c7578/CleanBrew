@@ -112,7 +112,7 @@ private struct ArtifactDetail: View {
     var body: some View {
         if item.isLocked {
             Label("Conservé, partagé avec \(item.sharedWith.joined(separator: ", "))", systemImage: "lock.fill")
-                .foregroundStyle(.orange)
+                .foregroundStyle(.caution)
         } else {
             Text("\(item.locationName) · \(item.evidence.explanation)")
                 .help("\(item.url.path)\n\(item.evidence.explanation)")

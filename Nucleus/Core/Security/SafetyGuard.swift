@@ -4,6 +4,7 @@ package enum CleaningScope: String, Sendable {
     case application
     case libraryEntry
     case declaredPath
+    case developerCache
 }
 
 package enum SafetyViolation: LocalizedError, Hashable, Sendable {
@@ -147,6 +148,7 @@ package struct SafetyGuard: Sendable {
         case .application: try validateApplicationLocation(path)
         case .libraryEntry: try validateLibraryEntry(path)
         case .declaredPath: try validateDeclaredPath(path)
+        case .developerCache: try validateDeveloperCache(path)
         }
         guard !exclusions.contains(where: { $0.matches(path: path, home: layout.home.path) }) else {
             throw .excludedByUser
@@ -204,6 +206,10 @@ package struct SafetyGuard: Sendable {
               !Self.sharedHomeFolders.contains(relative.joined(separator: "/").lowercased())
         else { throw .protectedEntry }
         try validateNames(relative)
+    }
+
+    private func validateDeveloperCache(_ path: String) throws(SafetyViolation) {
+        guard DeveloperCache.allCases.contains(where: { layout.url(of: $0).path == path }) else { throw .outsideAllowedLocations }
     }
 
     private func validateNames(_ components: [String]) throws(SafetyViolation) {

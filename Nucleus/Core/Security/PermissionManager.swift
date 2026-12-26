@@ -1,10 +1,6 @@
 import Foundation
 
 package struct PermissionManager: Sendable {
-    package static let fullDiskAccessSettings = URL(
-        string: "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Privacy_AllFiles"
-    )
-
     private let protectedPaths: [String]
 
     package init(layout: FileSystemLayout = .system) {

@@ -8,11 +8,11 @@ struct ReleaseNotesView: View {
     var body: some View {
         ReleaseNotesLayout(
             title: "Nouveautés de Nucleus \(notes.version)",
-            subtitle: "La mise à jour a été installée.",
+            subtitle: "Voici ce qui change dans cette version.",
             notes: notes
         ) {
             Button("Continuer") { dismiss() }
-                .buttonStyle(.borderedProminent)
+                .prominent()
                 .keyboardShortcut(.defaultAction)
         }
     }
@@ -41,7 +41,7 @@ struct ReleaseNotesLayout<Footer: View>: View {
             }
             .scrollBounceBehavior(.basedOnSize)
             .frame(height: 200)
-            .background(.quaternary.opacity(0.5), in: .rect(cornerRadius: 10))
+            .card()
             footer
                 .controlSize(.large)
                 .frame(maxWidth: .infinity, minHeight: 40)

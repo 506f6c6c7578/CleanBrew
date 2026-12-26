@@ -1,0 +1,168 @@
+import AppKit
+import NucleusCore
+import SwiftUI
+
+struct GlobalSearchView: View {
+    private struct Match: Identifiable {
+        enum Icon {
+            case symbol(String)
+            case application(URL)
+        }
+
+        let id: String
+        let title: String
+        let subtitle: String
+        let icon: Icon
+        let open: () -> Void
+    }
+
+    private static let maximumMatches = 40
+
+    @Environment(AppState.self) private var state
+    @Environment(\.dismiss) private var dismiss
+    @State private var search = ""
+    @State private var selection: Match.ID?
+    @FocusState private var isFocused: Bool
+
+    var body: some View {
+        let matches = matches
+        VStack(spacing: 0) {
+            HStack(spacing: 10) {
+                Image(systemName: "magnifyingglass").foregroundStyle(.secondary).accessibilityHidden(true)
+                TextField("Section, application ou paquet", text: $search)
+                    .textFieldStyle(.plain)
+                    .focused($isFocused)
+                    .onSubmit { open(matches.first { $0.id == selection } ?? matches.first) }
+                    .onKeyPress(.downArrow) { move(by: 1, in: matches) }
+                    .onKeyPress(.upArrow) { move(by: -1, in: matches) }
+            }
+            .font(.title3)
+            .padding(16)
+            Divider()
+            if matches.isEmpty {
+                EmptySearchView(search: $search)
+            } else {
+                ScrollViewReader { proxy in
+                    List(matches, selection: $selection) { match in
+                        row(for: match).contentShape(.rect).onTapGesture { open(match) }
+                    }
+                    .scrollContentBackground(.hidden)
+                    .onChange(of: selection) { _, id in if let id { proxy.scrollTo(id) } }
+                }
+            }
+            Divider()
+            HStack(spacing: 16) {
+                KeyHint(keys: ["↑", "↓"], action: "Parcourir")
+                KeyHint(keys: ["↩"], action: "Ouvrir")
+                Spacer()
+                KeyHint(keys: ["esc"], action: "Fermer")
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 10)
+        }
+        .frame(width: 560, height: 420)
+        .background(.canvas)
+        .onAppear { isFocused = true }
+        .onChange(of: search) { selection = nil }
+        .onExitCommand { dismiss() }
+        .onOutsideClick { dismiss() }
+    }
+
+    private func row(for match: Match) -> some View {
+        HStack(spacing: 10) {
+            switch match.icon {
+            case let .symbol(name): Image(systemName: name).foregroundStyle(.brandSoft).frame(width: 22)
+            case let .application(url): AppIcon(url: url, length: 22)
+            }
+            Text(match.title)
+            Spacer(minLength: 8)
+            Text(match.subtitle).font(.caption).foregroundStyle(.secondary)
+        }
+        .lineLimit(1)
+        .padding(.vertical, 3)
+    }
+
+    private var matches: [Match] {
+        let sections = AppSection.allCases.map { section in
+            Match(id: "section:\(section.rawValue)", title: section.title, subtitle: "Section", icon: .symbol(section.symbol)) {
+                state.section = section
+            }
+        }
+        guard !search.isEmpty else { return sections }
+        let applications = state.applications.map { app in
+            Match(id: app.id, title: app.identity.displayName, subtitle: "Application", icon: .application(app.identity.bundleURL)) {
+                state.review(app, isRemoved: false)
+            }
+        }
+        let packages = (state.inventory.formulae + state.inventory.casks).map { package in
+            Match(id: package.id, title: package.name, subtitle: "Homebrew", icon: .symbol(AppSection.packages.symbol)) {
+                state.showPackage(package)
+            }
+        }
+        return Array(
+            (sections + applications + packages)
+                .filter { $0.title.localizedStandardContains(search) }
+                .prefix(Self.maximumMatches)
+        )
+    }
+
+    private func move(by offset: Int, in matches: [Match]) -> KeyPress.Result {
+        guard !matches.isEmpty else { return .ignored }
+        let current = matches.firstIndex { $0.id == selection } ?? (offset > 0 ? -1 : 0)
+        selection = matches[min(max(current + offset, 0), matches.count - 1)].id
+        return .handled
+    }
+
+    private func open(_ match: Match?) {
+        guard let match else { return }
+        match.open()
+        dismiss()
+    }
+}
+
+private struct KeyHint: View {
+    let keys: [String]
+    let action: String
+
+    var body: some View {
+        HStack(spacing: 4) {
+            ForEach(keys, id: \.self) { key in
+                Text(key)
+                    .font(.caption.weight(.medium))
+                    .frame(minWidth: 12)
+                    .padding(.horizontal, 5)
+                    .padding(.vertical, 2)
+                    .background(.quaternary, in: .rect(cornerRadius: 5))
+            }
+            Text(action).font(.caption)
+        }
+        .foregroundStyle(.secondary)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+private struct OutsideClickModifier: ViewModifier {
+    @State private var monitor: Any?
+    let action: () -> Void
+
+    func body(content: Content) -> some View {
+        content
+            .onAppear {
+                monitor = NSEvent.addLocalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { event in
+                    guard event.window?.attachedSheet != nil else { return event }
+                    action()
+                    return nil
+                }
+            }
+            .onDisappear {
+                monitor.map(NSEvent.removeMonitor)
+                monitor = nil
+            }
+    }
+}
+
+private extension View {
+    func onOutsideClick(perform action: @escaping () -> Void) -> some View {
+        modifier(OutsideClickModifier(action: action))
+    }
+}

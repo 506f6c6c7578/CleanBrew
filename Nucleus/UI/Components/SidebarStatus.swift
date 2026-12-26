@@ -12,30 +12,34 @@ struct SidebarStatus: View {
                     title: offer.title,
                     message: offer.message,
                     symbol: "arrow.down.circle.fill",
-                    color: .green,
+                    color: .safe,
                     actionTitle: offer.actionTitle,
                     action: state.updates.acceptOffer
                 )
+                .appears(from: .bottom)
             }
             if settings.isDryRun {
                 StatusCard(
                     title: "Mode simulation",
                     message: "Rien ne sera supprimé.",
                     symbol: "eye.fill",
-                    color: .blue,
+                    color: .brandSoft,
                     actionTitle: "Désactiver"
                 ) { settings.isDryRun = false }
+                    .appears(from: .bottom)
             }
             if state.needsFullDiskAccess {
                 StatusCard(
                     title: "Accès au disque limité",
                     message: "Les conteneurs d'apps ne peuvent pas être nettoyés.",
                     symbol: "lock.fill",
-                    color: .orange,
+                    color: .caution,
                     actionTitle: "Autoriser..."
                 ) { state.isShowingAccessGuide = true }
+                    .appears(from: .bottom)
             }
         }
+        .animates([state.updates.offer != nil, settings.isDryRun, state.needsFullDiskAccess])
         .padding(10)
     }
 }
@@ -90,6 +94,6 @@ private struct StatusCard: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(10)
-        .background(.quaternary.opacity(0.5), in: .rect(cornerRadius: 10))
+        .card()
     }
 }

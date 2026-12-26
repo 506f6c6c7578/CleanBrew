@@ -17,6 +17,11 @@ extension OrphanItem: CleanupItem {
     var isLocked: Bool { false }
 }
 
+extension DeveloperCacheItem: CleanupItem {
+    var measuredSize: Int64? { size }
+    var isLocked: Bool { false }
+}
+
 extension CacheItem: CleanupItem {
     var measuredSize: Int64? { size }
     var isLocked: Bool { false }

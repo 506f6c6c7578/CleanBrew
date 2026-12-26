@@ -6,6 +6,7 @@ struct NucleusApp: App {
     @NSApplicationDelegateAdaptor private var delegate: AppDelegate
     @State private var orphans = OrphansModel()
     @State private var caches = CachesModel()
+    @State private var developerCaches = DeveloperCachesModel()
     @State private var launchItems = LaunchItemsModel()
 
     var body: some Scene {
@@ -18,18 +19,27 @@ struct NucleusApp: App {
                 .environment(state.settings)
                 .environment(orphans)
                 .environment(caches)
+                .environment(developerCaches)
                 .environment(launchItems)
                 .activatesState(state)
                 .background { LaunchVeil(delegate: delegate) }
         }
-        .defaultSize(width: 1180, height: 740)
+        .defaultSize(width: 1180, height: 820)
         .commands {
-            CommandGroup(after: .appInfo) {
+            CommandGroup(replacing: .appInfo) {
+                Button("À propos de Nucleus") {
+                    state.section = .about
+                    state.openMainWindow()
+                }
                 UpdateCommand(state: state)
             }
             CommandGroup(replacing: .appSettings) {
                 Button("Réglages...") { state.section = .settings }
                     .keyboardShortcut(",")
+            }
+            CommandGroup(after: .textEditing) {
+                Button("Rechercher partout...") { state.isSearching = true }
+                    .keyboardShortcut("k")
             }
             CommandGroup(after: .toolbar) {
                 Button("Actualiser") { Task { await state.refresh() } }
@@ -42,21 +52,21 @@ struct NucleusApp: App {
             MenuBarContent()
                 .environment(state)
         } label: {
-            Image(systemName: state.removedApplications.isEmpty ? "mug" : "mug.fill")
-                .accessibilityLabel("Nucleus")
-                .activatesState(state)
+            HStack {
+                Image(systemName: "atom").accessibilityLabel("Nucleus")
+                if !state.removedApplications.isEmpty { Text(state.removedApplications.count, format: .number) }
+            }
+            .activatesState(state)
         }
     }
 }
 
 private struct UpdateCommand: View {
-    @AppStorage(SettingsTab.storageKey) private var settingsTab = SettingsTab.general
     let state: AppState
 
     var body: some View {
         Button("Rechercher les mises à jour...") {
-            settingsTab = .general
-            state.section = .settings
+            state.section = .about
             state.openMainWindow()
             state.updates.check()
         }

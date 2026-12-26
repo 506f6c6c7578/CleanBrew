@@ -52,6 +52,22 @@ final class CachesModel {
 
 @MainActor
 @Observable
+final class DeveloperCachesModel {
+    let cleanup = CleanupModel<DeveloperCacheItem>()
+
+    func scan(_ state: AppState) async {
+        cleanup.outcomes = []
+        await cleanup.scan { await DeveloperCacheInventory(safety: state.safety).scan() }
+    }
+
+    func clean(_ state: AppState) async {
+        guard let outcomes = await state.clean(cleanup.selectedFiles, origin: "Caches de développement") else { return }
+        cleanup.apply(outcomes)
+    }
+}
+
+@MainActor
+@Observable
 final class LaunchItemsModel {
     private(set) var items: [LaunchItem] = []
     private(set) var isLoading = false

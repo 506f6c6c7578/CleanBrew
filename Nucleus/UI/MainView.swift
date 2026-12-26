@@ -9,20 +9,42 @@ struct MainView: View {
         @Bindable var presenter = state.updates.presenter
 
         NavigationSplitView {
-            List(AppSection.allCases, selection: Binding { state.section } set: { state.section = $0 ?? state.section }) { section in
-                Label(section.title, systemImage: section.symbol)
-                    .badge(badge(for: section))
+            VStack(spacing: 0) {
+                Sidebar()
+                SidebarStatus()
             }
-            .safeAreaInset(edge: .bottom, spacing: 0) { SidebarStatus() }
-            .navigationSplitViewColumnWidth(min: 200, ideal: 220, max: 280)
+            .navigationSplitViewColumnWidth(min: 220, ideal: 240, max: 300)
         } detail: {
-            content
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .navigationTitle(state.section.title)
+            VStack(spacing: 0) {
+                content
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .scrollContentBackground(.hidden)
+                    .slides(along: .vertical, position: state.section.position)
+                    .background(.canvas)
+                VStack(spacing: 0) {
+                    if state.section.showsStorageBar { StorageStatusBar().appears(from: .bottom) }
+                }
+                .animates(state.section.showsStorageBar)
+            }
+            .frame(minWidth: 760, minHeight: 600)
+            .navigationTitle(state.section.title)
+            .toolbarBackground(.hidden, for: .windowToolbar)
         }
         .loading(state.activity)
         .toolbar {
-            ToolbarItem {
+            ToolbarItemGroup {
+                Button { state.isSearching = true } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: "magnifyingglass")
+                        Text("⌘K").foregroundStyle(.secondary)
+                    }
+                }
+                .help("Rechercher une section, une application ou un paquet")
+                .accessibilityLabel("Rechercher partout")
+                Capsule()
+                    .fill(.tertiary)
+                    .frame(width: 1, height: 16)
+                    .accessibilityHidden(true)
                 Button("Actualiser", systemImage: "arrow.clockwise") { Task { await state.refresh() } }
                     .help("Actualiser les applications et Homebrew")
                     .disabled(state.isLoading || state.isCleaning)
@@ -31,27 +53,87 @@ struct MainView: View {
         .alert(item: $state.alert) { alert in
             Alert(title: Text(alert.title), message: Text(alert.message))
         }
+        .sheet(isPresented: $state.isSearching) { GlobalSearchView() }
         .sheet(isPresented: $state.isShowingAccessGuide) { FullDiskAccessGuide() }
         .sheet(item: $state.releaseNotes) { ReleaseNotesView(notes: $0) }
         .sheet(isPresented: $presenter.isPresented) { UpdateView(presenter: state.updates.presenter) }
-        .frame(minWidth: 960, minHeight: 560)
+        .buttonBorderShape(.capsule)
     }
 
     @ViewBuilder
     private var content: some View {
         switch state.section {
-        case .applications: ApplicationsView()
-        case .homebrew: HomebrewView()
-        case .maintenance: MaintenanceView()
+        case .uninstaller: ApplicationsView()
+        case .orphans: OrphansView()
+        case .associations: AssociationsView()
+        case .launchItems: LaunchItemsView()
+        case .extensions: ExtensionsView()
+        case .storage: StorageView()
+        case .packages: HomebrewContainer { PackagesView() }
+        case .dependencies: HomebrewContainer { DependenciesView() }
+        case .services: HomebrewContainer { ServicesAndTapsView() }
+        case .profiles: HomebrewContainer { ProfilesView() }
+        case .privacy: PrivacyView()
+        case .integrity: IntegrityView()
+        case .activity: ActivityView()
         case .settings: SettingsView()
+        case .about: AboutView()
         }
+    }
+}
+
+private struct Sidebar: View {
+    @Environment(AppState.self) private var state
+    @Environment(OrphansModel.self) private var orphans
+    @Environment(LaunchItemsModel.self) private var launchItems
+
+    var body: some View {
+        ScrollViewReader { proxy in
+            List(selection: Binding { state.section } set: { state.section = $0 ?? state.section }) {
+                ForEach(AppSectionGroup.allCases) { group in
+                    Section {
+                        ForEach(group.sections, content: row)
+                    } header: {
+                        Text(group.rawValue).font(.caption.weight(.semibold)).textCase(.uppercase)
+                    }
+                }
+                Section {
+                    row(for: .settings)
+                    row(for: .about)
+                }
+            }
+            .onChange(of: state.section) { _, section in
+                proxy.scrollTo(section, anchor: section == AppSection.allCases.first ? .center : nil)
+            }
+        }
+    }
+
+    private func row(for section: AppSection) -> some View {
+        Label {
+            Text(section.title)
+        } icon: {
+            SidebarIcon(symbol: section.symbol)
+        }
+        .badge(badge(for: section))
+        .tag(section)
     }
 
     private func badge(for section: AppSection) -> Int {
         switch section {
-        case .applications: state.removedApplications.count
-        case .homebrew: state.inventory.outdated.count
-        case .maintenance, .settings: 0
+        case .uninstaller: state.removedApplications.count
+        case .orphans: orphans.cleanup.items.count
+        case .launchItems: launchItems.items.count
+        case .packages: state.inventory.outdated.count
+        default: 0
         }
+    }
+}
+
+private struct SidebarIcon: View {
+    @Environment(\.backgroundProminence) private var prominence
+    let symbol: String
+
+    var body: some View {
+        Image(systemName: symbol).foregroundStyle(prominence == .increased ? Color.primary : .brandSoft)
     }
 }

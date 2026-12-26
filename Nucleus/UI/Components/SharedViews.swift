@@ -30,9 +30,29 @@ struct SectionBar<Tab: Hashable & Identifiable, Accessory: View>: View {
                 ForEach(tabs) { Text(title($0)).tag($0) }
             }
             .pickerStyle(.segmented)
+            .tint(.brand)
             .labelsHidden()
             .fixedSize()
             Spacer(minLength: 0)
+            accessory
+        }
+        .frame(minHeight: 28)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 10)
+        Divider()
+    }
+}
+
+struct SectionHeader<Accessory: View>: View {
+    let explanation: String
+    @ViewBuilder let accessory: Accessory
+
+    var body: some View {
+        HStack(spacing: 16) {
+            Text(explanation)
+                .font(.callout)
+                .foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
             accessory
         }
         .frame(minHeight: 28)
@@ -72,8 +92,8 @@ struct Badge: View {
 extension AppSource {
     var color: Color {
         switch self {
-        case .homebrew: .orange
-        case .appStore: .blue
+        case .homebrew: .caution
+        case .appStore: .brandSoft
         case .manual: .secondary
         }
     }
@@ -82,9 +102,9 @@ extension AppSource {
 extension Confidence {
     var color: Color {
         switch self {
-        case .exact: .green
-        case .probable: .orange
-        case .weak: .secondary
+        case .exact: .safe
+        case .probable: .caution
+        case .weak: .critical
         }
     }
 

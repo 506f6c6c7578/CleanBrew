@@ -4,3 +4,5 @@ build/
 *.xcodeproj/
 .swiftpm/
 .vscode/
+.claude/skills/swift-concurrency/
+.claude/skills/swiftui-expert-skill/

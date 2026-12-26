@@ -95,3 +95,21 @@ package struct BrewServiceItem: Identifiable, Hashable, Sendable, Decodable {
     package var id: String { name }
     package var isRunning: Bool { status == "started" || status == "scheduled" }
 }
+
+package struct BrewTap: Identifiable, Hashable, Sendable, Decodable {
+    package let name: String
+    package let remote: String?
+    package let isOfficial: Bool
+    package let formulae: [String]
+    package let casks: [String]
+
+    package var id: String { name }
+
+    private enum CodingKeys: String, CodingKey {
+        case name
+        case remote
+        case isOfficial = "official"
+        case formulae = "formula_names"
+        case casks = "cask_tokens"
+    }
+}

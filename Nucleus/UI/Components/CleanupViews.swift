@@ -18,6 +18,7 @@ struct SelectAllToggle<Item: CleanupItem>: View {
         let sources = items.filter { !$0.isLocked }.map(model.binding)
         Toggle(sources: sources, isOn: \.self) { Text(title) }
             .toggleStyle(.checkbox)
+            .tint(.brand)
             .disabled(sources.isEmpty)
             .help("Tout cocher ou tout décocher")
     }
@@ -26,16 +27,18 @@ struct SelectAllToggle<Item: CleanupItem>: View {
 struct CleanupRow<Item: CleanupItem, Detail: View>: View {
     let item: Item
     let model: CleanupModel<Item>
+    var title: String?
     @ViewBuilder let detail: Detail
 
     var body: some View {
         HStack(spacing: 10) {
-            Toggle(item.file.url.lastPathComponent, isOn: model.binding(for: item))
+            Toggle(title ?? item.file.url.lastPathComponent, isOn: model.binding(for: item))
                 .toggleStyle(.checkbox)
+                .tint(.brand)
                 .labelsHidden()
                 .disabled(item.isLocked)
             VStack(alignment: .leading, spacing: 2) {
-                Text(item.file.url.lastPathComponent).truncationMode(.middle)
+                Text(title ?? item.file.url.lastPathComponent).truncationMode(.middle)
                 detail.font(.caption).foregroundStyle(.secondary)
             }
             .lineLimit(1)
@@ -100,8 +103,7 @@ struct CleanupBar<Item: CleanupItem>: View {
                     Spacer(minLength: 8)
                     Text(summary).font(.callout).monospacedDigit().foregroundStyle(.secondary)
                     Button(actionTitle, role: .destructive) { isConfirming = true }
-                        .buttonStyle(.borderedProminent)
-                        .tint(settings.isDryRun ? .blue : .red)
+                        .prominent()
                         .disabled(isDisabled)
                 }
                 .lineLimit(1)
@@ -130,4 +132,37 @@ struct CleanupBar<Item: CleanupItem>: View {
         state.isBusy || model.isScanning
             || (!allowsEmptySelection && model.selectedFiles.isEmpty)
     }
+}
+
+struct CleanupList<Item: CleanupItem, Rows: View>: View {
+    let model: CleanupModel<Item>
+    var explanation: String?
+    let emptyTitle: String
+    let confirmation: String
+    let scan: () async -> Void
+    let clean: () async -> Void
+    @ViewBuilder let rows: Rows
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Group {
+                if model.items.isEmpty, !isScanning {
+                    EmptyStateView(title: emptyTitle, symbol: "checkmark.circle", message: "Tout est déjà propre.")
+                } else {
+                    List {
+                        if let explanation, !model.items.isEmpty { ListExplanation(text: explanation) }
+                        rows
+                    }
+                    .listStyle(.inset)
+                }
+            }
+            .loading(isScanning ? Activity(title: "Analyse en cours...") : nil)
+            if !model.items.isEmpty || !model.outcomes.isEmpty {
+                CleanupBar(model: model, title: "Mettre à la Corbeille", confirmation: confirmation, action: clean)
+            }
+        }
+        .task { if !model.hasScanned { await scan() } }
+    }
+
+    private var isScanning: Bool { model.isScanning || !model.hasScanned }
 }

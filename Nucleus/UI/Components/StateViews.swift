@@ -105,7 +105,7 @@ struct OutcomeSummary: View {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 8) {
                     Image(systemName: outcomes.problems.isEmpty ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
-                        .foregroundStyle(outcomes.problems.isEmpty ? .green : .orange)
+                        .foregroundStyle(outcomes.problems.isEmpty ? .safe : .caution)
                     Text(outcomes.summary).fontWeight(.medium)
                     Spacer(minLength: 8)
                     Button("Masquer", systemImage: "xmark", action: onDismiss)
@@ -115,7 +115,7 @@ struct OutcomeSummary: View {
                 ProblemList(problems: outcomes.problems)
             }
             .padding(12)
-            .background(.quaternary.opacity(0.5), in: .rect(cornerRadius: 10))
+            .card()
         }
     }
 }

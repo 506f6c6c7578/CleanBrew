@@ -10,10 +10,11 @@ struct ApplicationsView: View {
     var body: some View {
         VStack(spacing: 0) {
             ForEach(state.removedApplications) { app in
-                RemovedApplicationNotice(app: app)
+                RemovedApplicationNotice(app: app).appears(from: .top)
             }
             content
         }
+        .animates(state.removedApplications.map(\.id))
         .loading(state.isLoading ? Activity(title: "Analyse des applications...") : nil)
         .searchable(text: $search, prompt: "Nom ou identifiant")
         .inspector(isPresented: Binding { state.target != nil } set: { if !$0 { close() } }) {
@@ -102,16 +103,18 @@ private struct RemovedApplicationNotice: View {
     let app: InstalledApp
 
     var body: some View {
-        HStack(spacing: 10) {
-            Image(systemName: "trash").foregroundStyle(.orange)
-            Text("\(app.identity.displayName) a été supprimée, des fichiers peuvent rester.").lineLimit(1)
-            Spacer(minLength: 8)
-            Button("Ignorer") { state.dismissRemoval(of: app) }
-            Button("Examiner") { state.review(app, isRemoved: true) }.buttonStyle(.borderedProminent)
+        VStack(spacing: 0) {
+            HStack(spacing: 10) {
+                Image(systemName: "trash").foregroundStyle(.caution)
+                Text("\(app.identity.displayName) a été supprimée, des fichiers peuvent rester.").lineLimit(1)
+                Spacer(minLength: 8)
+                Button("Ignorer") { state.dismissRemoval(of: app) }
+                Button("Examiner") { state.review(app, isRemoved: true) }.prominent()
+            }
+            .controlSize(.small)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 8)
+            Divider()
         }
-        .controlSize(.small)
-        .padding(.horizontal, 16)
-        .padding(.vertical, 8)
-        Divider()
     }
 }

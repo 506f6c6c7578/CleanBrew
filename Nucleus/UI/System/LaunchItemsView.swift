@@ -1,4 +1,5 @@
 import NucleusCore
+import ServiceManagement
 import SwiftUI
 
 struct LaunchItemsView: View {
@@ -8,14 +9,15 @@ struct LaunchItemsView: View {
     @State private var pendingRemoval: LaunchItem?
 
     var body: some View {
-        Group {
+        VStack(spacing: 0) {
+            SectionHeader(explanation: "Programmes lancés automatiquement en arrière-plan. Désactivez-les ici sans désinstaller l'app.") {
+                Button("Ouverture à la connexion...") { SMAppService.openSystemSettingsLoginItems() }
+                    .help("Les apps ouvertes à la connexion se gèrent dans les Réglages Système")
+            }
             if model.items.isEmpty, !model.isLoading {
                 EmptyStateView(title: "Aucun agent tiers", symbol: "power", message: "Rien ne se lance en arrière-plan.")
             } else {
                 List {
-                    if !model.items.isEmpty {
-                        ListExplanation(text: "Programmes lancés automatiquement en arrière-plan. Désactivez-les ici sans désinstaller l'app.")
-                    }
                     ForEach(model.items) { row(for: $0) }
                 }
                 .listStyle(.inset)
@@ -42,12 +44,12 @@ struct LaunchItemsView: View {
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 6) {
                     Text(item.label).fontWeight(.medium)
-                    Badge(text: item.domain.label, color: item.domain == .daemon ? .purple : .secondary)
-                    if item.isProgramMissing { Badge(text: "Programme introuvable", color: .red) }
+                    Badge(text: item.domain.label, color: item.domain == .daemon ? .brandSoft : .secondary)
+                    if item.isProgramMissing { Badge(text: "Programme introuvable", color: .critical) }
                 }
                 Text(item.ownerName ?? "Propriétaire inconnu").font(.caption).foregroundStyle(.secondary)
                 if let program = item.program {
-                    Text(program).font(.caption).foregroundStyle(.tertiary).lineLimit(1).truncationMode(.middle)
+                    Text(program).font(.technical).foregroundStyle(.tertiary).lineLimit(1).truncationMode(.middle)
                 }
             }
             Spacer(minLength: 8)
@@ -56,6 +58,7 @@ struct LaunchItemsView: View {
                 Task { await model.setEnabled(isEnabled, item, state) }
             })
             .toggleStyle(.switch)
+            .tint(.brand)
             .labelsHidden()
             .disabled(isBusy || settings.isDryRun)
             Button("Supprimer", systemImage: "trash") { pendingRemoval = item }

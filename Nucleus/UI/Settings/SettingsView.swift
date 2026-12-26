@@ -5,24 +5,23 @@ import SwiftUI
 enum SettingsTab: String, CaseIterable, Identifiable {
     case general = "Général"
     case exclusions = "Exclusions"
-    case history = "Historique"
-
-    static let storageKey = "settingsTab"
 
     var id: Self { self }
 }
 
 struct SettingsView: View {
-    @AppStorage(SettingsTab.storageKey) private var tab = SettingsTab.general
+    @State private var tab = SettingsTab.general
 
     var body: some View {
         VStack(spacing: 0) {
             SectionBar(tabs: SettingsTab.allCases, selection: $tab, title: \.rawValue) { EmptyView() }
-            switch tab {
-            case .general: GeneralSettingsView()
-            case .exclusions: ExclusionsView()
-            case .history: HistoryView()
+            Group {
+                switch tab {
+                case .general: GeneralSettingsView()
+                case .exclusions: ExclusionsView()
+                }
             }
+            .slides(along: .horizontal, position: tab.position)
         }
     }
 }
@@ -47,6 +46,7 @@ private struct GeneralSettingsView: View {
                     Text("Déconseillé (option --zap). Homebrew supprimerait aussi les fichiers que vous décochez, sans restauration possible. Nucleus s'en charge déjà avec la Corbeille.")
                 }
             }
+            .tint(.brand)
             Section("Surveillance") {
                 Toggle(isOn: $settings.watchesRemovals) {
                     Text("Surveiller depuis la barre des menus")
@@ -57,11 +57,11 @@ private struct GeneralSettingsView: View {
                     if settings.watchesRemovals { Text("Démarre dans la barre des menus, sans ouvrir de fenêtre.") }
                 }
             }
-            UpdateSettingsSection(updates: state.updates)
+            .tint(.brand)
             Section("Autorisations") {
                 LabeledContent("Accès complet au disque") {
                     if state.hasFullDiskAccess {
-                        Label("Autorisé", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
+                        Label("Autorisé", systemImage: "checkmark.circle.fill").foregroundStyle(.safe)
                     } else {
                         Button("Autoriser...") { state.isShowingAccessGuide = true }
                     }
@@ -95,50 +95,6 @@ private struct GeneralSettingsView: View {
     }
 }
 
-private struct UpdateSettingsSection: View {
-    @Bindable var updates: UpdateController
-
-    var body: some View {
-        Section("Mises à jour") {
-            LabeledContent {
-                if updates.presenter.search == .running {
-                    ProgressView().controlSize(.small)
-                } else if let offer = updates.offer {
-                    Button(offer.actionTitle, action: updates.acceptOffer)
-                } else {
-                    Button("Rechercher", action: updates.check).disabled(!updates.canCheck)
-                }
-            } label: {
-                Text("Version \(UpdateController.currentVersion ?? "inconnue")")
-                Text(status)
-            }
-            Toggle(isOn: $updates.checksAutomatically) {
-                Text("Rechercher automatiquement")
-                Text("À chaque lancement, puis toutes les 6 heures.")
-            }
-            .disabled(!updates.isAvailable)
-            Toggle(isOn: $updates.installsAutomatically) {
-                Text("Installer automatiquement")
-                Text("Nucleus redémarre seule quand sa fenêtre est fermée, jamais pendant une opération.")
-            }
-            .disabled(!updates.isAvailable || !updates.checksAutomatically)
-        }
-    }
-
-    private var status: String {
-        guard updates.isAvailable else { return "Les mises à jour ne sont pas configurées dans cette version." }
-        if let offer = updates.offer { return offer.title }
-        switch updates.presenter.search {
-        case .running: return "Recherche en cours..."
-        case .upToDate: return "Nucleus est à jour."
-        case let .failed(message): return message
-        case .idle: break
-        }
-        guard let lastCheck = updates.lastCheck else { return "Aucune recherche effectuée" }
-        return "Dernière recherche : \(lastCheck.formatted(date: .abbreviated, time: .shortened))"
-    }
-}
-
 private struct ExclusionsView: View {
     @Environment(SettingsStore.self) private var settings
     @State private var input = ""
@@ -158,7 +114,7 @@ private struct ExclusionsView: View {
             .padding(.vertical, 12)
             List(settings.exclusions) { rule in
                 HStack {
-                    Text(rule.value).font(.body.monospaced())
+                    Text(rule.value).font(.body.monospaced()).lineLimit(1).truncationMode(.middle)
                     Spacer()
                     Button("Retirer", systemImage: "minus.circle") { settings.removeExclusion(rule) }
                         .labelStyle(.iconOnly)

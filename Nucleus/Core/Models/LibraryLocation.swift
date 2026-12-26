@@ -79,6 +79,10 @@ package struct FileSystemLayout: Sendable {
         return ScanDirectory(location: location, url: library.appending(path: location.rawValue), isShared: isShared)
     }
 
+    package func url(of cache: DeveloperCache) -> URL {
+        home.appending(path: cache.rawValue)
+    }
+
     package func resolve(declaredPath: String) -> String? {
         if declaredPath.hasPrefix("~/") {
             return home.path + declaredPath.dropFirst()

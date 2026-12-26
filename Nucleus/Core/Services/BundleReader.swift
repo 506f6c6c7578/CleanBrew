@@ -76,13 +76,8 @@ package enum BundleReader {
     }
 
     private static func signature(at url: URL) -> (team: String?, groups: Set<String>) {
-        var code: SecStaticCode?
-        var information: CFDictionary?
-        guard SecStaticCodeCreateWithPath(url as CFURL, [], &code) == errSecSuccess, let code,
-              SecCodeCopySigningInformation(code, SecCSFlags(rawValue: kSecCSSigningInformation), &information) == errSecSuccess,
-              let values = information as? [String: Any]
-        else { return (nil, []) }
-
+        guard let code = SignatureInspector.staticCode(at: url) else { return (nil, []) }
+        let values = SignatureInspector.signingInformation(of: code)
         let entitlements = values[kSecCodeInfoEntitlementsDict as String] as? [String: Any]
         let groups = entitlements?["com.apple.security.application-groups"] as? [String] ?? []
         return (values[kSecCodeInfoTeamIdentifier as String] as? String, Set(groups))

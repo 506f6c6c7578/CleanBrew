@@ -4,6 +4,7 @@ struct ConsoleView: View {
     private static let expandedHeight: CGFloat = 190
     private static let bottomTolerance: CGFloat = 24
 
+    @Environment(\.accessibilityReduceMotion) private var reducesMotion
     @Bindable var console: BrewConsole
     @State private var isFollowing = true
     @State private var contentHeight: CGFloat = 0
@@ -23,7 +24,7 @@ struct ConsoleView: View {
     private var header: some View {
         HStack(spacing: 8) {
             Button {
-                withAnimation(.snappy) { console.isExpanded.toggle() }
+                withAnimation(reducesMotion ? nil : .snappy) { console.isExpanded.toggle() }
             } label: {
                 HStack(spacing: 8) {
                     Image(systemName: "chevron.right")

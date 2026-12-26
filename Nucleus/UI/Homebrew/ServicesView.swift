@@ -5,11 +5,11 @@ struct ServicesView: View {
     @Environment(AppState.self) private var state
     @State private var services: [BrewServiceItem] = []
     @State private var isLoading = true
-    let explanation: String
-    @Binding var search: String
+    @State private var search = ""
 
     var body: some View {
         content
+            .searchable(text: $search, prompt: "Nom du service")
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .loading(isLoading ? Activity(title: "Lecture des services...") : nil)
             .task(id: state.console.isRunning) {
@@ -27,7 +27,9 @@ struct ServicesView: View {
             EmptyStateView(title: "Aucun service", symbol: "gearshape.2", message: "Aucun de vos outils ne fournit de service.")
         } else {
             List {
-                if !matches.isEmpty { ListExplanation(text: explanation) }
+                if !matches.isEmpty {
+                    ListExplanation(text: "Programmes d'arrière-plan fournis par vos outils, par exemple une base de données.")
+                }
                 ForEach(matches) { row(for: $0) }
             }
             .listStyle(.inset)
@@ -38,7 +40,7 @@ struct ServicesView: View {
         HStack {
             Image(systemName: "circle.fill")
                 .font(.caption2)
-                .foregroundStyle(service.isRunning ? .green : .secondary)
+                .foregroundStyle(service.isRunning ? .safe : .secondary)
             VStack(alignment: .leading, spacing: 2) {
                 Text(service.name).fontWeight(.medium)
                 Text(service.statusLabel).font(.caption).foregroundStyle(.secondary)

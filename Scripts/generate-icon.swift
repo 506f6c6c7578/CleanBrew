@@ -5,6 +5,15 @@ let iconset = FileManager.default.temporaryDirectory.appending(path: "Nucleus-\(
 try FileManager.default.createDirectory(at: iconset, withIntermediateDirectories: true)
 defer { try? FileManager.default.removeItem(at: iconset) }
 
+func color(_ value: UInt32) -> NSColor {
+    func component(_ shift: UInt32) -> CGFloat { CGFloat(value >> shift & 0xFF) / 255 }
+    return NSColor(srgbRed: component(16), green: component(8), blue: component(0), alpha: 1)
+}
+
+func fillCircle(center: NSPoint, radius: CGFloat) {
+    NSBezierPath(ovalIn: NSRect(x: center.x - radius, y: center.y - radius, width: radius * 2, height: radius * 2)).fill()
+}
+
 func render(pixels: Int) throws -> Data {
     let side = CGFloat(pixels)
     guard let bitmap = NSBitmapImageRep(
@@ -17,17 +26,23 @@ func render(pixels: Int) throws -> Data {
 
     let frame = NSRect(x: side * 0.1, y: side * 0.1, width: side * 0.8, height: side * 0.8)
     let shape = NSBezierPath(roundedRect: frame, xRadius: side * 0.18, yRadius: side * 0.18)
-    NSGradient(
-        starting: NSColor(srgbRed: 0.98, green: 0.72, blue: 0.24, alpha: 1),
-        ending: NSColor(srgbRed: 0.86, green: 0.42, blue: 0.10, alpha: 1)
-    )?.draw(in: shape, angle: -90)
+    NSGradient(starting: color(0x8B5CF6), ending: color(0x4C1D95))?.draw(in: shape, angle: -90)
 
-    let configuration = NSImage.SymbolConfiguration(pointSize: side * 0.42, weight: .semibold)
-        .applying(.init(paletteColors: [.white]))
-    if let symbol = NSImage(systemSymbolName: "mug.fill", accessibilityDescription: nil)?.withSymbolConfiguration(configuration) {
-        let origin = NSPoint(x: (side - symbol.size.width) / 2, y: (side - symbol.size.height) / 2)
-        symbol.draw(in: NSRect(origin: origin, size: symbol.size))
+    let center = NSPoint(x: side / 2, y: side / 2)
+    let orbit = NSSize(width: side * 0.6, height: side * 0.25)
+    let tilt = CGFloat.pi / 4
+    NSColor.white.setStroke()
+    NSColor.white.setFill()
+    for angle in [tilt, -tilt] {
+        let path = NSBezierPath(ovalIn: NSRect(x: -orbit.width / 2, y: -orbit.height / 2, width: orbit.width, height: orbit.height))
+        path.transform(using: AffineTransform(rotationByRadians: angle))
+        path.transform(using: AffineTransform(translationByX: center.x, byY: center.y))
+        path.lineWidth = side * 0.034
+        path.stroke()
     }
+    let electron = orbit.width / 2 * cos(tilt)
+    fillCircle(center: NSPoint(x: center.x + electron, y: center.y + electron), radius: side * 0.055)
+    fillCircle(center: center, radius: side * 0.09)
     guard let data = bitmap.representation(using: .png, properties: [:]) else { throw CocoaError(.fileWriteUnknown) }
     return data
 }

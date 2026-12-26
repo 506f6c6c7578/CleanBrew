@@ -14,7 +14,7 @@ struct MenuBarContent: View {
             }
         }
         if !state.inventory.outdated.isEmpty {
-            Button("Mises à jour Homebrew (\(state.inventory.outdated.count))") { open(.homebrew) }
+            Button("Mises à jour Homebrew (\(state.inventory.outdated.count))") { open(.packages) }
         }
         if let offer = state.updates.offer {
             Button(offer.menuTitle, action: state.acceptUpdateOffer)

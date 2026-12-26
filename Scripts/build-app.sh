@@ -32,6 +32,9 @@ cp "$notes" "$app/Contents/Resources/ReleaseNotes.md"
 ditto "${binary:h}/Sparkle.framework" "$sparkle"
 for item in XPCServices Headers PrivateHeaders Modules; do rm -rf "$sparkle/$item" "$sparkle/Versions/B/$item"; done
 install_name_tool -add_rpath "@executable_path/../Frameworks" "$app/Contents/MacOS/Nucleus"
+minimum="$(plutil -extract LSMinimumSystemVersion raw "$app/Contents/Info.plist")"
+vtool -set-build-version macos "$minimum" "$(xcrun --show-sdk-version)" -replace \
+    -output "$app/Contents/MacOS/Nucleus" "$app/Contents/MacOS/Nucleus"
 
 signature=(--force --options runtime --sign "$identity")
 for item in "$sparkle/Versions/B/Autoupdate" "$sparkle/Versions/B/Updater.app" "$sparkle"; do
