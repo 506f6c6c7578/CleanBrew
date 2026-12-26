@@ -1,0 +1,81 @@
+name: Publication
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+
+jobs:
+  tests:
+    uses: ./.github/workflows/tests.yml
+
+  version:
+    name: Chercher une nouvelle version
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      new: ${{ steps.compare.outputs.new }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Comparer avec la dernière release
+        id: compare
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="$(Scripts/version.sh)"
+          latest="$(gh release view --json tagName --jq '.tagName | ltrimstr("v")')"
+          newest="$(printf '%s\n' "$latest" "$version" | sort -V | tail -1)"
+          if [[ "$version" != "$latest" && "$version" == "$newest" ]]; then new=true; else new=false; fi
+          echo "Dernières notes de version : $version, dernière release : $latest"
+          echo "new=$new" >> "$GITHUB_OUTPUT"
+
+  release:
+    name: Publier
+    needs: [tests, version]
+    if: needs.version.outputs.new == 'true'
+    runs-on: macos-26
+    timeout-minutes: 30
+    environment: release
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Importer les clés de signature
+        env:
+          CERTIFICATE: ${{ secrets.CERTIFICATE }}
+          CERTIFICATE_PASSWORD: ${{ secrets.CERTIFICATE_PASSWORD }}
+          SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
+        run: |
+          umask 077
+          keychain="$RUNNER_TEMP/release.keychain-db"
+          certificate="$RUNNER_TEMP/certificate.p12"
+          password="$(openssl rand -hex 24)"
+          printf '%s' "$CERTIFICATE" | base64 --decode > "$certificate"
+          printf '%s' "$SPARKLE_PRIVATE_KEY" > "$RUNNER_TEMP/sparkle.key"
+          security create-keychain -p "$password" "$keychain"
+          security set-keychain-settings -lut 3600 "$keychain"
+          security unlock-keychain -p "$password" "$keychain"
+          security import "$certificate" -k "$keychain" -P "$CERTIFICATE_PASSWORD" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$password" "$keychain" > /dev/null
+          security list-keychains -d user -s "$keychain" login.keychain-db
+          rm "$certificate"
+      - name: Publier la version
+        env:
+          CODESIGN_IDENTITY: CleanBrew
+          GH_TOKEN: ${{ github.token }}
+          SPARKLE_KEY_FILE: ${{ runner.temp }}/sparkle.key
+        run: Scripts/publish.sh
+      - name: Supprimer les clés de signature
+        if: always()
+        run: |
+          rm -f "$RUNNER_TEMP/sparkle.key" "$RUNNER_TEMP/certificate.p12"
+          security delete-keychain "$RUNNER_TEMP/release.keychain-db" || true

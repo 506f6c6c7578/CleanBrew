@@ -14,7 +14,7 @@ fi
 swift build --package-path "$root" --configuration release --product Nucleus
 binary="$(swift build --package-path "$root" --configuration release --show-bin-path)/Nucleus"
 
-version="$(plutil -extract CFBundleShortVersionString raw "$resources/Info.plist")"
+version="$("$root/Scripts/version.sh")"
 notes="$root/ReleaseNotes/$version.md"
 sparkle="$app/Contents/Frameworks/Sparkle.framework"
 
@@ -22,10 +22,13 @@ rm -rf "$app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources" "$app/Contents/Frameworks"
 cp "$binary" "$app/Contents/MacOS/Nucleus"
 cp "$resources/Info.plist" "$app/Contents/Info.plist"
+for key in CFBundleShortVersionString CFBundleVersion; do
+    plutil -replace "$key" -string "$version" "$app/Contents/Info.plist"
+done
 cp "$resources/AppIcon.icns" "$resources/askpass.sh" "$app/Contents/Resources/"
 cp "$root/.build/artifacts/sparkle/Sparkle/LICENSE" "$app/Contents/Resources/Sparkle-LICENSE.txt"
 cp "$root/LICENSE" "$app/Contents/Resources/LICENSE.txt"
-if [[ -f "$notes" ]]; then cp "$notes" "$app/Contents/Resources/ReleaseNotes.md"; fi
+cp "$notes" "$app/Contents/Resources/ReleaseNotes.md"
 ditto "${binary:h}/Sparkle.framework" "$sparkle"
 for item in XPCServices Headers PrivateHeaders Modules; do rm -rf "$sparkle/$item" "$sparkle/Versions/B/$item"; done
 install_name_tool -add_rpath "@executable_path/../Frameworks" "$app/Contents/MacOS/Nucleus"

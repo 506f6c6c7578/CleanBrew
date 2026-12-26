@@ -2,6 +2,11 @@
 
 Nucleus est écrit en Swift 6 et SwiftUI. Sa seule dépendance est Sparkle, pour les mises à jour.
 
+## Proposer une modification
+
+La branche `main` est réservée au mainteneur : proposez vos modifications par une pull request, fusionnée une fois les tests
+réussis. Partez d'un fork ou d'une nouvelle branche, puis ouvrez la pull request vers `main`.
+
 ## Construire
 
 ```sh
@@ -58,14 +63,23 @@ qui deviendrait publique.
 Gardez une copie de la clé privée hors de ce Mac et ne l'ajoutez jamais au dépôt : sans elle, les versions installées refusent
 toute mise à jour.
 
-1. Écrivez les nouveautés dans `ReleaseNotes/<version>.md`.
-2. Validez votre code avec git.
-3. Lancez la publication :
+Pour publier, ajoutez les nouveautés dans `ReleaseNotes/<version>.md`, par exemple `ReleaseNotes/1.3.0.md`, puis envoyez ce
+fichier sur `main`. Le numéro de version de l'application vient du nom de ce fichier.
+
+Chaque envoi sur `main` déclenche le workflow Publication. Si les tests passent et que ces notes sont plus récentes que la
+dernière release, `Scripts/publish.sh` construit et signe l'application, crée son image disque, puis publie la release. Les
+utilisateurs reçoivent alors la mise à jour. Sans nouvelles notes de version, rien n'est publié.
+
+Les clés sont des secrets de l'environnement GitHub `release`, accessible uniquement depuis la branche `main` :
+
+| Secret | Contenu |
+| --- | --- |
+| `CERTIFICATE` | Certificat `CleanBrew` et sa clé, au format PKCS #12 encodé en base64 |
+| `CERTIFICATE_PASSWORD` | Mot de passe de ce fichier |
+| `SPARKLE_PRIVATE_KEY` | Clé privée exportée par `generate_keys -x` |
+
+Si GitHub Actions est indisponible, publiez depuis votre Mac la version déjà envoyée sur `main` :
 
 ```sh
-CODESIGN_IDENTITY="CleanBrew" Scripts/release.sh <version>
+CODESIGN_IDENTITY="CleanBrew" Scripts/publish.sh
 ```
-
-Le script change le numéro de version, construit et signe l'application, crée son image disque, enregistre et envoie la version
-dans git, puis crée la release GitHub. Tout se passe sur votre Mac, sans GitHub Actions. Seule une version publiée ainsi est
-proposée aux utilisateurs : un commit ou un push ne déclenche rien.
