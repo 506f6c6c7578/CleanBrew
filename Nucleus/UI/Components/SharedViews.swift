@@ -25,21 +25,28 @@ struct SectionBar<Tab: Hashable & Identifiable, Accessory: View>: View {
     @ViewBuilder let accessory: Accessory
 
     var body: some View {
+        ViewThatFits(in: .horizontal) {
+            bar(.segmented)
+            bar(.menu)
+        }
+        .frame(minHeight: 28)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 10)
+        Divider()
+    }
+
+    private func bar(_ style: some PickerStyle) -> some View {
         HStack(spacing: 12) {
             Picker("Affichage", selection: $selection) {
                 ForEach(tabs) { Text(title($0)).tag($0) }
             }
-            .pickerStyle(.segmented)
+            .pickerStyle(style)
             .tint(.brand)
             .labelsHidden()
             .fixedSize()
             Spacer(minLength: 0)
             accessory
         }
-        .frame(minHeight: 28)
-        .padding(.horizontal, 16)
-        .padding(.vertical, 10)
-        Divider()
     }
 }
 

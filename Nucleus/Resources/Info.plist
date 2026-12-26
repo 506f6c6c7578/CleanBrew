@@ -21,11 +21,11 @@
 	<key>NSAppleEventsUsageDescription</key>
 	<string>Homebrew peut demander à une application de se fermer pendant sa désinstallation.</string>
 	<key>NSDesktopFolderUsageDescription</key>
-	<string>Nucleus recherche les dépendances de projets que vos outils peuvent recréer.</string>
+	<string>Nucleus recherche les gros fichiers et les dépendances de projets que vos outils peuvent recréer.</string>
 	<key>NSDocumentsFolderUsageDescription</key>
 	<string>Nucleus recherche les dépendances de projets que vos outils peuvent recréer.</string>
 	<key>NSDownloadsFolderUsageDescription</key>
-	<string>Nucleus recherche les dépendances de projets que vos outils peuvent recréer.</string>
+	<string>Nucleus recherche les gros fichiers et les dépendances de projets que vos outils peuvent recréer.</string>
 	<key>NSHighResolutionCapable</key>
 	<true/>
 	<key>NSHumanReadableCopyright</key>

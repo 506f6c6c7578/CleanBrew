@@ -1,24 +1,29 @@
 import NucleusCore
 import SwiftUI
 
+enum StorageTab: String, CaseIterable, Identifiable {
+    case applications = "Applications"
+    case development = "Développement"
+    case projects = "Projets"
+    case largeFiles = "Gros fichiers"
+    case simulators = "Simulateurs"
+    case snapshots = "Time Machine"
+
+    var id: Self { self }
+}
+
 struct StorageView: View {
-    private enum Tab: String, CaseIterable, Identifiable {
-        case applications = "Applications"
-        case development = "Développement"
-        case projects = "Projets"
-
-        var id: Self { self }
-    }
-
     @Environment(AppState.self) private var state
     @Environment(CachesModel.self) private var caches
     @Environment(DeveloperCachesModel.self) private var developerCaches
     @Environment(ProjectArtifactsModel.self) private var projects
-    @AppStorage("storageTab") private var tab = Tab.applications
+    @Environment(LargeFilesModel.self) private var largeFiles
+    @State private var simulators = SimulatorsModel()
+    @State private var snapshots = SnapshotsModel()
 
     var body: some View {
         VStack(spacing: 0) {
-            SectionBar(tabs: Tab.allCases, selection: $tab, title: \.rawValue) {
+            SectionBar(tabs: state.storageTabs, selection: Binding { tab } set: { state.settings.storageTab = $0 }, title: \.rawValue) {
                 Button("Relancer l'analyse", systemImage: "arrow.clockwise") { Task { await rescan() } }
                     .disabled(isScanning || state.isCleaning)
             }
@@ -27,14 +32,22 @@ struct StorageView: View {
                 case .applications: CachesView()
                 case .development: DeveloperCachesView()
                 case .projects: ProjectArtifactsView()
+                case .largeFiles: LargeFilesView()
+                case .simulators: SimulatorsView(model: simulators)
+                case .snapshots: SnapshotsView(model: snapshots)
                 }
             }
             .slides(along: .horizontal, position: tab.position)
         }
     }
 
+    private var tab: StorageTab {
+        state.storageTabs.contains(state.settings.storageTab) ? state.settings.storageTab : .applications
+    }
+
     private var isScanning: Bool {
         caches.cleanup.isScanning || developerCaches.cleanup.isScanning || projects.cleanup.isScanning
+            || largeFiles.cleanup.isScanning || simulators.isLoading || snapshots.isLoading
     }
 
     private func rescan() async {
@@ -42,6 +55,9 @@ struct StorageView: View {
         case .applications: await caches.scan(state)
         case .development: await developerCaches.scan(state)
         case .projects: await projects.scan(state)
+        case .largeFiles: await largeFiles.scan(state)
+        case .simulators: await simulators.load(state)
+        case .snapshots: await snapshots.load(state)
         }
     }
 }
@@ -101,11 +117,7 @@ private struct ProjectArtifactsView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            if !model.unreadableFolders.isEmpty {
-                SectionHeader(explanation: "Dossiers non analysés, faute d'autorisation : \(model.unreadableFolders.joined(separator: ", ")).") {
-                    Button("Autoriser...") { state.isShowingAccessGuide = true }
-                }
-            }
+            if !model.unreadableFolders.isEmpty { UnreadableFoldersNotice(folders: model.unreadableFolders) }
             CleanupList(
                 model: model.cleanup,
                 explanation: "Dossiers que vos outils recréent à partir du fichier de verrouillage du projet. Ceux que Git suit ne sont jamais proposés.",

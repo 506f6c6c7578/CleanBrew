@@ -32,6 +32,16 @@ extension CacheItem: CleanupItem {
     var isLocked: Bool { false }
 }
 
+extension LargeFile: CleanupItem {
+    var measuredSize: Int64? { size }
+    var isLocked: Bool { false }
+}
+
+extension FontItem: CleanupItem {
+    var measuredSize: Int64? { size }
+    var isLocked: Bool { false }
+}
+
 @MainActor
 @Observable
 final class CleanupModel<Item: CleanupItem> {
@@ -40,6 +50,8 @@ final class CleanupModel<Item: CleanupItem> {
     private(set) var isScanning = false
     private(set) var hasScanned = false
     var outcomes: [CleaningOutcome] = []
+    @ObservationIgnored private var found: [Item] = []
+    @ObservationIgnored private var isIncluded: (Item) -> Bool = { _ in true }
 
     var selectedFiles: [CleanableFile] {
         SafeCleanerService.removingNested(items.filter { selection.contains($0.id) && !$0.isLocked }.map(\.file))
@@ -56,9 +68,16 @@ final class CleanupModel<Item: CleanupItem> {
         defer { isScanning = false }
         let results = await operation()
         guard !Task.isCancelled else { return }
-        items = results
-        selection = Set(results.filter { !$0.isLocked && isPreselected($0) }.map(\.id))
+        found = results
+        items = results.filter(isIncluded)
+        selection = Set(items.filter { !$0.isLocked && isPreselected($0) }.map(\.id))
         hasScanned = true
+    }
+
+    func filter(_ isIncluded: @escaping (Item) -> Bool) {
+        self.isIncluded = isIncluded
+        items = found.filter(isIncluded)
+        selection.formIntersection(items.map(\.id))
     }
 
     func binding(for item: Item) -> Binding<Bool> {
@@ -73,7 +92,7 @@ final class CleanupModel<Item: CleanupItem> {
     func apply(_ outcomes: [CleaningOutcome]) {
         self.outcomes = outcomes
         let removed = outcomes.filter { $0.result == .trashed || $0.result == .alreadyRemoved }.map(\.url.path)
-        items.removeAll { item in removed.contains { item.id == $0 || FileInspector.isPath(item.id, inside: $0) } }
-        selection.formIntersection(items.map(\.id))
+        found.removeAll { item in removed.contains { item.id == $0 || FileInspector.isPath(item.id, inside: $0) } }
+        filter(isIncluded)
     }
 }

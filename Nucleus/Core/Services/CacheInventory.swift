@@ -6,6 +6,12 @@ package struct CacheItem: Identifiable, Hashable, Sendable {
     package let size: Int64
 
     package var id: String { file.url.path }
+
+    package func refusal(runtime: any ApplicationRuntime) -> CleaningOutcome? {
+        users.first(where: runtime.isRunning).map { app in
+            CleaningOutcome(url: file.url, result: .refused("\(app.displayName) est ouverte"))
+        }
+    }
 }
 
 package struct CacheInventory: Sendable {

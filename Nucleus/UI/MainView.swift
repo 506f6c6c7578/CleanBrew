@@ -72,9 +72,10 @@ struct MainView: View {
         case .orphans: OrphansView()
         case .associations: AssociationsView()
         case .launchItems: LaunchItemsView()
-        case .extensions: ExtensionsView()
+        case .extensions: ExtensionsAndFontsView()
         case .storage: StorageView()
         case .network: NetworkView()
+        case .spotlight: SpotlightView()
         case .packages: HomebrewContainer { PackagesView() }
         case .dependencies: HomebrewContainer { DependenciesView() }
         case .services: HomebrewContainer { ServicesAndTapsView() }

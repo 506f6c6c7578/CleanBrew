@@ -134,6 +134,17 @@ import Testing
         #expect(process == successor)
     }
 
+    @Test func ignoresProcessBeingClosed() async throws {
+        let closing = RunningProcess(pid: 100, userID: getuid(), startDate: .distantPast, commandName: "node", executable: nil)
+        let processes = FakeProcesses([Self.node], successor: closing)
+        guard case .stillRunning = try await service(processes, holders: [Self.node])
+            .release(port(of: Self.node), method: .terminate, dryRun: false)
+        else {
+            Issue.record("Un processus en cours de fermeture n'est pas un nouveau processus")
+            return
+        }
+    }
+
     @Test func stopsRealProcess() async throws {
         let sleeper = Process()
         sleeper.executableURL = URL(filePath: "/bin/sleep")
@@ -182,8 +193,10 @@ private final class FakeProcesses: ProcessControlling, @unchecked Sendable {
     private let ignoresSignals: Bool
     private var running: [pid_t: RunningProcess]
     private var received: [Int32] = []
+    private let successor: RunningProcess?
 
-    init(_ processes: [RunningProcess], ignoresSignals: Bool = false) {
+    init(_ processes: [RunningProcess], ignoresSignals: Bool = false, successor: RunningProcess? = nil) {
+        self.successor = successor
         running = Dictionary(uniqueKeysWithValues: processes.map { ($0.pid, $0) })
         self.ignoresSignals = ignoresSignals
     }
@@ -195,7 +208,7 @@ private final class FakeProcesses: ProcessControlling, @unchecked Sendable {
     func send(_ signal: Int32, to pid: pid_t) throws {
         lock.withLock {
             received.append(signal)
-            if !ignoresSignals { running[pid] = nil }
+            if !ignoresSignals { running[pid] = successor }
         }
     }
 }

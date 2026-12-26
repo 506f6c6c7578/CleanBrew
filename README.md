@@ -41,9 +41,10 @@ native, l'entretien du disque, Homebrew et le contrôle des autorisations.
 | Section | Ce qu'elle fait |
 | --- | --- |
 | **Éléments de démarrage** | Montre qui a publié ce qui se lance en arrière-plan, signale les ajouts et permet de les désactiver |
-| **Extensions et plugins** | Liste les modules ajoutés au Finder, à Safari, à Coup d'œil ou au système |
-| **Espace disque** | Nettoie les caches des applications, de Xcode, npm, pnpm, pip, Cargo, Go ou Gradle, ceux de Docker et les dépendances de vos projets |
+| **Extensions et polices** | Liste les modules ajoutés au Finder, à Safari, à Coup d'œil ou au système, et les polices que vous avez ajoutées, doublons compris |
+| **Espace disque** | Nettoie les caches des applications, de Xcode, npm, pnpm, pip, Cargo, Go ou Gradle, ceux de Docker et les dépendances de vos projets. Retrouve aussi les gros fichiers, les simulateurs Xcode et les instantanés Time Machine |
 | **Réseau** | Montre quel programme occupe un port, permet de l'arrêter et liste les serveurs auxquels vos applications sont connectées |
+| **Spotlight** | Montre si vos disques sont indexés et reconstruit l'index quand la recherche oublie des fichiers |
 
 <div align="center">
 
@@ -81,7 +82,21 @@ native, l'entretien du disque, Homebrew et le contrôle des autorisations.
 | **Historique et quarantaine** | Restaure ce que Nucleus a mis à la Corbeille et montre l'origine des fichiers téléchargés |
 
 Avec `⌘K`, vous trouvez une section, une application ou un paquet. Depuis la barre des menus, Nucleus propose un nettoyage
-quand vous supprimez une application dans le Finder.
+quand vous supprimez une application dans le Finder. Il peut aussi vous rappeler, une fois par semaine au plus, les projets
+inactifs dont les dépendances occupent de la place.
+
+### Dans le terminal
+
+Installez la commande `nucleus` depuis **Réglages > Terminal**.
+
+```sh
+nucleus status
+nucleus clean --dry-run
+nucleus uninstall "Nom de l'application"
+```
+
+Elle suit les exclusions et le mode simulation de l'application, et demande une confirmation avant de supprimer. Dans un
+script, il faut préciser `--dry-run` ou `--yes`. `nucleus help` liste les autres commandes.
 
 ## Installation
 
@@ -102,7 +117,10 @@ Elles sont toutes facultatives.
 | --- | --- |
 | Accès complet au disque | Nettoyer les conteneurs d'applications et lire les autorisations accordées |
 | Automatisation | Laisser Homebrew fermer une application pendant sa désinstallation |
-| Notifications | Signaler une application supprimée depuis le Finder ou une mise à jour de Nucleus |
+| Notifications | Signaler une application supprimée depuis le Finder, des projets inactifs ou une mise à jour de Nucleus |
+| Bureau, Téléchargements | Y chercher les gros fichiers et les dépendances de vos projets |
+
+Le mot de passe administrateur n'est demandé que pour les actions qui l'exigent, comme reconstruire l'index Spotlight.
 
 ## Sécurité
 
@@ -116,12 +134,15 @@ Nucleus supprime des fichiers : la prudence passe avant l'exhaustivité.
 - Le nettoyage des outils de développement se limite à une liste fixe de caches.
 - Dans vos projets, seuls `node_modules`, `.venv`, `target` et `.build` peuvent être proposés, jamais cochés d'avance. Il
   faut un fichier de verrouillage pour les recréer, et Git ne doit pas les suivre.
+- Les gros fichiers et les polices ne sont jamais cochés d'avance. Les polices de macOS ne sont pas proposées.
 
 **Pendant une suppression**
 
 - Vos fichiers vont dans la Corbeille et peuvent être restaurés tant qu'elle n'est pas vidée.
 - Homebrew et Docker suppriment définitivement ce que vous leur demandez de nettoyer. Les volumes Docker sont affichés,
   jamais supprimés.
+- Les simulateurs et les instantanés Time Machine sont aussi supprimés définitivement, après un avertissement. Un simulateur
+  ouvert est protégé.
 
 **Le reste du temps**
 
@@ -145,7 +166,8 @@ Un orphelin n'est jamais coché d'avance.
 ## Désinstaller Nucleus
 
 Désactivez **Ouvrir Nucleus à la connexion** dans les réglages, quittez l'application, puis mettez-la à la Corbeille. Depuis
-une copie du dépôt, `Scripts/uninstall.sh` retire aussi son historique, ses réglages et ses autorisations.
+une copie du dépôt, `Scripts/uninstall.sh` retire aussi son historique, ses réglages, ses autorisations et la commande
+`nucleus`.
 
 ## Contribuer
 

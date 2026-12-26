@@ -41,6 +41,10 @@ package struct RunningProcess: Hashable, Sendable {
         application?.deletingPathExtension().lastPathComponent ?? name
     }
 
+    package func isSameInstance(as other: RunningProcess) -> Bool {
+        pid == other.pid && startDate == other.startDate
+    }
+
     package var protection: Protection? {
         if pid == getpid() { return .nucleus }
         if pid <= 1 || userID == 0 { return .macOS }

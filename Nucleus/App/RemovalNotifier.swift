@@ -7,14 +7,18 @@ final class RemovalNotifier: NSObject, UNUserNotificationCenterDelegate {
     enum Subject {
         case removal
         case launchItem(LaunchItem.ID)
+        case projects
         case general
 
         private static let removalKey = "removal"
         private static let launchItemKey = "launchItem"
+        private static let projectsKey = "projects"
 
         init(userInfo: [AnyHashable: Any]) {
             if let id = userInfo[Self.launchItemKey] as? String {
                 self = .launchItem(id)
+            } else if userInfo[Self.projectsKey] != nil {
+                self = .projects
             } else {
                 self = userInfo[Self.removalKey] == nil ? .general : .removal
             }
@@ -24,6 +28,7 @@ final class RemovalNotifier: NSObject, UNUserNotificationCenterDelegate {
             switch self {
             case .removal: [Self.removalKey: ""]
             case let .launchItem(id): [Self.launchItemKey: id]
+            case .projects: [Self.projectsKey: ""]
             case .general: [:]
             }
         }
@@ -57,6 +62,14 @@ final class RemovalNotifier: NSObject, UNUserNotificationCenterDelegate {
             title: "\(item.ownerName ?? item.label) se lancera en arrière-plan",
             body: item.publisher ?? "Nucleus n'a pas pu identifier son éditeur.",
             subject: .launchItem(item.id)
+        )
+    }
+
+    func notifyInactiveProjects(size: Int64) {
+        deliver(
+            title: "\(size.formatted(.byteCount(style: .file))) dans des projets inactifs",
+            body: "Leurs dépendances n'ont pas servi depuis trois mois et peuvent être recréées.",
+            subject: .projects
         )
     }
 

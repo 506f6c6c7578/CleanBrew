@@ -48,4 +48,8 @@ package struct ProjectArtifactItem: Identifiable, Hashable, Sendable {
 
     package var id: String { file.url.path }
     package var projectName: String { file.url.deletingLastPathComponent().lastPathComponent }
+
+    package func isInactive(since date: Date) -> Bool {
+        lastActivity.map { $0 < date } ?? false
+    }
 }

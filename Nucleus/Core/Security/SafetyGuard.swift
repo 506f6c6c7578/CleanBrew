@@ -6,6 +6,8 @@ package enum CleaningScope: String, Sendable {
     case declaredPath
     case developerCache
     case projectArtifact
+    case personalFile
+    case font
 }
 
 package enum SafetyViolation: LocalizedError, Hashable, Sendable {
@@ -72,6 +74,8 @@ package struct ExclusionRule: Codable, Hashable, Sendable, Identifiable {
 
 package struct SafetyGuard: Sendable {
     package static let minimumIdentifierLength = 4
+    static let personalFileFolders = ["Desktop", "Downloads", "Movies"]
+    static let fontExtensions: Set<String> = ["ttf", "otf", "ttc", "otc", "dfont"]
 
     package let layout: FileSystemLayout
     package let exclusions: [ExclusionRule]
@@ -134,15 +138,18 @@ package struct SafetyGuard: Sendable {
         }
         guard FileInspector.fingerprint(of: path) == file.fingerprint else { throw .replacedSinceScan }
 
-        if file.scope == .application {
+        switch file.scope {
+        case .application:
             try validateApplication(at: file.url)
-        } else if file.scope == .projectArtifact {
+        case .projectArtifact:
             guard kind == .directory,
                   ProjectArtifact(rawValue: file.url.lastPathComponent)?
                       .isRegenerable(in: file.url.deletingLastPathComponent()) == true
             else { throw .notRegenerable }
-        } else if isTopLevelHomeEntry(path), kind != .directory {
-            throw .protectedEntry
+        case .personalFile, .font:
+            guard kind == .regularFile, !isInsidePackage(file.url) else { throw .protectedEntry }
+        case .libraryEntry, .declaredPath, .developerCache:
+            if isTopLevelHomeEntry(path), kind != .directory { throw .protectedEntry }
         }
     }
 
@@ -164,6 +171,8 @@ package struct SafetyGuard: Sendable {
         case .declaredPath: try validateDeclaredPath(path)
         case .developerCache: try validateDeveloperCache(path)
         case .projectArtifact: try validateProjectArtifact(path)
+        case .personalFile: try validatePersonalFile(path)
+        case .font: try validateFont(path)
         }
         guard !exclusions.contains(where: { $0.matches(path: path, home: layout.home.path) }) else {
             throw .excludedByUser
@@ -233,6 +242,25 @@ package struct SafetyGuard: Sendable {
               ProjectArtifact(rawValue: relative[relative.count - 1]) != nil,
               relative.dropLast().allSatisfy({ !$0.hasPrefix(".") && ProjectArtifact(rawValue: $0) == nil })
         else { throw .outsideAllowedLocations }
+    }
+
+    private func validatePersonalFile(_ path: String) throws(SafetyViolation) {
+        guard let relative = relativeComponents(of: path, in: layout.home), relative.count >= 2,
+              Self.personalFileFolders.contains(relative[0]), !relative.contains(where: { $0.hasPrefix(".") })
+        else { throw .outsideAllowedLocations }
+    }
+
+    private func validateFont(_ path: String) throws(SafetyViolation) {
+        guard let relative = layout.fontDirectories.lazy.compactMap({ relativeComponents(of: path, in: $0) }).first,
+              !relative.contains(where: { $0.hasPrefix(".") }),
+              Self.fontExtensions.contains(URL(filePath: path).pathExtension.lowercased())
+        else { throw .outsideAllowedLocations }
+    }
+
+    private func isInsidePackage(_ url: URL) -> Bool {
+        sequence(first: url.deletingLastPathComponent()) { $0.deletingLastPathComponent() }
+            .prefix { $0.path.count > layout.home.path.count || FileInspector.isPath($0.path, inside: layout.sharedLibrary.path) }
+            .contains { (try? $0.resourceValues(forKeys: [.isPackageKey]))?.isPackage == true }
     }
 
     private func validateNames(_ components: [String]) throws(SafetyViolation) {

@@ -29,13 +29,15 @@ struct AdministratorRunner: Sendable {
 
     let runner: any CommandRunning
 
-    func run(_ commands: [[String]], sequence: Sequence, prompt: String) async throws {
+    @discardableResult
+    func run(_ commands: [[String]], sequence: Sequence, prompt: String) async throws -> String {
         let shellCommand = Self.shellCommand(commands, sequence: sequence)
         let result = try await runner.run(Command(
             executable: Self.interpreter,
             arguments: ["-e", Self.script, "--", shellCommand, prompt]
         ))
         guard result.status == 0 else { throw Self.error(from: result.errorText) }
+        return result.outputText
     }
 
     static func shellCommand(_ commands: [[String]], sequence: Sequence) -> String {

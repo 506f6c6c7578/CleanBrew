@@ -66,7 +66,7 @@ package actor OperationJournal {
     private static let maximumEntries = 5000
 
     private let fileURL: URL
-    private var cached: [JournalEntry]?
+    private var cached: (entries: [JournalEntry], fingerprint: FileFingerprint?)?
 
     package init(fileURL: URL) {
         self.fileURL = fileURL
@@ -77,9 +77,10 @@ package actor OperationJournal {
     }
 
     package func entries() -> [JournalEntry] {
-        if let cached { return cached }
+        let fingerprint = FileInspector.fingerprint(of: fileURL.path)
+        if let cached, cached.fingerprint == fingerprint { return cached.entries }
         let entries = load()
-        cached = entries
+        cached = (entries, FileInspector.fingerprint(of: fileURL.path))
         return entries
     }
 
@@ -88,22 +89,24 @@ package actor OperationJournal {
     }
 
     package func removeFinishedEntries() throws {
-        try save(entries().filter(\.current.isRestorable))
+        try update { $0.filter(\.current.isRestorable) }
     }
 
     package func ensureWritable() throws {
-        do { try save(entries()) } catch { throw JournalError.unwritable }
+        do { try update { $0 } } catch { throw JournalError.unwritable }
     }
 
     package func append(_ entry: JournalEntry) throws {
-        try save(Array(([entry] + entries()).prefix(Self.maximumEntries)))
+        try update { Array(([entry] + $0).prefix(Self.maximumEntries)) }
     }
 
     package func updateStatus(of id: JournalEntry.ID, to status: JournalEntry.Status) throws {
-        var updated = entries()
-        guard let index = updated.firstIndex(where: { $0.id == id }) else { return }
-        updated[index].status = status
-        try save(updated)
+        try update { entries in
+            guard let index = entries.firstIndex(where: { $0.id == id }) else { return entries }
+            var updated = entries
+            updated[index].status = status
+            return updated
+        }
     }
 
     private func load() -> [JournalEntry] {
@@ -117,17 +120,26 @@ package actor OperationJournal {
         return []
     }
 
+    private func update(_ transform: ([JournalEntry]) -> [JournalEntry]) throws {
+        let directory = fileURL.deletingLastPathComponent()
+        try FileManager.default.createDirectory(
+            at: directory,
+            withIntermediateDirectories: true,
+            attributes: [.posixPermissions: 0o700]
+        )
+        let lock = open(directory.path, O_RDONLY | O_DIRECTORY | O_CLOEXEC)
+        guard lock >= 0 else { throw JournalError.unwritable }
+        defer { close(lock) }
+        guard flock(lock, LOCK_EX) == 0 else { throw JournalError.unwritable }
+        try save(transform(entries()))
+    }
+
     private func save(_ entries: [JournalEntry]) throws {
         let encoder = JSONEncoder()
         encoder.dateEncodingStrategy = .iso8601
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
-        try FileManager.default.createDirectory(
-            at: fileURL.deletingLastPathComponent(),
-            withIntermediateDirectories: true,
-            attributes: [.posixPermissions: 0o700]
-        )
         try encoder.encode(entries).write(to: fileURL, options: .atomic)
         try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: fileURL.path)
-        cached = entries
+        cached = (entries, FileInspector.fingerprint(of: fileURL.path))
     }
 }

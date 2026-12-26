@@ -69,6 +69,10 @@ package struct FileSystemLayout: Sendable {
         [root.appending(path: "Applications"), home.appending(path: "Applications")]
     }
 
+    package var fontDirectories: [URL] {
+        [userLibrary.appending(path: "Fonts"), sharedLibrary.appending(path: "Fonts")]
+    }
+
     package var scanDirectories: [ScanDirectory] {
         LibraryLocation.userLocations.map { directory(for: $0, isShared: false) }
             + LibraryLocation.sharedLocations.map { directory(for: $0, isShared: true) }

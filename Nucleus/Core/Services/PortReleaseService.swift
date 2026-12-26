@@ -48,13 +48,14 @@ package struct PortReleaseService: Sendable {
 
     package func release(_ port: ListeningPort, method: Method, dryRun: Bool) async throws -> Outcome {
         if let protection = port.process.protection { throw PortReleaseError.protected(protection) }
-        guard try await holder(of: port, where: { $0 == port.process }) != nil, isRunning(port.process)
+        guard try await holder(of: port, where: { $0 == port.process }) != nil,
+              processes.process(port.process.pid) == port.process
         else { throw PortReleaseError.changed }
         if dryRun { return .simulated }
 
         try processes.send(method.signal, to: port.process.pid)
         guard await hasExited(port.process) else { return .stillRunning }
-        return try await holder(of: port) { $0 != port.process }.map(Outcome.takenOver) ?? .released
+        return try await holder(of: port) { !$0.isSameInstance(as: port.process) }.map(Outcome.takenOver) ?? .released
     }
 
     private func holder(of port: ListeningPort, where matches: (RunningProcess) -> Bool) async throws -> RunningProcess? {
@@ -64,7 +65,7 @@ package struct PortReleaseService: Sendable {
     }
 
     private func isRunning(_ process: RunningProcess) -> Bool {
-        processes.process(process.pid) == process
+        processes.process(process.pid)?.isSameInstance(as: process) == true
     }
 
     private func hasExited(_ process: RunningProcess) async -> Bool {

@@ -36,7 +36,8 @@ swift test
 
 Sans Xcode, ajoutez `SDKROOT=/Library/Developer/CommandLineTools/SDKs/MacOSX26.sdk` devant la commande.
 
-`swift run nucleus-cli` propose les commandes `apps`, `scan <nom>`, `orphans`, `brew`, `launch`, `projects` et `ports`, toutes en lecture seule.
+`swift run nucleus-cli help` liste les commandes du terminal. Seules `clean` et `uninstall` suppriment des fichiers : ajoutez
+`--dry-run` pendant vos essais.
 
 ## Organisation
 
@@ -45,7 +46,7 @@ Sans Xcode, ajoutez `SDKROOT=/Library/Developer/CommandLineTools/SDKs/MacOSX26.s
 | `Nucleus/Core` | Détection, sécurité, suppression et Homebrew, sans interface |
 | `Nucleus/App` | État de l'application, notifications et mises à jour |
 | `Nucleus/UI` | Vues SwiftUI |
-| `NucleusCLI` | Outil de diagnostic en ligne de commande |
+| `NucleusCLI` | Commande `nucleus`, livrée dans l'application sous le nom `nucleus-cli` |
 | `Tests` | Tests de `Nucleus/Core` |
 
 Toute suppression doit passer par `SafetyGuard`. Une nouvelle règle de détection doit être accompagnée d'un test.

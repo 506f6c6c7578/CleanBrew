@@ -31,6 +31,9 @@ private struct GeneralSettingsView: View {
     @Environment(SettingsStore.self) private var settings
     @Environment(\.openURL) private var openURL
     @State private var opensAtLogin = SMAppService.mainApp.status == .enabled
+    @State private var commandLink: URL?
+
+    private let commandLineTool = CommandLineToolInstaller(application: Bundle.main.bundleURL)
 
     var body: some View {
         @Bindable var settings = settings
@@ -52,6 +55,11 @@ private struct GeneralSettingsView: View {
                     Text("Surveiller depuis la barre des menus")
                     Text("Propose un nettoyage quand une application est supprimée depuis le Finder et signale les nouveaux programmes de démarrage. Fermer la fenêtre ne quitte pas Nucleus.")
                 }
+                Toggle(isOn: $settings.remindsProjects) {
+                    Text("Rappeler les projets inactifs")
+                    Text("Une fois par semaine, signale les dépendances des projets non modifiés depuis trois mois. Rien n'est supprimé sans vous.")
+                }
+                .disabled(!settings.watchesRemovals)
                 Toggle(isOn: Binding { opensAtLogin } set: { setOpensAtLogin($0) }) {
                     Text("Ouvrir Nucleus à la connexion")
                     if settings.watchesRemovals { Text("Démarre dans la barre des menus, sans ouvrir de fenêtre.") }
@@ -71,9 +79,20 @@ private struct GeneralSettingsView: View {
                 }
                 LabeledContent("Homebrew", value: state.brew.executable?.path ?? "Introuvable")
             }
+            if commandLineTool.isAvailable {
+                Section("Terminal") {
+                    LabeledContent {
+                        Button(commandLink == nil ? "Installer" : "Retirer") { Task { await toggleCommand() } }
+                    } label: {
+                        Text("Commande nucleus")
+                        Text(commandLink?.path ?? "Analysez et nettoyez votre Mac depuis le terminal ou vos scripts.")
+                    }
+                }
+            }
         }
         .formStyle(.grouped)
-        .onChange(of: settings.watchesRemovals) { state.updateWatcher() }
+        .onAppear { commandLink = commandLineTool.installedLink }
+        .onChange(of: [settings.watchesRemovals, settings.remindsProjects]) { state.updateWatcher() }
     }
 
     private func testNotification() async {
@@ -83,6 +102,15 @@ private struct GeneralSettingsView: View {
             message: "Activez-les pour Nucleus dans Réglages Système > Notifications, puis relancez le test."
         )
         RemovalNotifier.settings.map { openURL($0) }
+    }
+
+    private func toggleCommand() async {
+        do {
+            if commandLink == nil { try await commandLineTool.install() } else { try await commandLineTool.uninstall() }
+        } catch {
+            state.report(error)
+        }
+        commandLink = commandLineTool.installedLink
     }
 
     private func setOpensAtLogin(_ isEnabled: Bool) {

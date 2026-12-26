@@ -6,6 +6,7 @@ enum AppSection: String, CaseIterable, Identifiable {
     case extensions
     case storage
     case network
+    case spotlight
     case packages
     case dependencies
     case services
@@ -24,9 +25,10 @@ enum AppSection: String, CaseIterable, Identifiable {
         case .orphans: "Fichiers orphelins"
         case .associations: "Associations"
         case .launchItems: "Éléments de démarrage"
-        case .extensions: "Extensions et plugins"
+        case .extensions: "Extensions et polices"
         case .storage: "Espace disque"
         case .network: "Réseau"
+        case .spotlight: "Spotlight"
         case .packages: "Paquets et casks"
         case .dependencies: "Dépendances"
         case .services: "Services et dépôts"
@@ -48,6 +50,7 @@ enum AppSection: String, CaseIterable, Identifiable {
         case .extensions: "puzzlepiece.extension"
         case .storage: "internaldrive"
         case .network: "network"
+        case .spotlight: "sparkle.magnifyingglass"
         case .packages: "shippingbox"
         case .dependencies: "point.3.connected.trianglepath.dotted"
         case .services: "gearshape.2"
@@ -61,7 +64,7 @@ enum AppSection: String, CaseIterable, Identifiable {
     }
 
     var showsStorageBar: Bool {
-        ![.orphans, .storage, .packages, .dependencies, .services, .profiles, .network, .settings, .about].contains(self)
+        ![.orphans, .storage, .packages, .dependencies, .services, .profiles, .network, .spotlight, .settings, .about].contains(self)
     }
 }
 
@@ -76,7 +79,7 @@ enum AppSectionGroup: String, CaseIterable, Identifiable {
     var sections: [AppSection] {
         switch self {
         case .applications: [.uninstaller, .orphans, .associations]
-        case .system: [.launchItems, .extensions, .storage, .network]
+        case .system: [.launchItems, .extensions, .storage, .network, .spotlight]
         case .homebrew: [.packages, .dependencies, .services, .profiles]
         case .security: [.privacy, .integrity, .activity]
         }

@@ -138,6 +138,7 @@ struct CleanupList<Item: CleanupItem, Rows: View>: View {
     let model: CleanupModel<Item>
     var explanation: String?
     let emptyTitle: String
+    var emptyMessage = "Tout est déjà propre."
     let confirmation: String
     let scan: () async -> Void
     let clean: () async -> Void
@@ -147,7 +148,7 @@ struct CleanupList<Item: CleanupItem, Rows: View>: View {
         VStack(spacing: 0) {
             Group {
                 if model.items.isEmpty, !isScanning {
-                    EmptyStateView(title: emptyTitle, symbol: "checkmark.circle", message: "Tout est déjà propre.")
+                    EmptyStateView(title: emptyTitle, symbol: "checkmark.circle", message: emptyMessage)
                 } else {
                     List {
                         if let explanation, !model.items.isEmpty { ListExplanation(text: explanation) }

@@ -28,6 +28,10 @@ package enum FileInspector {
         status(of: path) != nil
     }
 
+    package static func isUnreadableDirectory(_ path: String) -> Bool {
+        kind(of: path) == .directory && (try? FileManager.default.contentsOfDirectory(atPath: path)) == nil
+    }
+
     package static func isMissing(_ path: String) -> Bool {
         var status = stat()
         guard lstat(path, &status) != 0, errno == ENOENT else { return false }

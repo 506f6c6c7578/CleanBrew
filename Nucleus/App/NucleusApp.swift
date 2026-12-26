@@ -9,6 +9,7 @@ struct NucleusApp: App {
     @State private var caches = CachesModel()
     @State private var developerCaches = DeveloperCachesModel()
     @State private var projects = ProjectArtifactsModel()
+    @State private var largeFiles = LargeFilesModel()
     @State private var launchItems = LaunchItemsModel()
 
     var body: some Scene {
@@ -23,11 +24,12 @@ struct NucleusApp: App {
                 .environment(caches)
                 .environment(developerCaches)
                 .environment(projects)
+                .environment(largeFiles)
                 .environment(launchItems)
                 .activatesState(state)
                 .background { LaunchVeil(delegate: delegate) }
         }
-        .defaultSize(width: 1180, height: 820)
+        .defaultSize(width: 1180, height: 860)
         .commands {
             CommandGroup(replacing: .appInfo) {
                 Button("À propos de Nucleus") {

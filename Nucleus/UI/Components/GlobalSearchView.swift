@@ -89,11 +89,9 @@ struct GlobalSearchView: View {
             }
         }
         guard !search.isEmpty else { return sections }
-        let networkTabs = NetworkTab.allCases.map { tab in
-            Match(id: "tab:\(tab.rawValue)", title: tab.rawValue, subtitle: AppSection.network.title, icon: .symbol(AppSection.network.symbol)) {
-                state.show(tab)
-            }
-        }
+        let tabs = NetworkTab.allCases.map { tab in match(tab: tab.rawValue, of: .network) { state.show(tab) } }
+            + ExtensionsTab.allCases.map { tab in match(tab: tab.rawValue, of: .extensions) { state.show(tab) } }
+            + state.storageTabs.map { tab in match(tab: tab.rawValue, of: .storage) { state.show(tab) } }
         let applications = state.applications.map { app in
             Match(id: app.id, title: app.identity.displayName, subtitle: "Application", icon: .application(app.identity.bundleURL)) {
                 state.review(app, isRemoved: false)
@@ -105,10 +103,14 @@ struct GlobalSearchView: View {
             }
         }
         return Array(
-            (sections + networkTabs + applications + packages)
+            (sections + tabs + applications + packages)
                 .filter { $0.title.localizedStandardContains(search) }
                 .prefix(Self.maximumMatches)
         )
+    }
+
+    private func match(tab: String, of section: AppSection, open: @escaping () -> Void) -> Match {
+        Match(id: "tab:\(section.rawValue):\(tab)", title: tab, subtitle: section.title, icon: .symbol(section.symbol), open: open)
     }
 
     private func move(by offset: Int, in matches: [Match]) -> KeyPress.Result {

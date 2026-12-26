@@ -2,11 +2,8 @@ import NucleusCore
 import SwiftUI
 
 struct ExtensionsView: View {
-    private static let settings = URL(string: "x-apple.systempreferences:com.apple.LoginItems-Settings.extension")
-
     @Environment(AppState.self) private var state
     @Environment(SettingsStore.self) private var settings
-    @Environment(\.openURL) private var openURL
     @State private var extensions: [AppExtension] = []
     @State private var plugins: [PluginBundle] = []
     @State private var isLoading = true
@@ -15,14 +12,14 @@ struct ExtensionsView: View {
     private let service = ExtensionService()
 
     var body: some View {
-        VStack(spacing: 0) {
-            SectionHeader(explanation: "Modules que vos applications ajoutent au Finder, à Safari ou au système. Ceux d'Apple sont masqués.") {
-                Button("Réglages Système...") { Self.settings.map { openURL($0) } }
-            }
+        Group {
             if extensions.isEmpty, plugins.isEmpty, !isLoading {
                 EmptyStateView(title: "Aucune extension tierce", symbol: "puzzlepiece.extension")
             } else {
                 List {
+                    if !isLoading {
+                        ListExplanation(text: "Modules que vos applications ajoutent au Finder, à Safari ou au système. Ceux d'Apple sont masqués.")
+                    }
                     if !extensions.isEmpty { Section("Extensions d'applications") { ForEach(extensions, content: row) } }
                     if !plugins.isEmpty { Section("Plugins installés") { ForEach(plugins, content: pluginRow) } }
                 }

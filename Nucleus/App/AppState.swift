@@ -19,6 +19,7 @@ final class AppState {
     var packageSearch = ""
     var packageTab = PackageTab.casks
     var networkTab = NetworkTab.ports
+    var extensionsTab = ExtensionsTab.extensions
     var isSearching = false
     var alert: AlertContent?
     var target: ResidualsModel?
@@ -39,11 +40,13 @@ final class AppState {
     @ObservationIgnored let journal: OperationJournal
     @ObservationIgnored let launchItems = LaunchItemService()
     @ObservationIgnored let docker = DockerService()
+    @ObservationIgnored let simulators = SimulatorService()
     @ObservationIgnored private let cleaner: SafeCleanerService
     @ObservationIgnored private let uninstaller: UninstallService
     @ObservationIgnored private let discovery = AppDiscoveryService()
     @ObservationIgnored private let permissions = PermissionManager()
     @ObservationIgnored private let notifier = RemovalNotifier()
+    @ObservationIgnored private let projectReminder = ProjectReminder()
     @ObservationIgnored private var watchers: [ApplicationWatcher] = []
     @ObservationIgnored private var launchTracker = LaunchItemTracker()
     @ObservationIgnored private var sizeTask: Task<Void, Never>?
@@ -67,6 +70,7 @@ final class AppState {
     var safety: SafetyGuard { SafetyGuard(exclusions: settings.exclusions) }
     var isCleaning: Bool { activity != nil }
     var isBusy: Bool { isCleaning || console.isRunning }
+    var storageTabs: [StorageTab] { StorageTab.allCases.filter { $0 != .simulators || simulators != nil } }
     var isBrewInstalled: Bool { brew.executable != nil }
 
     var needsFullDiskAccess: Bool { !hasFullDiskAccess && !catalog.applications.isEmpty }
@@ -149,7 +153,9 @@ final class AppState {
     func updateWatcher() {
         watchers.forEach { $0.stop() }
         watchers = []
+        projectReminder.stop()
         guard settings.watchesRemovals else { return }
+        if settings.remindsProjects { projectReminder.start { [weak self] in await self?.remindInactiveProjects() } }
         Task { await notifier.requestAuthorization() }
         let folders = FileSystemLayout.system.applicationDirectories
             + catalog.applications.map { $0.identity.bundleURL.deletingLastPathComponent() }
@@ -179,6 +185,16 @@ final class AppState {
     func show(_ tab: NetworkTab) {
         networkTab = tab
         section = .network
+    }
+
+    func show(_ tab: ExtensionsTab) {
+        extensionsTab = tab
+        section = .extensions
+    }
+
+    func show(_ tab: StorageTab) {
+        settings.storageTab = tab
+        section = .storage
     }
 
     func reviewRemoval(_ app: InstalledApp) {
@@ -237,6 +253,18 @@ final class AppState {
 
     func install(_ brewfile: Brewfile) {
         runHomebrew { brew, dryRun, onLine in try await brew.install(brewfile, dryRun: dryRun, onLine: onLine) }
+    }
+
+    @discardableResult
+    func performPermanently(title: String, simulation: String, _ operation: () async throws -> Void) async -> Bool {
+        guard !settings.isDryRun else {
+            alert = AlertContent(title: "Simulation", message: simulation + " Rien n'a été modifié.")
+            return false
+        }
+        return await perform(Activity(title: title)) {
+            try await operation()
+            return true
+        } ?? false
     }
 
     func prune(_ resource: DockerResource) {
@@ -337,6 +365,13 @@ final class AppState {
         }
     }
 
+    private func remindInactiveProjects() async {
+        guard settings.remindsProjects, !isBusy, ProjectReminder.isDue(since: settings.lastProjectReminder) else { return }
+        settings.lastProjectReminder = .now
+        let size = await ProjectReminder.inactiveProjects(safety: safety).map(\.size).reduce(0, +)
+        if size > 0 { notifier.notifyInactiveProjects(size: size) }
+    }
+
     private func forgetRemovedLaunchItems() {
         launchTracker.forgetRemoved()
         newLaunchItems = newLaunchItems.filter(FileInspector.exists)
@@ -360,6 +395,8 @@ final class AppState {
         case let .launchItem(id):
             highlightedLaunchItem = id
             section = .launchItems
+        case .projects:
+            show(.projects)
         case .general:
             break
         }

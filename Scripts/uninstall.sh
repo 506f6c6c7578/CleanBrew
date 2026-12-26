@@ -22,6 +22,11 @@ if pgrep -x Nucleus >/dev/null; then
     exit 1
 fi
 
+for link in /opt/homebrew/bin/nucleus /usr/local/bin/nucleus; do
+    if [[ -L "$link" && "$(readlink "$link")" == */Nucleus.app/Contents/MacOS/nucleus-cli ]]; then
+        rm "$link" 2>/dev/null || echo "Supprimez aussi ce lien : sudo rm $link" >&2
+    fi
+done
 mkdir "$trash"
 for item in "${items[@]}"; do
     if [[ -e "$item" ]]; then mv -n "$item" "$trash/"; fi

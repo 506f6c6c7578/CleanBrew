@@ -8,15 +8,17 @@ identity="${CODESIGN_IDENTITY:--}"
 
 source "$root/Scripts/select-sdk.sh"
 
-swift build --package-path "$root" --configuration release --product Nucleus
-binary="$(swift build --package-path "$root" --configuration release --show-bin-path)/Nucleus"
+for product in Nucleus nucleus-cli; do
+    swift build --package-path "$root" --configuration release --product "$product"
+done
+products="$(swift build --package-path "$root" --configuration release --show-bin-path)"
 
 version="$("$root/Scripts/version.sh")"
 sparkle="$app/Contents/Frameworks/Sparkle.framework"
 
 rm -rf "$app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources" "$app/Contents/Frameworks"
-cp "$binary" "$app/Contents/MacOS/Nucleus"
+cp "$products/Nucleus" "$products/nucleus-cli" "$app/Contents/MacOS/"
 cp "$resources/Info.plist" "$app/Contents/Info.plist"
 for key in CFBundleShortVersionString CFBundleVersion; do
     plutil -replace "$key" -string "$version" "$app/Contents/Info.plist"
@@ -25,17 +27,19 @@ cp "$resources/AppIcon.icns" "$resources/askpass.sh" "$app/Contents/Resources/"
 cp "$root/.build/artifacts/sparkle/Sparkle/LICENSE" "$app/Contents/Resources/Sparkle-LICENSE.txt"
 cp "$root/LICENSE" "$app/Contents/Resources/LICENSE.txt"
 ditto "$root/ReleaseNotes" "$app/Contents/Resources/ReleaseNotes"
-ditto "${binary:h}/Sparkle.framework" "$sparkle"
+ditto "$products/Sparkle.framework" "$sparkle"
 for item in XPCServices Headers PrivateHeaders Modules; do rm -rf "$sparkle/$item" "$sparkle/Versions/B/$item"; done
 install_name_tool -add_rpath "@executable_path/../Frameworks" "$app/Contents/MacOS/Nucleus"
 minimum="$(plutil -extract LSMinimumSystemVersion raw "$app/Contents/Info.plist")"
-vtool -set-build-version macos "$minimum" "$(xcrun --show-sdk-version)" -replace \
-    -output "$app/Contents/MacOS/Nucleus" "$app/Contents/MacOS/Nucleus"
+for executable in "$app/Contents/MacOS/"*; do
+    vtool -set-build-version macos "$minimum" "$(xcrun --show-sdk-version)" -replace -output "$executable" "$executable"
+done
 
 signature=(--force --options runtime --sign "$identity")
 for item in "$sparkle/Versions/B/Autoupdate" "$sparkle/Versions/B/Updater.app" "$sparkle"; do
     codesign "${signature[@]}" "$item"
 done
+codesign "${signature[@]}" --identifier com.pollux.nucleus.cli "$app/Contents/MacOS/nucleus-cli"
 codesign "${signature[@]}" --entitlements "$resources/Nucleus.entitlements" "$app"
 codesign --verify --strict --deep "$app"
 echo "$app"

@@ -38,11 +38,7 @@ final class CachesModel {
 
     func clean(_ state: AppState) async {
         let selected = Set(cleanup.selectedFiles)
-        let refused = cleanup.items.filter { selected.contains($0.file) }.compactMap { item in
-            item.users.first(where: state.runtime.isRunning).map { app in
-                CleaningOutcome(url: item.file.url, result: .refused("\(app.displayName) est ouverte"))
-            }
-        }
+        let refused = cleanup.items.filter { selected.contains($0.file) }.compactMap { $0.refusal(runtime: state.runtime) }
         let refusedURLs = Set(refused.map(\.url))
         let files = selected.filter { !refusedURLs.contains($0.url) }
         guard let outcomes = await state.clean(Array(files), origin: "Caches") else { return }
@@ -87,6 +83,125 @@ final class ProjectArtifactsModel {
         else { return }
         cleanup.apply(outcomes + refused)
     }
+}
+
+@MainActor
+@Observable
+final class LargeFilesModel {
+    let cleanup = CleanupModel<LargeFile>()
+    private(set) var unreadableFolders: [String] = []
+    var kind: LargeFile.Kind? { didSet { applyFilter() } }
+    var minimumSize = LargeFileInventory.minimumSize { didSet { applyFilter() } }
+
+    func scan(_ state: AppState) async {
+        cleanup.outcomes = []
+        let inventory = LargeFileInventory(safety: state.safety)
+        await cleanup.scan { await inventory.scan() }
+        unreadableFolders = inventory.unreadableFolders()
+    }
+
+    func clean(_ state: AppState) async {
+        guard let outcomes = await state.clean(cleanup.selectedFiles, origin: "Gros fichiers") else { return }
+        cleanup.apply(outcomes)
+    }
+
+    private func applyFilter() {
+        cleanup.filter { [kind, minimumSize] item in
+            item.size >= minimumSize && (kind == nil || item.kind == kind)
+        }
+    }
+}
+
+@MainActor
+@Observable
+final class FontsModel {
+    let cleanup = CleanupModel<FontItem>()
+
+    func scan(_ state: AppState) async {
+        cleanup.outcomes = []
+        await cleanup.scan { await FontInventory(safety: state.safety).scan() }
+    }
+
+    func clean(_ state: AppState) async {
+        guard let outcomes = await state.clean(cleanup.selectedFiles, origin: "Polices") else { return }
+        if state.settings.isDryRun {
+            cleanup.apply(outcomes)
+        } else {
+            await scan(state)
+            cleanup.outcomes = outcomes
+        }
+    }
+}
+
+@MainActor
+@Observable
+final class SimulatorsModel {
+    private(set) var inventory = SimulatorInventory.empty
+    private(set) var isLoading = false
+
+    func load(_ state: AppState) async {
+        guard let service = state.simulators, !isLoading else { return }
+        isLoading = true
+        defer { isLoading = false }
+        do {
+            inventory = try await service.inventory()
+        } catch is CancellationError {
+            return
+        } catch {
+            state.report(error, title: "Simulateurs indisponibles")
+        }
+    }
+
+    func delete(_ runtime: SimulatorRuntime, _ state: AppState) async {
+        await delete(named: runtime.name, state) { try await $0.delete(runtime) }
+    }
+
+    func delete(_ devices: [SimulatorDevice], _ state: AppState) async {
+        await delete(named: devices.map(\.name).joined(separator: ", "), state) { try await $0.delete(devices) }
+    }
+
+    private func delete(named name: String, _ state: AppState, _ operation: (SimulatorService) async throws -> Void) async {
+        guard let service = state.simulators else { return }
+        await state.performPermanently(
+            title: "Suppression du simulateur...",
+            simulation: "Suppression définitive prévue : \(name)."
+        ) { try await operation(service) }
+        await load(state)
+    }
+}
+
+@MainActor
+@Observable
+final class SnapshotsModel {
+    private(set) var snapshots: [TimeMachineSnapshot] = []
+    private(set) var capacity: VolumeCapacity?
+    private(set) var isLoading = false
+
+    private let service = TimeMachineSnapshotService()
+
+    func load(_ state: AppState) async {
+        guard !isLoading else { return }
+        isLoading = true
+        defer { isLoading = false }
+        do {
+            snapshots = try await service.snapshots()
+            capacity = await Self.readCapacity()
+        } catch is CancellationError {
+            return
+        } catch {
+            state.report(error, title: "Instantanés indisponibles")
+        }
+    }
+
+    func delete(_ snapshots: [TimeMachineSnapshot], _ state: AppState) async {
+        await state.performPermanently(
+            title: "Suppression des instantanés...",
+            simulation: "Suppression définitive prévue : \(snapshots.count.counted("instantané"))."
+        ) { try await service.delete(snapshots) }
+        await load(state)
+    }
+
+    private nonisolated static func readCapacity() async -> VolumeCapacity? { .current() }
 }
 
 @MainActor

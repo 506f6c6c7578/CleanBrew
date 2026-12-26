@@ -51,7 +51,6 @@ struct StorageStatusBar: View {
     }
 
     private nonisolated static func readAvailableCapacity() async -> Int64? {
-        let values = try? URL.homeDirectory.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey])
-        return values?.volumeAvailableCapacityForImportantUsage
+        VolumeCapacity.current()?.available
     }
 }

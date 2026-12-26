@@ -54,11 +54,7 @@ package struct ProjectArtifactInventory: Sendable {
     }
 
     package func unreadableFolders() -> [String] {
-        Self.protectedFolders.filter { name in
-            let path = safety.layout.home.appending(path: name).path
-            return FileInspector.kind(of: path) == .directory
-                && (try? FileManager.default.contentsOfDirectory(atPath: path)) == nil
-        }
+        Self.protectedFolders.filter { FileInspector.isUnreadableDirectory(safety.layout.home.appending(path: $0).path) }
     }
 
     private static func survey(_ directory: URL, depth: Int) -> Survey {

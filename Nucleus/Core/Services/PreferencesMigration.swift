@@ -1,7 +1,7 @@
 import Foundation
 
 package struct PreferencesMigration: Sendable {
-    package static let fromCleanBrew = PreferencesMigration(source: "com.pollux.CleanBrew", destination: "com.pollux.nucleus")
+    package static let fromCleanBrew = PreferencesMigration(source: "com.pollux.CleanBrew", destination: StoredPreferences.applicationIdentifier)
 
     let source: String
     let destination: String

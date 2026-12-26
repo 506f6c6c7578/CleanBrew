@@ -6,17 +6,21 @@ import Observation
 @Observable
 final class SettingsStore {
     private enum Key {
-        static let dryRun = "dryRun"
         static let usesHomebrewZap = "usesHomebrewZap"
         static let watchesRemovals = "watchesRemovals"
-        static let exclusions = "exclusions"
+        static let remindsProjects = "remindsProjects"
+        static let lastProjectReminder = "lastProjectReminder"
+        static let storageTab = "storageTab"
     }
 
-    var isDryRun: Bool { didSet { defaults.set(isDryRun, forKey: Key.dryRun) } }
+    var isDryRun: Bool { didSet { defaults.set(isDryRun, forKey: StoredPreferences.Key.dryRun) } }
     var usesHomebrewZap: Bool { didSet { defaults.set(usesHomebrewZap, forKey: Key.usesHomebrewZap) } }
     var watchesRemovals: Bool { didSet { defaults.set(watchesRemovals, forKey: Key.watchesRemovals) } }
+    var remindsProjects: Bool { didSet { defaults.set(remindsProjects, forKey: Key.remindsProjects) } }
+    var lastProjectReminder: Date? { didSet { defaults.set(lastProjectReminder, forKey: Key.lastProjectReminder) } }
+    var storageTab: StorageTab { didSet { defaults.set(storageTab.rawValue, forKey: Key.storageTab) } }
     private(set) var exclusions: [ExclusionRule] {
-        didSet { defaults.set(exclusions.map(\.value), forKey: Key.exclusions) }
+        didSet { defaults.set(exclusions.map(\.value), forKey: StoredPreferences.Key.exclusions) }
     }
 
     @ObservationIgnored private let defaults: UserDefaults
@@ -24,10 +28,13 @@ final class SettingsStore {
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         defaults.register(defaults: [Key.watchesRemovals: true])
-        isDryRun = defaults.bool(forKey: Key.dryRun)
+        isDryRun = defaults.bool(forKey: StoredPreferences.Key.dryRun)
         usesHomebrewZap = defaults.bool(forKey: Key.usesHomebrewZap)
         watchesRemovals = defaults.bool(forKey: Key.watchesRemovals)
-        exclusions = (defaults.stringArray(forKey: Key.exclusions) ?? []).compactMap(ExclusionRule.init)
+        remindsProjects = defaults.bool(forKey: Key.remindsProjects)
+        lastProjectReminder = defaults.object(forKey: Key.lastProjectReminder) as? Date
+        storageTab = defaults.string(forKey: Key.storageTab).flatMap(StorageTab.init) ?? .applications
+        exclusions = StoredPreferences.exclusions(from: defaults.object(forKey: StoredPreferences.Key.exclusions))
     }
 
     var cleaningOptions: CleaningOptions {
