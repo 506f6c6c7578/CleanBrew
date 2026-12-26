@@ -1,7 +1,7 @@
 #!/bin/zsh
 set -euo pipefail
 
-name="CleanBrew"
+name="Nucleus"
 workspace="$(mktemp -d)"
 trap 'rm -rf "$workspace"' EXIT
 

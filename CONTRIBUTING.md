@@ -22,7 +22,7 @@ une fois un certificat local, puis signez avec lui :
 
 ```sh
 Scripts/create-certificate.sh
-CODESIGN_IDENTITY="CleanBrew" Scripts/build-app.sh
+CODESIGN_IDENTITY="Nucleus" Scripts/build-app.sh
 ```
 
 `Scripts/install.sh` construit l'application et la copie dans `/Applications`. `Scripts/build-dmg.sh` crée l'image disque
@@ -52,8 +52,8 @@ Toute suppression doit passer par `SafetyGuard`. Une nouvelle règle de détecti
 
 Nucleus s'appelait CleanBrew jusqu'à la version 1.1.1, et son identifiant était `com.pollux.CleanBrew` jusqu'à la version 2.0.0.
 `PreferencesMigration` reprend les réglages de l'ancien identifiant, et `Scripts/publish.sh` l'annonce dans le flux de mises à
-jour : sans lui, ces versions refuseraient toute mise à jour. Le certificat `CleanBrew` et le dossier
-`Application Support/CleanBrew` gardent l'ancien nom pour préserver les autorisations et l'historique.
+jour : sans lui, ces versions refuseraient toute mise à jour. Le dossier `Application Support/CleanBrew` garde
+l'ancien nom pour préserver l'historique.
 
 ## Publier une version
 
@@ -64,23 +64,13 @@ qui deviendrait publique.
 Gardez une copie de la clé privée hors de ce Mac et ne l'ajoutez jamais au dépôt : sans elle, les versions installées refusent
 toute mise à jour.
 
-Pour publier, ajoutez les nouveautés dans `ReleaseNotes/<version>.md`, par exemple `ReleaseNotes/1.3.0.md`, puis envoyez ce
-fichier sur `main`. Le numéro de version de l'application vient du nom de ce fichier.
-
-Chaque envoi sur `main` déclenche le workflow Publication. Si les tests passent et que ces notes sont plus récentes que la
-dernière release, `Scripts/publish.sh` construit et signe l'application, crée son image disque, puis publie la release. Les
-utilisateurs reçoivent alors la mise à jour. Sans nouvelles notes de version, rien n'est publié.
-
-Les clés sont des secrets de l'environnement GitHub `release`, accessible uniquement depuis la branche `main` :
-
-| Secret | Contenu |
-| --- | --- |
-| `CERTIFICATE` | Certificat `CleanBrew` et sa clé, au format PKCS #12 encodé en base64 |
-| `CERTIFICATE_PASSWORD` | Mot de passe de ce fichier |
-| `SPARKLE_PRIVATE_KEY` | Clé privée exportée par `generate_keys -x` |
-
-Si GitHub Actions est indisponible, publiez depuis votre Mac la version déjà envoyée sur `main` :
+Pour publier, ajoutez les nouveautés dans `ReleaseNotes/<version>.md`, par exemple `ReleaseNotes/1.3.0.md`. Le numéro de
+version de l'application vient du nom de ce fichier. Envoyez vos commits sur `main`, vérifiez que les tests passent, puis lancez
+depuis votre Mac :
 
 ```sh
-CODESIGN_IDENTITY="CleanBrew" Scripts/publish.sh
+CODESIGN_IDENTITY="Nucleus" Scripts/publish.sh
 ```
+
+Le script construit et signe l'application, crée son image disque, puis publie la release. Les utilisateurs reçoivent alors la
+mise à jour. GitHub Actions lance seulement les tests et une construction de contrôle, sans aucune clé de signature.
