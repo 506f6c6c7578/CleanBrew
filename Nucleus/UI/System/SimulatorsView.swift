@@ -17,7 +17,7 @@ struct SimulatorsView: View {
             .loading(model.isLoading ? Activity(title: "Lecture des simulateurs...") : nil)
             .task { await model.load(state) }
             .confirmationDialog(
-                title,
+                Text(title),
                 isPresented: Binding { pendingDeletion != nil } set: { if !$0 { pendingDeletion = nil } },
                 presenting: pendingDeletion
             ) { target in
@@ -62,7 +62,7 @@ struct SimulatorsView: View {
     private func row(for runtime: SimulatorRuntime) -> some View {
         row(
             name: runtime.name,
-            detail: [runtime.deviceCount.counted("appareil"), lastUse(runtime.lastUsed)],
+            detail: [String(localized: "\(runtime.deviceCount) appareils"), lastUse(runtime.lastUsed)],
             size: runtime.size,
             canDelete: runtime.isDeletable && !runtime.isDeleting && !runtime.isInUse,
             badge: runtime.isDeleting ? ("Suppression en cours", .caution) : runtime.isInUse ? ("Ouvert", .safe) : nil
@@ -75,8 +75,13 @@ struct SimulatorsView: View {
             detail: [device.runtimeName, lastUse(device.lastUsed)],
             size: device.size,
             canDelete: device.isShutDown,
-            badge: !device.isShutDown ? ("Ouvert", .safe) : device.isAvailable ? nil : ("Inutilisable", .caution)
+            badge: badge(for: device)
         ) { pendingDeletion = .devices([device]) }
+    }
+
+    private func badge(for device: SimulatorDevice) -> (text: LocalizedStringResource, color: Color)? {
+        guard device.isShutDown else { return ("Ouvert", .safe) }
+        return device.isAvailable ? nil : ("Inutilisable", .caution)
     }
 
     private func row(
@@ -84,7 +89,7 @@ struct SimulatorsView: View {
         detail: [String?],
         size: Int64?,
         canDelete: Bool,
-        badge: (text: String, color: Color)?,
+        badge: (text: LocalizedStringResource, color: Color)?,
         onDelete: @escaping () -> Void
     ) -> some View {
         HStack(spacing: 10) {
@@ -106,7 +111,7 @@ struct SimulatorsView: View {
         .padding(.vertical, 3)
     }
 
-    private var title: String {
+    private var title: LocalizedStringResource {
         switch pendingDeletion {
         case let .runtime(runtime): "Supprimer \(runtime.name) ?"
         case let .devices(devices) where devices.count == 1: "Supprimer \(devices[0].name) ?"
@@ -115,10 +120,10 @@ struct SimulatorsView: View {
         }
     }
 
-    private func warning(for target: Target) -> String {
+    private func warning(for target: Target) -> LocalizedStringResource {
         switch target {
         case let .runtime(runtime) where runtime.deviceCount > 0:
-            "Cette suppression est définitive. Ses \(runtime.deviceCount.counted("appareil")) ne pourront plus démarrer sans cette version."
+            "Cette suppression est définitive. Ses \(runtime.deviceCount) appareils ne pourront plus démarrer sans cette version."
         case .runtime:
             "Cette suppression est définitive. Xcode pourra télécharger à nouveau cette version."
         case .devices:
@@ -127,7 +132,7 @@ struct SimulatorsView: View {
     }
 
     private func lastUse(_ date: Date?) -> String? {
-        date.map { "utilisé le \($0.formatted(date: .abbreviated, time: .omitted))" }
+        date.map { String(localized: "utilisé le \($0.formatted(date: .abbreviated, time: .omitted))") }
     }
 
     private func delete(_ target: Target) async {

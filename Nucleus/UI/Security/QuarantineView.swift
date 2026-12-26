@@ -50,7 +50,7 @@ struct QuarantineView: View {
     }
 
     private func origin(of record: QuarantineRecord) -> String {
-        let source = record.agent.map { "Téléchargée par \($0)" } ?? "Source inconnue"
+        let source = record.agent.map { String(localized: "Téléchargée par \($0)") } ?? String(localized: "Source inconnue")
         return [source, record.date?.formatted(date: .abbreviated, time: .shortened)].compactMap { $0 }.joined(separator: " · ")
     }
 

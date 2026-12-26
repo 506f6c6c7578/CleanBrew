@@ -1,3 +1,5 @@
+import Foundation
+
 enum AppSection: String, CaseIterable, Identifiable {
     case uninstaller
     case orphans
@@ -20,7 +22,7 @@ enum AppSection: String, CaseIterable, Identifiable {
 
     var id: Self { self }
 
-    var title: String {
+    var title: LocalizedStringResource {
         switch self {
         case .uninstaller: "Désinstalleur"
         case .orphans: "Fichiers orphelins"
@@ -66,7 +68,7 @@ enum AppSection: String, CaseIterable, Identifiable {
         }
     }
 
-    var summary: String {
+    var summary: LocalizedStringResource {
         switch self {
         case .uninstaller: "Supprime une application et les fichiers qu'elle laisse, classés par niveau de certitude."
         case .orphans: "Retrouve ce qu'ont laissé des applications déjà supprimées."
@@ -95,12 +97,21 @@ enum AppSection: String, CaseIterable, Identifiable {
 }
 
 enum AppSectionGroup: String, CaseIterable, Identifiable {
-    case applications = "Applications"
-    case system = "Système et démarrage"
-    case homebrew = "Homebrew"
-    case security = "Sécurité et audit"
+    case applications
+    case system
+    case homebrew
+    case security
 
     var id: Self { self }
+
+    var title: LocalizedStringResource {
+        switch self {
+        case .applications: "Applications"
+        case .system: "Système et démarrage"
+        case .homebrew: "Homebrew"
+        case .security: "Sécurité et audit"
+        }
+    }
 
     var sections: [AppSection] {
         switch self {

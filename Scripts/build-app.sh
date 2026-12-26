@@ -23,10 +23,16 @@ cp "$resources/Info.plist" "$app/Contents/Info.plist"
 for key in CFBundleShortVersionString CFBundleVersion; do
     plutil -replace "$key" -string "$version" "$app/Contents/Info.plist"
 done
-cp "$resources/AppIcon.icns" "$resources/askpass.sh" "$app/Contents/Resources/"
+cp "$resources/AppIcon.icns" "$app/Contents/Resources/"
+for language in fr en; do
+    localization="$app/Contents/Resources/$language.lproj"
+    ditto "$resources/$language.lproj" "$localization"
+    ditto "$root/ReleaseNotes/$language" "$localization/ReleaseNotes"
+done
+sed -E 's/^("([^"\\]|\\.)*") = .*;$/\1 = \1;/' "$resources/en.lproj/Localizable.strings" \
+    > "$app/Contents/Resources/fr.lproj/Localizable.strings"
 cp "$root/.build/artifacts/sparkle/Sparkle/LICENSE" "$app/Contents/Resources/Sparkle-LICENSE.txt"
 cp "$root/LICENSE" "$app/Contents/Resources/LICENSE.txt"
-ditto "$root/ReleaseNotes" "$app/Contents/Resources/ReleaseNotes"
 ditto "$products/Sparkle.framework" "$sparkle"
 for item in XPCServices Headers PrivateHeaders Modules; do rm -rf "$sparkle/$item" "$sparkle/Versions/B/$item"; done
 install_name_tool -add_rpath "@executable_path/../Frameworks" "$app/Contents/MacOS/Nucleus"

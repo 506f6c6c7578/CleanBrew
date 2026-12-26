@@ -1,15 +1,15 @@
 import Foundation
 
-package enum AdministratorError: LocalizedError, Equatable, Sendable {
+package enum AdministratorError: DescribedError, Equatable, Sendable {
     case cancelled
     case blockedByPrivacy
     case failed(String)
 
-    package var errorDescription: String? {
+    package var message: LocalizedStringResource {
         switch self {
         case .cancelled: "Autorisation administrateur refusée"
         case .blockedByPrivacy: "macOS bloque cette opération : donnez à Nucleus l'accès complet au disque"
-        case let .failed(message): message
+        case let .failed(message): "\(message)"
         }
     }
 }
@@ -30,11 +30,11 @@ struct AdministratorRunner: Sendable {
     let runner: any CommandRunning
 
     @discardableResult
-    func run(_ commands: [[String]], sequence: Sequence, prompt: String) async throws -> String {
+    func run(_ commands: [[String]], sequence: Sequence, prompt: LocalizedStringResource) async throws -> String {
         let shellCommand = Self.shellCommand(commands, sequence: sequence)
         let result = try await runner.run(Command(
             executable: Self.interpreter,
-            arguments: ["-e", Self.script, "--", shellCommand, prompt]
+            arguments: ["-e", Self.script, "--", shellCommand, String(localized: prompt)]
         ))
         guard result.status == 0 else { throw Self.error(from: result.errorText) }
         return result.outputText

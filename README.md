@@ -1,182 +1,194 @@
 <div align="center">
 
-<img src="docs/images/icon.png" width="128" alt="Icône de Nucleus">
+<img src="docs/images/icon.png" width="128" alt="Nucleus icon">
 
 # Nucleus
 
-**Désinstallez proprement vos applications, libérez de l'espace, gérez Homebrew et contrôlez la sécurité de votre Mac.**
+**Cleanly uninstall your applications, free up space, manage Homebrew and check your Mac's security.**
 
-[![Dernière version](https://img.shields.io/github/v/release/506f6c6c7578/Nucleus?label=version&color=6d28d9)](https://github.com/506f6c6c7578/Nucleus/releases/latest)
-![macOS 14 ou plus récent](https://img.shields.io/badge/macOS-14%2B-555?logo=apple)
+[![Latest version](https://img.shields.io/github/v/release/506f6c6c7578/Nucleus?label=version&color=6d28d9)](https://github.com/506f6c6c7578/Nucleus/releases/latest)
+![macOS 14 or later](https://img.shields.io/badge/macOS-14%2B-555?logo=apple)
 ![Swift 6](https://img.shields.io/badge/Swift-6-f05138?logo=swift&logoColor=white)
-[![Licence MIT](https://img.shields.io/badge/licence-MIT-3a7bd5)](LICENSE)
+[![MIT License](https://img.shields.io/badge/license-MIT-3a7bd5)](LICENSE)
 
-[Site web](https://nucleus.paulviandier.com) · [Télécharger](https://github.com/506f6c6c7578/Nucleus/releases/latest) · [Fonctionnalités](#fonctionnalités) · [Sécurité](#sécurité) · [Contribuer](CONTRIBUTING.md)
+[Français](README.fr.md) · [Website](https://nucleus.paulviandier.com/en/) · [Download](https://github.com/506f6c6c7578/Nucleus/releases/latest) · [Features](#features) · [Safety](#safety) · [Contribute](CONTRIBUTING.md)
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/uninstall-dark.png">
-  <img src="docs/images/uninstall-light.png" width="860" alt="Désinstallation d'une application avec la liste de ses fichiers résiduels">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/en/uninstall-dark.png">
+  <img src="docs/images/en/uninstall-light.png" width="860" alt="Uninstalling an application, with the list of its leftover files">
 </picture>
 
-<sub>Applications et fichiers de démonstration.</sub>
+<sub>Demo applications and files.</sub>
 
 </div>
 
-Mettre une application à la Corbeille laisse souvent des caches, des réglages et des programmes de démarrage. Nucleus les
-retrouve, explique pourquoi chaque fichier est concerné et vous laisse décider. Il réunit aussi, dans une seule application
-native, l'entretien du disque, Homebrew et le contrôle des autorisations.
+Moving an application to the Trash often leaves caches, settings and startup programs behind. Nucleus finds them, explains
+why each file is listed and lets you decide. It also brings disk maintenance, Homebrew and permission checks together in a
+single native application.
 
-## Fonctionnalités
+## Features
 
 ### Applications
 
-| Section | Ce qu'elle fait |
+| Section | What it does |
 | --- | --- |
-| **Désinstalleur** | Supprime une application et ses fichiers résiduels, classés par niveau de certitude |
-| **Fichiers orphelins** | Retrouve ce qu'ont laissé des applications déjà supprimées |
-| **Associations** | Choisit l'application qui ouvre chaque type de fichier et répare le menu « Ouvrir avec » |
+| **Uninstaller** | Removes an application and its leftover files, ranked by confidence level |
+| **Orphaned Files** | Finds what applications you already deleted have left behind |
+| **Associations** | Chooses which application opens each file type and repairs the "Open With" menu |
 
-### Système et démarrage
+### System and Startup
 
-| Section | Ce qu'elle fait |
+| Section | What it does |
 | --- | --- |
-| **Éléments de démarrage** | Montre qui a publié ce qui se lance en arrière-plan, signale les ajouts et permet de les désactiver |
-| **Extensions et polices** | Liste les modules ajoutés au Finder, à Safari, à Coup d'œil ou au système, et les polices que vous avez ajoutées, doublons compris |
-| **Espace disque** | Nettoie les caches des applications, de Xcode, npm, pnpm, pip, Cargo, Go ou Gradle, ceux de Docker et les dépendances de vos projets. Retrouve aussi les gros fichiers, les simulateurs Xcode et les instantanés Time Machine |
-| **Réseau** | Montre quel programme occupe un port, permet de l'arrêter et liste les serveurs auxquels vos applications sont connectées |
-| **Spotlight** | Montre si vos disques sont indexés et reconstruit l'index quand la recherche oublie des fichiers |
+| **Startup Items** | Shows who published what launches in the background, reports additions and lets you disable them |
+| **Extensions and Fonts** | Lists the modules added to Finder, Safari, Quick Look or the system, and the fonts you have added, including duplicates |
+| **Disk Space** | Cleans the caches of applications, Xcode, npm, pnpm, pip, Cargo, Go or Gradle, those of Docker and your project dependencies. Also finds large files, Xcode simulators and Time Machine snapshots |
+| **Network** | Shows which program is using a port, lets you stop it and lists the servers your applications are connected to |
+| **Spotlight** | Shows whether your disks are indexed and rebuilds the index when search misses files |
 
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/storage-dark.png">
-  <img src="docs/images/storage-light.png" width="860" alt="Caches des outils de développement et espace utilisé par Docker">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/en/storage-dark.png">
+  <img src="docs/images/en/storage-light.png" width="860" alt="Development tool caches and space used by Docker">
+</picture>
+
+</div>
+
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/en/network-dark.png">
+  <img src="docs/images/en/network-light.png" width="860" alt="Programs using a port, with a button to stop them">
 </picture>
 
 </div>
 
 ### Homebrew
 
-| Section | Ce qu'elle fait |
+| Section | What it does |
 | --- | --- |
-| **Paquets et casks** | Installe, met à jour et désinstalle, sans ligne de commande |
-| **Dépendances** | Montre pourquoi un paquet est installé et ce qui en a besoin |
-| **Services et dépôts** | Démarre et arrête les services, ajoute et retire les dépôts tiers |
-| **Profils** | Exporte et importe un `Brewfile` pour retrouver vos logiciels sur un autre Mac |
+| **Packages and Casks** | Installs, updates and uninstalls, without the command line |
+| **Dependencies** | Shows why a package is installed and what needs it |
+| **Services and Taps** | Starts and stops services, adds and removes third-party taps |
+| **Profiles** | Exports and imports a `Brewfile` to get your software back on another Mac |
 
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/dependencies-dark.png">
-  <img src="docs/images/dependencies-light.png" width="860" alt="Paquets Homebrew qui dépendent d'openssl">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/en/dependencies-dark.png">
+  <img src="docs/images/en/dependencies-light.png" width="860" alt="Homebrew packages that depend on openssl">
 </picture>
 
 </div>
 
-### Sécurité et audit
+### Security and Audit
 
-| Section | Ce qu'elle fait |
+| Section | What it does |
 | --- | --- |
-| **Confidentialité** | Montre quelles applications ont accès au disque, à l'écran ou au clavier |
-| **Signatures** | Identifie l'éditeur de chaque application et vérifie que ses fichiers n'ont pas été modifiés |
-| **Historique et quarantaine** | Restaure ce que Nucleus a mis à la Corbeille et montre l'origine des fichiers téléchargés |
+| **Privacy** | Shows which applications can access the disk, the screen or the keyboard |
+| **Signatures** | Identifies the developer of each application and checks that its files have not been modified |
+| **History and Quarantine** | Restores what Nucleus moved to the Trash and shows where downloaded files came from |
 
-Avec `⌘K`, vous trouvez une section, une application ou un paquet. Avec `⌘?`, l'aide présente chaque fonctionnalité. Depuis
-la barre des menus, Nucleus propose un nettoyage quand vous supprimez une application dans le Finder. Il peut aussi vous
-rappeler, une fois par semaine au plus, les projets inactifs dont les dépendances occupent de la place.
+With `⌘K`, you find a section, an application or a package. With `⌘?`, the help presents each feature. From the menu bar,
+Nucleus offers a cleanup when you delete an application in Finder. It can also remind you, once a week at most, of inactive
+projects whose dependencies take up space.
 
-### Dans le terminal
+Nucleus is available in English and French. It follows the language of your Mac, or the one you choose in
+**Settings > Language**.
 
-Installez la commande `nucleus` depuis **Réglages > Terminal**. Nucleus ajoute un lien dans un dossier où le terminal cherche
-déjà ses commandes, sans toucher à votre configuration.
+### In the terminal
+
+Install the `nucleus` command from **Settings > Terminal**. Nucleus adds a link in a folder where the terminal already looks
+for its commands, without touching your configuration.
 
 ```sh
 nucleus status
 nucleus clean --dry-run
-nucleus uninstall "Nom de l'application"
+nucleus uninstall "Application name"
 ```
 
-Elle suit les exclusions et le mode simulation de l'application, et demande une confirmation avant de supprimer. Dans un
-script, il faut préciser `--dry-run` ou `--yes`. Les autres commandes sont dans la section **Aide** et dans `nucleus help`.
+It follows the exclusions and the simulation mode of the application, and asks for confirmation before deleting. In a script,
+you have to add `--dry-run` or `--yes`. The other commands are in the **Help** section and in `nucleus help`.
+
+macOS grants Full Disk Access to each application separately: the one given to Nucleus does not extend to your terminal. The
+command works without it, but its scans may be incomplete. Granting it to the terminal also gives it to everything you run there.
 
 ## Installation
 
-Nucleus demande macOS 14 ou plus récent et un Mac Apple Silicon.
+Nucleus requires macOS 14 or later and an Apple Silicon Mac.
 
-1. Téléchargez le fichier `.dmg` de la [dernière version](https://github.com/506f6c6c7578/Nucleus/releases/latest).
-2. Ouvrez-le, puis glissez **Nucleus** sur le dossier **Applications**.
-3. Ouvrez Nucleus. macOS bloque ce premier lancement, car l'application n'est pas notariée par Apple.
-4. Allez dans **Réglages Système > Confidentialité et sécurité**, puis cliquez sur **Ouvrir quand même**.
+1. Download the `.dmg` file of the [latest version](https://github.com/506f6c6c7578/Nucleus/releases/latest).
+2. Open it, then drag **Nucleus** onto the **Applications** folder.
+3. Open Nucleus. macOS blocks this first launch, because the application is not notarized by Apple.
+4. Go to **System Settings > Privacy & Security**, then click **Open Anyway**.
 
-Homebrew et Docker sont facultatifs. Sans eux, seules leurs fonctions sont indisponibles.
+Homebrew and Docker are optional. Without them, only their features are unavailable.
 
-### Autorisations
+### Permissions
 
-Elles sont toutes facultatives.
+They are all optional.
 
-| Autorisation | Utilité |
+| Permission | Purpose |
 | --- | --- |
-| Accès complet au disque | Nettoyer les conteneurs d'applications et lire les autorisations accordées |
-| Automatisation | Laisser Homebrew fermer une application pendant sa désinstallation |
-| Notifications | Signaler une application supprimée depuis le Finder, des projets inactifs ou une mise à jour de Nucleus |
-| Bureau, Téléchargements | Y chercher les gros fichiers et les dépendances de vos projets |
+| Full Disk Access | Clean application containers and read the permissions you have granted |
+| Automation | Let Homebrew quit an application while uninstalling it |
+| Notifications | Report an application deleted from Finder, inactive projects or a Nucleus update |
+| Desktop, Documents, Downloads | Look for large files and your project dependencies there |
 
-Le mot de passe administrateur n'est demandé que pour les actions qui l'exigent, comme reconstruire l'index Spotlight.
+The administrator password is only requested for the actions that need it, such as rebuilding the Spotlight index.
 
-## Sécurité
+## Safety
 
-Nucleus supprime des fichiers : la prudence passe avant l'exhaustivité.
+Nucleus deletes files: caution comes before completeness.
 
-**Avant une suppression**
+**Before a deletion**
 
-- Rien n'est supprimé sans votre confirmation, et un mode simulation montre le résultat sans rien modifier.
-- Chaque chemin est vérifié deux fois, à l'analyse puis juste avant l'action.
-- Un fichier utilisé par une autre application est verrouillé ou masqué.
-- Le nettoyage des outils de développement se limite à une liste fixe de caches.
-- Dans vos projets, seuls `node_modules`, `.venv`, `target` et `.build` peuvent être proposés, jamais cochés d'avance. Il
-  faut un fichier de verrouillage pour les recréer, et Git ne doit pas les suivre.
-- Les gros fichiers et les polices ne sont jamais cochés d'avance. Les polices de macOS ne sont pas proposées.
+- Nothing is deleted without your confirmation, and a simulation mode shows the result without changing anything.
+- Each path is checked twice, during the scan, then right before the action.
+- A file used by another application is locked or hidden.
+- The cleanup of development tools is limited to a fixed list of caches.
+- In your projects, only `node_modules`, `.venv`, `target` and `.build` can be listed, never selected in advance. There must
+  be a lockfile to recreate them, and Git must not track them.
+- Large files and fonts are never selected in advance. The fonts of macOS are not listed.
 
-**Pendant une suppression**
+**During a deletion**
 
-- Vos fichiers vont dans la Corbeille et peuvent être restaurés tant qu'elle n'est pas vidée.
-- Homebrew et Docker suppriment définitivement ce que vous leur demandez de nettoyer. Les volumes Docker sont affichés,
-  jamais supprimés.
-- Les simulateurs et les instantanés Time Machine sont aussi supprimés définitivement, après un avertissement. Un simulateur
-  ouvert est protégé.
+- Your files go to the Trash and can be restored until it is emptied.
+- Homebrew and Docker permanently delete what you ask them to clean up. Docker volumes are shown, never deleted.
+- Simulators and Time Machine snapshots are also permanently deleted, after a warning. An open simulator is protected.
 
-**Le reste du temps**
+**The rest of the time**
 
-- Les autorisations, les signatures, la quarantaine et les connexions sont lues, jamais modifiées.
-- Un processus de macOS ou d'un autre utilisateur ne peut pas être arrêté depuis Nucleus.
-- Un `Brewfile` peut contenir du code. Nucleus refuse toute ligne qui n'est pas une simple déclaration de paquet.
-- Les mises à jour sont signées. Une version modifiée est refusée avant même d'être ouverte.
-- Aucune donnée n'est collectée. Nucleus ne contacte que GitHub, pour chercher ses mises à jour. Si vous activez
-  l'affichage des domaines dans **Réseau**, il interroge aussi votre serveur DNS.
+- Permissions, signatures, quarantine and connections are read, never changed.
+- A process that belongs to macOS or to another user cannot be stopped from Nucleus.
+- A `Brewfile` can contain code. Nucleus rejects any line that is not a simple package declaration.
+- Updates are signed. A modified version is rejected before it is even opened.
+- No data is collected. Nucleus only contacts GitHub, to look for its updates. If you turn on the display of domains in
+  **Network**, it also queries your DNS server.
 
-### Comment un fichier est reconnu
+### How a file is recognized
 
-| Certitude | Preuve | Par défaut |
+| Confidence | Evidence | By default |
 | --- | --- | --- |
-| 100 % | Identifiant exact, composant embarqué, groupe signé, programme lancé, chemin déclaré par Homebrew | Coché |
-| 70 % | Nom exact de l'application, composant commun à l'éditeur | Coché |
-| 40 % | Dossier ou identifiant du même éditeur | Décoché |
+| 100% | Exact identifier, embedded component, signed group, launched program, path declared by Homebrew | Selected |
+| 70% | Exact name of the application, component shared by the developer's apps | Selected |
+| 40% | Folder or identifier from the same developer | Not selected |
 
-Un orphelin n'est jamais coché d'avance.
+An orphaned file is never selected in advance.
 
-## Désinstaller Nucleus
+## Uninstall Nucleus
 
-Désactivez **Ouvrir Nucleus à la connexion** dans les réglages, quittez l'application, puis mettez-la à la Corbeille. Depuis
-une copie du dépôt, `Scripts/uninstall.sh` retire aussi son historique, ses réglages, ses autorisations et la commande
-`nucleus`.
+Turn off **Open Nucleus at login** in Settings, quit the application, then move it to the Trash. From a copy of the
+repository, `Scripts/uninstall.sh` also removes its history, settings, permissions and the `nucleus` command.
 
-## Contribuer
+## Contribute
 
-Les idées, rapports de bugs et contributions sont les bienvenus dans les
-[issues](https://github.com/506f6c6c7578/Nucleus/issues). La construction, les tests et la publication sont décrits dans
+Ideas, bug reports and contributions are welcome in the
+[issues](https://github.com/506f6c6c7578/Nucleus/issues). Building, testing and publishing are described in
 [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## Licence
+## License
 
-Nucleus est distribué sous [licence MIT](LICENSE). Les mises à jour utilisent [Sparkle](https://sparkle-project.org), dont
-la licence est incluse dans l'application. Nucleus n'est affilié ni à Homebrew, ni à Docker, ni à Apple.
+Nucleus is distributed under the [MIT license](LICENSE). Updates use [Sparkle](https://sparkle-project.org), whose license is
+included in the application. Nucleus is not affiliated with Homebrew, Docker or Apple.

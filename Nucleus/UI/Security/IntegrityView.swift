@@ -49,9 +49,9 @@ struct IntegrityView: View {
         }
     }
 
-    private var summary: String {
+    private var summary: LocalizedStringResource {
         let count = reports.count { $0.signature.trust < .notarized }
-        return count == 0 ? "Aucune app à surveiller" : "\(count.counted("app")) à surveiller"
+        return count == 0 ? "Aucune app à surveiller" : "\(count) apps à surveiller"
     }
 
     private func row(for report: Report) -> some View {
@@ -66,13 +66,13 @@ struct IntegrityView: View {
                             .help("Cette app n'active pas le « hardened runtime », qui limite l'injection de code")
                     }
                 }
-                Text(report.signature.authority ?? report.signature.trust.explanation)
+                Text(report.signature.authority ?? String(localized: report.signature.trust.explanation))
                     .font(.technical)
                     .foregroundStyle(.secondary)
                     .textSelection(.enabled)
             }
             .lineLimit(1)
-            .help(report.signature.trust.explanation)
+            .help(Text(report.signature.trust.explanation))
             Spacer(minLength: 8)
             verification(of: report.app)
         }
@@ -113,7 +113,7 @@ struct IntegrityView: View {
 }
 
 private extension AppSignature.Trust {
-    var explanation: String {
+    var explanation: LocalizedStringResource {
         switch self {
         case .invalid: "L'app ne correspond plus à sa signature. Réinstallez-la depuis sa source officielle."
         case .unsigned: "Rien ne permet de savoir qui a publié cette app."

@@ -1,12 +1,12 @@
 import Foundation
 
-package enum TrashError: LocalizedError, Equatable, Sendable {
+package enum TrashError: DescribedError, Equatable, Sendable {
     case requiresAdministrator
     case unavailable
     case notMoved
     case untrustedItem
 
-    package var errorDescription: String? {
+    package var message: LocalizedStringResource {
         switch self {
         case .requiresAdministrator: "Cette opération exige un administrateur"
         case .unavailable: "La Corbeille est inaccessible"
@@ -82,7 +82,7 @@ package struct SystemTrash: Trashing {
         }
     }
 
-    private func perform(_ moves: [Move], prompt: String) async -> (any Error)? {
+    private func perform(_ moves: [Move], prompt: LocalizedStringResource) async -> (any Error)? {
         guard !moves.isEmpty else { return nil }
         let commands = moves.map { ["/bin/mv", "-n", "-h", $0.source.path, $0.destination.path] }
         do {

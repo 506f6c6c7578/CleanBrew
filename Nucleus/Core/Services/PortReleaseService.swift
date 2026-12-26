@@ -1,10 +1,10 @@
 import Foundation
 
-package enum PortReleaseError: LocalizedError, Sendable {
+package enum PortReleaseError: DescribedError, Sendable {
     case protected(RunningProcess.Protection)
     case changed
 
-    package var errorDescription: String? {
+    package var message: LocalizedStringResource {
         switch self {
         case let .protected(protection): "\(protection.explanation). Nucleus ne l'arrête pas."
         case .changed: "Ce processus n'utilise plus ce port. Rien n'a été arrêté."

@@ -74,7 +74,7 @@ struct LaunchItemsView: View {
                         Badge(text: trust.label, color: trust.color)
                     }
                 }
-                Text([item.ownerName ?? "Propriétaire inconnu", item.publisher].compactMap { $0 }.joined(separator: " · "))
+                Text([item.ownerName ?? String(localized: "Propriétaire inconnu"), item.publisher].compactMap { $0 }.joined(separator: " · "))
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
@@ -106,7 +106,7 @@ struct LaunchItemsView: View {
 
     private var isBusy: Bool { model.pendingID != nil || state.isCleaning }
 
-    private func removalWarning(for item: LaunchItem) -> String {
+    private func removalWarning(for item: LaunchItem) -> LocalizedStringResource {
         guard let owner = item.ownerName else { return "L'agent sera arrêté, puis son fichier ira dans la Corbeille." }
         return "\(owner) utilise cet agent et peut cesser de fonctionner correctement. Le désactiver suffit souvent."
     }
@@ -114,7 +114,7 @@ struct LaunchItemsView: View {
 
 extension LaunchItem {
     var publisher: String? {
-        guard !delegatesToAppleTool else { return "Commande lancée par un outil d'Apple, contenu non vérifié" }
+        guard !delegatesToAppleTool else { return String(localized: "Commande lancée par un outil d'Apple, contenu non vérifié") }
         return hasUntrustedProgram ? nil : signature?.authority
     }
 

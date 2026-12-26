@@ -6,7 +6,7 @@ package enum DockerResource: String, CaseIterable, Sendable {
     case containers = "Containers"
     case volumes = "Local Volumes"
 
-    package var title: String {
+    package var title: LocalizedStringResource {
         switch self {
         case .images: "Images"
         case .buildCache: "Cache de construction"
@@ -32,11 +32,11 @@ package struct DockerUsage: Identifiable, Hashable, Sendable {
     package var id: DockerResource { resource }
 }
 
-package enum DockerError: LocalizedError, Sendable {
+package enum DockerError: DescribedError, Sendable {
     case unsupported
     case pruneFailed
 
-    package var errorDescription: String? {
+    package var message: LocalizedStringResource {
         switch self {
         case .unsupported: "Docker est introuvable ou cette ressource ne peut pas être nettoyée"
         case .pruneFailed: "Docker n'a pas terminé le nettoyage"
@@ -70,7 +70,7 @@ package struct DockerService: Sendable {
         guard let arguments = resource.pruneArguments, let command = command(arguments) else { throw DockerError.unsupported }
         await onLine("$ docker " + arguments.joined(separator: " "))
         if dryRun {
-            await onLine("Simulation : commande non exécutée")
+            await onLine(String(localized: "Simulation : commande non exécutée"))
             return
         }
         guard try await runner.run(command, onLine: onLine) == 0 else { throw DockerError.pruneFailed }

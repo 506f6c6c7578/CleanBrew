@@ -5,6 +5,8 @@ package enum Confidence: Int, Comparable, CaseIterable, Sendable {
     case probable = 70
     case exact = 100
 
+    package var percentage: String { (Double(rawValue) / 100).formatted(.percent) }
+
     package static func < (lhs: Self, rhs: Self) -> Bool {
         lhs.rawValue < rhs.rawValue
     }
@@ -30,7 +32,7 @@ package enum Evidence: Hashable, Sendable {
         }
     }
 
-    package var explanation: String {
+    package var explanation: LocalizedStringResource {
         switch self {
         case .bundleIdentifier: "Identifiant exact de l'application"
         case .embeddedComponent: "Composant embarqué dans l'application"

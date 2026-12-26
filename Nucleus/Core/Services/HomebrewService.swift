@@ -1,18 +1,18 @@
 import Foundation
 
-package enum HomebrewError: LocalizedError, Equatable, Sendable {
+package enum HomebrewError: DescribedError, Equatable, Sendable {
     case notInstalled
     case invalidToken
     case unreadableOutput
     case commandFailed(command: String, status: Int32, message: String)
 
-    package var errorDescription: String? {
+    package var message: LocalizedStringResource {
         switch self {
         case .notInstalled: "Homebrew est introuvable"
         case .invalidToken: "Nom de paquet Homebrew invalide"
         case .unreadableOutput: "La réponse de Homebrew est illisible"
-        case let .commandFailed(command, status, message):
-            "brew \(command) a échoué (code \(status))" + (message.isEmpty ? "" : " : \(message)")
+        case let .commandFailed(command, status, message) where message.isEmpty: "brew \(command) a échoué (code \(status))"
+        case let .commandFailed(command, status, message): "brew \(command) a échoué (code \(status)) : \(message)"
         }
     }
 }
@@ -135,7 +135,7 @@ package actor HomebrewService {
         let arguments = try action.arguments(dryRun: dryRun)
         await onLine("$ brew " + arguments.joined(separator: " "))
         if dryRun, !action.supportsDryRun {
-            await onLine("Simulation : commande non exécutée")
+            await onLine(String(localized: "Simulation : commande non exécutée"))
             return
         }
         let status = try await runner.run(command(arguments), onLine: onLine)

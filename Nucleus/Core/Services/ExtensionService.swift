@@ -15,7 +15,7 @@ package struct AppExtension: Identifiable, Hashable, Sendable {
         case files = "com.apple.fileprovider-nonui"
         case screenSaver = "com.apple.screensaver"
 
-        package var label: String {
+        package var label: LocalizedStringResource {
             switch self {
             case .finder: "Finder"
             case .quickLookPreview, .quickLookThumbnail: "Coup d'œil"
@@ -28,6 +28,8 @@ package struct AppExtension: Identifiable, Hashable, Sendable {
             case .screenSaver: "Économiseur d'écran"
             }
         }
+
+        package var isManagedBySafari: Bool { [.safari, .safariWeb, .safariBlocker].contains(self) }
 
         package var isSwitchable: Bool {
             [.finder, .quickLookPreview, .quickLookThumbnail, .share].contains(self)
@@ -51,11 +53,11 @@ package struct PluginBundle: Identifiable, Hashable, Sendable {
     package var id: String { file.url.path }
 }
 
-package enum ExtensionError: LocalizedError, Sendable {
+package enum ExtensionError: DescribedError, Sendable {
     case notSwitchable
     case commandFailed
 
-    package var errorDescription: String? {
+    package var message: LocalizedStringResource {
         switch self {
         case .notSwitchable: "Cette extension se gère dans les Réglages Système"
         case .commandFailed: "macOS a refusé la modification"

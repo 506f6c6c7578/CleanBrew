@@ -46,7 +46,7 @@ struct PrivacyView: View {
                     Image(systemName: "questionmark.app.dashed").foregroundStyle(.secondary).frame(width: 24)
                     VStack(alignment: .leading, spacing: 1) {
                         Text(leftover.client).font(.technical).truncationMode(.middle)
-                        Text(leftover.permissions.map(\.title).joined(separator: ", ")).font(.caption).foregroundStyle(.secondary)
+                        Text(leftover.permissions.map { String(localized: $0.title) }.joined(separator: ", ")).font(.caption).foregroundStyle(.secondary)
                     }
                     .lineLimit(1)
                 }
@@ -55,7 +55,7 @@ struct PrivacyView: View {
         } header: {
             HStack(spacing: 8) {
                 Text("Applications introuvables").font(.headline).foregroundStyle(.primary)
-                Badge(text: audit.leftovers.count.formatted(), color: .secondary)
+                Badge(verbatim: audit.leftovers.count.formatted(), color: .secondary)
             }
             .padding(.vertical, 4)
         }
@@ -75,7 +75,7 @@ struct PrivacyView: View {
         } header: {
             HStack(spacing: 8) {
                 Text(permission.title).font(.headline).foregroundStyle(.primary)
-                if !isHidden { Badge(text: grants.count.formatted(), color: .brandSoft) }
+                if !isHidden { Badge(verbatim: grants.count.formatted(), color: .brandSoft) }
                 Text(permission.risk).font(.caption).foregroundStyle(.secondary).lineLimit(1)
                 Spacer(minLength: 8)
                 Button("Gérer...") { permission.settingsURL.map { openURL($0) } }.controlSize(.small)

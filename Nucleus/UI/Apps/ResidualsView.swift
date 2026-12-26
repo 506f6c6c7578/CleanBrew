@@ -29,7 +29,7 @@ struct ResidualsView: View {
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 8) {
                     Text(model.app.identity.displayName).font(.title3.weight(.semibold)).foregroundStyle(.primary)
-                    Badge(text: model.app.source.label, color: model.app.source.color)
+                    Badge(verbatim: model.app.source.label, color: model.app.source.color)
                 }
                 Text(model.app.identity.bundleIdentifier).textSelection(.enabled)
                 Text(applicationSummary)
@@ -53,7 +53,7 @@ struct ResidualsView: View {
     }
 
     private var applicationSummary: String {
-        let version = model.app.version.map { "Version \($0)" }
+        let version = model.app.version.map { String(localized: "Version \($0)") }
         let size = state.applications.first { $0.id == model.app.id }?.size?.formatted(.byteCount(style: .file))
         return [version, size].compactMap { $0 }.joined(separator: " · ")
     }
@@ -85,24 +85,26 @@ struct ResidualsView: View {
 
     private var isResidualOnly: Bool { model.isApplicationRemoved && model.cask == nil }
 
-    private var uncertaintyWarning: String {
+    private var uncertainCount: Int {
         let selection = model.cleanup.selection
-        let count = model.cleanup.items.count { $0.confidence == .weak && selection.contains($0.id) }
-        return count == 0 ? "" : " Attention : \(count.counted("élément")) à vérifier dans votre sélection."
+        return model.cleanup.items.count { $0.confidence == .weak && selection.contains($0.id) }
     }
 
     private var confirmation: String {
-        let files = "Les fichiers sélectionnés iront dans la Corbeille. Ils peuvent contenir vos données : documents, "
-            + "sessions ou machines virtuelles."
-            + uncertaintyWarning
-        if isResidualOnly { return files }
-        let quit = "\(model.app.identity.displayName) sera quittée si elle est ouverte. "
-        guard let cask = model.cask else { return quit + "L'application ira dans la Corbeille. " + files }
-        let removal = "Homebrew supprimera l'application sans passer par la Corbeille (cask \(cask.token)). "
-        let zap = settings.usesHomebrewZap
-            ? "L'option --zap est active : Homebrew supprimera aussi des fichiers que vous avez décochés. "
-            : ""
-        return quit + removal + zap + files
+        ((isResidualOnly ? [] : applicationWarnings) + fileWarnings).map { String(localized: $0) }.joined(separator: " ")
+    }
+
+    private var fileWarnings: [LocalizedStringResource] {
+        let warning: LocalizedStringResource = "Les fichiers sélectionnés iront dans la Corbeille. Ils peuvent contenir vos données : documents, sessions ou machines virtuelles."
+        return uncertainCount == 0 ? [warning] : [warning, "Attention : \(uncertainCount) éléments à vérifier dans votre sélection."]
+    }
+
+    private var applicationWarnings: [LocalizedStringResource] {
+        let quit: LocalizedStringResource = "\(model.app.identity.displayName) sera quittée si elle est ouverte."
+        guard let cask = model.cask else { return [quit, "L'application ira dans la Corbeille."] }
+        let removal: LocalizedStringResource = "Homebrew supprimera l'application sans passer par la Corbeille (cask \(cask.token))."
+        guard settings.usesHomebrewZap else { return [quit, removal] }
+        return [quit, removal, "L'option --zap est active : Homebrew supprimera aussi des fichiers que vous avez décochés."]
     }
 }
 

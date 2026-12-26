@@ -19,11 +19,21 @@ final class SettingsStore {
     var remindsProjects: Bool { didSet { defaults.set(remindsProjects, forKey: Key.remindsProjects) } }
     var lastProjectReminder: Date? { didSet { defaults.set(lastProjectReminder, forKey: Key.lastProjectReminder) } }
     var storageTab: StorageTab { didSet { defaults.set(storageTab.rawValue, forKey: Key.storageTab) } }
+    var language: AppLanguage? {
+        didSet {
+            if let language {
+                defaults.set([language.rawValue], forKey: AppLanguage.preferenceKey)
+            } else {
+                defaults.removeObject(forKey: AppLanguage.preferenceKey)
+            }
+        }
+    }
     private(set) var exclusions: [ExclusionRule] {
         didSet { defaults.set(exclusions.map(\.value), forKey: StoredPreferences.Key.exclusions) }
     }
 
     @ObservationIgnored private let defaults: UserDefaults
+    @ObservationIgnored private let launchLanguage: AppLanguage?
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
@@ -34,11 +44,18 @@ final class SettingsStore {
         remindsProjects = defaults.bool(forKey: Key.remindsProjects)
         lastProjectReminder = defaults.object(forKey: Key.lastProjectReminder) as? Date
         storageTab = defaults.string(forKey: Key.storageTab).flatMap(StorageTab.init) ?? .applications
+        launchLanguage = AppLanguage.chosen(in: Bundle.main.bundleIdentifier.flatMap(defaults.persistentDomain))
+        language = launchLanguage
         exclusions = StoredPreferences.exclusions(from: defaults.object(forKey: StoredPreferences.Key.exclusions))
     }
 
     var cleaningOptions: CleaningOptions {
         CleaningOptions(dryRun: isDryRun, usesHomebrewZap: usesHomebrewZap)
+    }
+
+    var needsRelaunchForLanguage: Bool {
+        guard let language else { return launchLanguage != nil }
+        return language != AppLanguage.displayed
     }
 
     func addExclusion(_ value: String) -> Bool {

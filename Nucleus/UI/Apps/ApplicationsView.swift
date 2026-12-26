@@ -62,7 +62,7 @@ struct ApplicationsView: View {
             }
             .width(min: 180, ideal: 300)
             TableColumn("Source", value: \.source.label) { app in
-                Badge(text: app.source.label, color: app.source.color)
+                Badge(verbatim: app.source.label, color: app.source.color)
             }
             .width(min: 76, ideal: 90)
             TableColumn("Taille", value: \.sortSize) { app in
@@ -70,7 +70,7 @@ struct ApplicationsView: View {
             }
             .width(min: 70, ideal: 80)
             TableColumn("Ouverte le", value: \.sortDate) { app in
-                Text(app.lastUsed?.formatted(date: .abbreviated, time: .omitted) ?? "Jamais")
+                Text(app.lastUsed?.formatted(date: .abbreviated, time: .omitted) ?? String(localized: "Jamais"))
                     .foregroundStyle(.secondary)
             }
             .width(min: 96, ideal: 130)

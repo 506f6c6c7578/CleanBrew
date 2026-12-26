@@ -6,7 +6,7 @@ package struct LaunchItem: Identifiable, Hashable, Sendable {
         case sharedAgent
         case daemon
 
-        package var label: String {
+        package var label: LocalizedStringResource {
             switch self {
             case .userAgent: "Agent utilisateur"
             case .sharedAgent: "Agent global"

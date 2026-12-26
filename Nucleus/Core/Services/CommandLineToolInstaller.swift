@@ -1,12 +1,12 @@
 import Foundation
 
-package enum CommandLineToolError: LocalizedError, Sendable {
+package enum CommandLineToolError: DescribedError, Sendable {
     case unavailable
     case temporaryLocation
     case nameTaken(String)
     case notLinked
 
-    package var errorDescription: String? {
+    package var message: LocalizedStringResource {
         switch self {
         case .unavailable: "Cette version de Nucleus ne contient pas la commande"
         case .temporaryLocation: "Déplacez d'abord Nucleus dans le dossier Applications"

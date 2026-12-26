@@ -2,7 +2,7 @@ import NucleusCore
 import SwiftUI
 
 struct Activity: Equatable {
-    let title: String
+    let title: LocalizedStringResource
     var detail: String?
 }
 
@@ -74,18 +74,22 @@ struct EmptySearchView: View {
 }
 
 struct EmptyStateView: View {
-    let title: String
+    let title: LocalizedStringResource
     let symbol: String
-    var message: String?
+    var message: LocalizedStringResource?
 
     var body: some View {
-        ContentUnavailableView(title, systemImage: symbol, description: message.map { Text($0) })
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        ContentUnavailableView {
+            Label { Text(title) } icon: { Image(systemName: symbol) }
+        } description: {
+            if let message { Text(message) }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
 
 struct ListExplanation: View {
-    let text: String
+    let text: LocalizedStringResource
 
     var body: some View {
         Text(text)
@@ -157,9 +161,9 @@ extension [CleaningOutcome] {
     var summary: String {
         let simulated = count { $0.result == .simulated }
         let result = simulated > 0
-            ? "Simulation : \(simulated.counted("élément")) à supprimer"
-            : "\(removedCount.counted("élément")) \(removedCount > 1 ? "supprimés" : "supprimé")"
+            ? String(localized: "Simulation : \(simulated) éléments à supprimer")
+            : String(localized: "\(removedCount) éléments supprimés")
         guard !problems.isEmpty else { return result }
-        return result + ", \(problems.count) \(problems.count > 1 ? "conservés" : "conservé")"
+        return [result, String(localized: "\(problems.count) conservés")].joined(separator: ", ")
     }
 }

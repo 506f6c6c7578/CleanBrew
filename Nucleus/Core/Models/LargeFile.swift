@@ -3,10 +3,19 @@ import UniformTypeIdentifiers
 
 package struct LargeFile: Identifiable, Hashable, Sendable {
     package enum Kind: String, CaseIterable, Sendable {
-        case installer = "Images disque et installateurs"
-        case archive = "Archives"
-        case video = "Vidéos"
-        case other = "Autres"
+        case installer
+        case archive
+        case video
+        case other
+
+        package var title: LocalizedStringResource {
+            switch self {
+            case .installer: "Images disque et installateurs"
+            case .archive: "Archives"
+            case .video: "Vidéos"
+            case .other: "Autres"
+            }
+        }
 
         private static let installerExtensions: Set<String> = ["dmg", "iso", "pkg", "mpkg", "xip", "ipsw"]
 

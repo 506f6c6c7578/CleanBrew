@@ -2,10 +2,17 @@ import NucleusCore
 import SwiftUI
 
 enum NetworkTab: String, CaseIterable, Identifiable {
-    case ports = "Ports"
-    case connections = "Connexions"
+    case ports
+    case connections
 
     var id: Self { self }
+
+    var title: LocalizedStringResource {
+        switch self {
+        case .ports: "Ports"
+        case .connections: "Connexions"
+        }
+    }
 }
 
 struct NetworkView: View {
@@ -16,7 +23,7 @@ struct NetworkView: View {
         @Bindable var state = state
 
         VStack(spacing: 0) {
-            SectionBar(tabs: NetworkTab.allCases, selection: $state.networkTab, title: \.rawValue) {
+            SectionBar(tabs: NetworkTab.allCases, selection: $state.networkTab, title: \.title) {
                 if state.networkTab == .connections {
                     Toggle("Afficher les domaines", isOn: $model.showsDomains)
                         .toggleStyle(.switch)

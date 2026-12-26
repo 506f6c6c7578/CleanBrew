@@ -28,7 +28,7 @@ struct MainView: View {
                 .animates(state.section.showsStorageBar)
             }
             .frame(minWidth: 760, minHeight: 600)
-            .navigationTitle(state.section.title)
+            .navigationTitle(Text(state.section.title))
             .toolbarBackground(.hidden, for: .windowToolbar)
         }
         .loading(state.activity)
@@ -52,7 +52,7 @@ struct MainView: View {
             }
         }
         .alert(item: $state.alert) { alert in
-            Alert(title: Text(alert.title), message: Text(alert.message))
+            Alert(title: alert.title, message: alert.message)
         }
         .sheet(isPresented: $state.isSearching) { GlobalSearchView() }
         .sheet(isPresented: $state.isShowingAccessGuide) { FullDiskAccessGuide() }
@@ -102,7 +102,7 @@ private struct Sidebar: View {
                     Section {
                         ForEach(group.sections, content: row)
                     } header: {
-                        Text(group.rawValue).font(.caption.weight(.semibold)).textCase(.uppercase)
+                        Text(group.title).font(.caption.weight(.semibold)).textCase(.uppercase)
                     }
                 }
                 Section {
@@ -124,7 +124,7 @@ private struct Sidebar: View {
             SidebarIcon(symbol: section.symbol)
         }
         .badge(badge(for: section))
-        .help(section.summary)
+        .help(Text(section.summary))
         .tag(section)
     }
 

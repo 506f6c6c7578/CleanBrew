@@ -1,7 +1,7 @@
 import Foundation
 import NucleusCore
 
-enum InvocationError: LocalizedError {
+enum InvocationError: DescribedError {
     case unknownCommand(String)
     case unknownOption(String)
     case missingName
@@ -9,7 +9,7 @@ enum InvocationError: LocalizedError {
     case ambiguousApplication(String, [String])
     case confirmationRequired
 
-    var errorDescription: String? {
+    var message: LocalizedStringResource {
         switch self {
         case let .unknownCommand(name): "commande inconnue : \(name)"
         case let .unknownOption(name): "option inconnue : \(name)"

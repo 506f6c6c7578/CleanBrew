@@ -8,7 +8,8 @@ Nucleus est un centre de contrôle système et de sécurité natif pour macOS (m
 - `NucleusCLI/` : interface en ligne de commande.
 - `Tests/NucleusCoreTests/` : suite de tests unitaires et d'intégration.
 - `Scripts/` : scripts utilitaires et de désinstallation (`Scripts/uninstall.sh`).
-- `ReleaseNotes/` : notes de version pour la distribution.
+- `ReleaseNotes/` : notes de version pour la distribution, dans `fr/` et `en/`.
+- `Nucleus/Resources/{fr,en}.lproj/` : traductions de l'application et du CLI.
 - `Package.swift` : manifeste Swift Package Manager et dépendances (dont Sparkle).
 
 ### Domaines fonctionnels (v2.0)
@@ -65,6 +66,14 @@ Le code produit doit être :
 - Utilise exclusivement l'apostrophe ASCII simple `'`.
 - En Swift, les chaînes sont délimitées par des guillemets doubles `"..."` (ou des chaînes brutes `#"..."#` si elles contiennent des guillemets doubles `"`).
 - N'utilise pas de guillemets typographiques (`‘`, `’`, `“`, `”`) dans le code.
+
+## Langues
+
+- L'application, le CLI et les notes de version existent en français et en anglais.
+- Écris chaque texte affiché en français dans le code : il sert de clé de traduction. Utilise `LocalizedStringResource`, `Text` ou `String(localized:)`, et réserve `Text(verbatim:)` aux valeurs techniques.
+- Ajoute sa traduction dans `en.lproj/Localizable.strings`, ou dans les deux `Localizable.stringsdict` s'il dépend d'un nombre.
+- N'utilise jamais un texte affiché comme identifiant ou valeur enregistrée.
+- Lance `Scripts/check-localization.sh` : il échoue si une traduction manque ou ne sert plus.
 
 ## Commentaires
 

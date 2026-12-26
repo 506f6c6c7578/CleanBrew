@@ -8,13 +8,13 @@ enum Terminal {
     }
 
     static func printError(_ message: String) {
-        FileHandle.standardError.write(Data("Erreur : \(message)\n".utf8))
+        FileHandle.standardError.write(Data((String(localized: "Erreur : \(message)") + "\n").utf8))
     }
 
     static func confirm(_ question: String) -> Bool {
-        print(question + " [o/N] ", terminator: "")
+        print(question + " " + String(localized: "[o/N]") + " ", terminator: "")
         fflush(stdout)
-        return ["o", "oui"].contains(readLine()?.trimmingCharacters(in: .whitespaces).lowercased() ?? "")
+        return ["o", "oui", "y", "yes"].contains(readLine()?.trimmingCharacters(in: .whitespaces).lowercased() ?? "")
     }
 
     static func size(_ bytes: Int64) -> String {

@@ -1,11 +1,11 @@
 import Foundation
 
-package enum BrewfileError: LocalizedError, Equatable, Sendable {
+package enum BrewfileError: DescribedError, Equatable, Sendable {
     case tooLarge
     case unsupportedLine(Int)
     case empty
 
-    package var errorDescription: String? {
+    package var message: LocalizedStringResource {
         switch self {
         case .tooLarge: "Ce fichier est trop volumineux pour être un Brewfile"
         case let .unsupportedLine(number):
@@ -23,7 +23,7 @@ package struct Brewfile: Hashable, Sendable {
         case mas
         case vscode
 
-        package var title: String {
+        package var title: LocalizedStringResource {
             switch self {
             case .tap: "Dépôts tiers"
             case .brew: "Outils"

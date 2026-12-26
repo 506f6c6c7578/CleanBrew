@@ -19,7 +19,7 @@ struct PortsView: View {
         }
         .searchable(text: $search, prompt: "Port, processus ou PID")
         .confirmationDialog(
-            "Arrêter \(pendingRelease?.process.name ?? "ce processus") ?",
+            "Arrêter \(pendingRelease?.process.name ?? String(localized: "ce processus")) ?",
             isPresented: Binding { pendingRelease != nil } set: { if !$0 { pendingRelease = nil } },
             presenting: pendingRelease
         ) { port in
@@ -51,7 +51,7 @@ struct PortsView: View {
             }
             .width(min: 56, ideal: 64)
             TableColumn("Protocole", value: \.transport.rawValue) { port in
-                Badge(text: port.transport.rawValue, color: port.transport == .tcp ? .brandSoft : .secondary)
+                Badge(verbatim: port.transport.rawValue, color: port.transport == .tcp ? .brandSoft : .secondary)
             }
             .width(min: 66, ideal: 76)
             TableColumn("Processus", value: \.sortName) { port in process(of: port) }
@@ -94,7 +94,7 @@ struct PortsView: View {
             Label("Protégé", systemImage: "lock.fill")
                 .font(.caption)
                 .foregroundStyle(.secondary)
-                .help(protection.explanation)
+                .help(Text(protection.explanation))
         } else {
             Button("Arrêter...") { pendingRelease = port }
                 .buttonStyle(.bordered)
@@ -113,15 +113,18 @@ struct PortsView: View {
 
     private func warning(for port: ListeningPort) -> String {
         let others = Set(model.snapshot.ports.filter { $0.process == port.process && $0.number != port.number }.map(\.number)).sorted()
-        return [
+        let list = others.map(String.init).joined(separator: ", ")
+        let warnings: [LocalizedStringResource?] = [
             port.process.application == nil ? nil : "Ce processus fait partie de \(port.process.ownerName), qui peut cesser de fonctionner.",
-            others.isEmpty ? nil : "Il utilise aussi \(others.count > 1 ? "les ports" : "le port") \(others.map(String.init).joined(separator: ", ")).",
+            others.count == 1 ? "Il utilise aussi le port \(list)." : nil,
+            others.count > 1 ? "Il utilise aussi les ports \(list)." : nil,
             "Un arrêt normal lui laisse le temps d'enregistrer son travail. Un arrêt forcé peut faire perdre des données.",
-        ].compactMap { $0 }.joined(separator: " ")
+        ]
+        return warnings.compactMap { $0.map { String(localized: $0) } }.joined(separator: " ")
     }
 }
 
 private extension ListeningPort {
     var sortName: String { process.name.lowercased() }
-    var accessLabel: String { isReachableFromNetwork ? "Réseau" : "Ce Mac" }
+    var accessLabel: String { isReachableFromNetwork ? String(localized: "Réseau") : String(localized: "Ce Mac") }
 }

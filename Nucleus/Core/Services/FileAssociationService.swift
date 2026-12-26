@@ -17,12 +17,12 @@ package struct FileAssociation: Identifiable, Hashable, Sendable {
     package var id: String { fileExtension }
 }
 
-package enum FileAssociationError: LocalizedError, Sendable {
+package enum FileAssociationError: DescribedError, Sendable {
     case unknownType
     case unchanged
     case rebuildFailed
 
-    package var errorDescription: String? {
+    package var message: LocalizedStringResource {
         switch self {
         case .unknownType: "macOS ne connaît pas ce type de fichier"
         case .unchanged: "macOS a conservé l'application précédente"

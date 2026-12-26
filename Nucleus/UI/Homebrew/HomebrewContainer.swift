@@ -22,17 +22,24 @@ struct HomebrewContainer<Content: View>: View {
 
 struct ServicesAndTapsView: View {
     private enum Tab: String, CaseIterable, Identifiable {
-        case services = "Services"
-        case taps = "Dépôts tiers"
+        case services
+        case taps
 
         var id: Self { self }
+
+        var title: LocalizedStringResource {
+            switch self {
+            case .services: "Services"
+            case .taps: "Dépôts tiers"
+            }
+        }
     }
 
     @State private var tab = Tab.services
 
     var body: some View {
         VStack(spacing: 0) {
-            SectionBar(tabs: Tab.allCases, selection: $tab, title: \.rawValue) { EmptyView() }
+            SectionBar(tabs: Tab.allCases, selection: $tab, title: \.title) { EmptyView() }
             Group {
                 switch tab {
                 case .services: ServicesView()

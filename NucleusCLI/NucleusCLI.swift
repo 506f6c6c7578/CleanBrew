@@ -5,19 +5,20 @@ import NucleusCore
 struct NucleusCLI {
     private static var usage: String {
         let commands = CommandLineCommand.Purpose.allCases.map { purpose in
-            block(purpose.rawValue, purpose.commands.map { ($0.signature, $0.summary) })
+            block(purpose.title, purpose.commands.map { ($0.signature, $0.summary) })
         }
         let options = block(CommandLineOption.title, CommandLineOption.allCases.map { ($0.rawValue, $0.summary) })
-        return (["Usage : \(CommandLineCommand.program) <commande>"] + commands + [options, CommandLineOption.note])
+        return ([String(localized: "Usage : \(CommandLineCommand.program) <commande>")] + commands + [options, String(localized: CommandLineOption.note)])
             .joined(separator: "\n\n")
     }
 
-    private static func block(_ title: String, _ entries: [(name: String, summary: String)]) -> String {
-        ([title + " :"] + entries.map { "  " + $0.name.padding(toLength: 19, withPad: " ", startingAt: 0) + $0.summary })
+    private static func block(_ title: LocalizedStringResource, _ entries: [(name: String, summary: LocalizedStringResource)]) -> String {
+        ([String(localized: title)] + entries.map { "  " + $0.name.padding(toLength: 19, withPad: " ", startingAt: 0) + String(localized: $0.summary) })
             .joined(separator: "\n")
     }
 
     static func main() async {
+        ApplicationBundle.enter()
         do {
             try await run(Invocation(Array(CommandLine.arguments.dropFirst())))
         } catch ExitCode.failure {
@@ -55,13 +56,20 @@ struct NucleusCLI {
             applicationCaches.map { ($0.id, $0.size) } + developerCaches.map { ($0.id, $0.size) }
         ) { first, _ in first }
         if let capacity = VolumeCapacity.current() {
-            Terminal.printColumns("Espace disponible", Terminal.size(capacity.available))
+            Terminal.printColumns(String(localized: "Espace disponible"), Terminal.size(capacity.available))
         }
-        Terminal.printColumns("Caches", Terminal.size(sizes.values.reduce(0, +)))
-        Terminal.printColumns("Applications", "\(catalog.applications.count)")
-        Terminal.printColumns("Mises à jour Homebrew", "\(inventory.outdated.count)")
-        Terminal.printColumns("Accès complet au disque", context.hasFullDiskAccess ? "oui" : "non")
-        Terminal.printColumns("Mode simulation", context.preferences.isDryRun ? "oui" : "non")
+        Terminal.printColumns(String(localized: "Caches"), Terminal.size(sizes.values.reduce(0, +)))
+        Terminal.printColumns(String(localized: "Applications"), "\(catalog.applications.count)")
+        Terminal.printColumns(String(localized: "Mises à jour Homebrew"), "\(inventory.outdated.count)")
+        Terminal.printColumns(String(localized: "Accès complet au disque du terminal"), answer(context.hasFullDiskAccess))
+        Terminal.printColumns(String(localized: "Mode simulation"), answer(context.preferences.isDryRun))
+        if !context.hasFullDiskAccess {
+            print("\n" + String(localized: "macOS accorde cet accès application par application : celui de Nucleus ne s'étend pas au terminal. Sans lui, les analyses du terminal peuvent être incomplètes."))
+        }
+    }
+
+    private static func answer(_ value: Bool) -> String {
+        value ? String(localized: "oui") : String(localized: "non")
     }
 
     private static func printApplications(_ context: Context) async throws {
@@ -75,8 +83,8 @@ struct NucleusCLI {
         let catalog = await context.catalog(inventory)
         let app = try catalog.application(named: name)
         for item in await context.scanner.scan(app.identity, brew: inventory, index: catalog.index) {
-            let sharing = item.isLocked ? " [partagé avec \(item.sharedWith.joined(separator: ", "))]" : ""
-            Terminal.printColumns("\(item.confidence.rawValue) %", item.url.path, item.evidence.explanation + sharing)
+            let sharing = item.isLocked ? " [\(String(localized: "partagé avec \(item.sharedWith.joined(separator: ", "))"))]" : ""
+            Terminal.printColumns(item.confidence.percentage, item.url.path, String(localized: item.evidence.explanation) + sharing)
         }
     }
 
@@ -84,15 +92,19 @@ struct NucleusCLI {
         let inventory = try await context.inventory()
         let catalog = await context.catalog(inventory)
         for item in await context.orphanDetector.scan(brew: inventory, index: catalog.index) {
-            Terminal.printColumns("\(item.confidence.rawValue) %", item.file.url.path, item.doubt.map { "\($0)" } ?? "")
+            Terminal.printColumns(item.confidence.percentage, item.file.url.path, item.doubt.map { "\($0)" } ?? "")
         }
     }
 
     private static func printLaunchItems(_ context: Context) async throws {
         let catalog = await context.catalog(try await context.inventory())
         for item in await LaunchItemService().items(safety: context.safety, index: catalog.index) {
-            let state = item.isProgramMissing ? "cassé" : item.isEnabled ? "actif" : "désactivé"
-            Terminal.printColumns(state, item.label, item.ownerName ?? "propriétaire inconnu", item.signature?.authority ?? "")
+            let state = switch (item.isProgramMissing, item.isEnabled) {
+            case (true, _): String(localized: "cassé")
+            case (false, true): String(localized: "actif")
+            case (false, false): String(localized: "désactivé")
+            }
+            Terminal.printColumns(state, item.label, item.ownerName ?? String(localized: "propriétaire inconnu"), item.signature?.authority ?? "")
         }
     }
 

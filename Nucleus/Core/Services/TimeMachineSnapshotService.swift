@@ -5,14 +5,14 @@ package struct TimeMachineSnapshot: Identifiable, Hashable, Sendable {
     package let date: Date
 }
 
-package enum TimeMachineSnapshotError: LocalizedError, Sendable {
+package enum TimeMachineSnapshotError: DescribedError, Sendable {
     case unavailable
     case notDeleted(Int)
 
-    package var errorDescription: String? {
+    package var message: LocalizedStringResource {
         switch self {
         case .unavailable: "Time Machine n'a pas fourni la liste des instantanés"
-        case let .notDeleted(count): "Time Machine a conservé \(count) \(count > 1 ? "instantanés" : "instantané")"
+        case let .notDeleted(count): "Time Machine a conservé \(count) instantanés"
         }
     }
 }

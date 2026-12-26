@@ -60,21 +60,23 @@ struct UninstallCompletionView: View {
 
     private var hasProblems: Bool { !completion.outcomes.problems.isEmpty }
 
-    private var title: String {
+    private var title: LocalizedStringResource {
         guard completion.outcomes.removedCount > 0 else { return "Rien n'a été supprimé" }
         return completion.isResidualOnly ? "Résidus de \(completion.appName) nettoyés" : "\(completion.appName) est désinstallée"
     }
 
-    private var message: String {
+    private var message: LocalizedStringResource {
         let count = completion.outcomes.removedCount
         guard count > 0 else { return "Les fichiers sont restés à leur place." }
         guard completion.isManagedByHomebrew else {
             return "Les éléments supprimés sont dans la Corbeille. Videz-la pour libérer l'espace."
         }
-        return "Homebrew a supprimé l'application." + (count > 1 ? " Ses autres fichiers sont dans la Corbeille." : "")
+        return count > 1
+            ? "Homebrew a supprimé l'application. Ses autres fichiers sont dans la Corbeille."
+            : "Homebrew a supprimé l'application."
     }
 
-    private func metric(_ value: String, _ label: String) -> some View {
+    private func metric(_ value: String, _ label: LocalizedStringResource) -> some View {
         VStack(spacing: 3) {
             Text(value).font(.title3.weight(.semibold)).monospacedDigit()
             Text(label).font(.caption).foregroundStyle(.secondary)

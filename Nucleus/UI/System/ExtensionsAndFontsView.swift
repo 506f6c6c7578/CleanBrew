@@ -1,10 +1,17 @@
 import SwiftUI
 
 enum ExtensionsTab: String, CaseIterable, Identifiable {
-    case extensions = "Extensions"
-    case fonts = "Polices"
+    case extensions
+    case fonts
 
     var id: Self { self }
+
+    var title: LocalizedStringResource {
+        switch self {
+        case .extensions: "Extensions"
+        case .fonts: "Polices"
+        }
+    }
 }
 
 struct ExtensionsAndFontsView: View {
@@ -18,7 +25,7 @@ struct ExtensionsAndFontsView: View {
         @Bindable var state = state
 
         VStack(spacing: 0) {
-            SectionBar(tabs: ExtensionsTab.allCases, selection: $state.extensionsTab, title: \.rawValue) {
+            SectionBar(tabs: ExtensionsTab.allCases, selection: $state.extensionsTab, title: \.title) {
                 switch state.extensionsTab {
                 case .extensions:
                     Button("Réglages Système...") { Self.settings.map { openURL($0) } }

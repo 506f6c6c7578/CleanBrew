@@ -6,7 +6,7 @@ struct CopyButton: View {
 
     @State private var copyCount = 0
     @State private var isCopied = false
-    let title: String
+    let title: LocalizedStringResource
     let text: String
 
     var body: some View {
@@ -18,14 +18,16 @@ struct CopyButton: View {
                 .frame(width: 16, height: 16)
         }
         .controlSize(.small)
-        .help(isCopied ? "Copié" : title)
-        .accessibilityLabel(isCopied ? "Copié" : title)
+        .help(Text(label))
+        .accessibilityLabel(Text(label))
         .animates(isCopied)
         .task(id: copyCount) {
             guard isCopied, (try? await Task.sleep(for: Self.confirmationDuration)) != nil else { return }
             isCopied = false
         }
     }
+
+    private var label: LocalizedStringResource { isCopied ? "Copié" : title }
 
     private func copy() {
         NSPasteboard.general.clearContents()

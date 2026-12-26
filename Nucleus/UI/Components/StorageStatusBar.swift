@@ -40,8 +40,8 @@ struct StorageStatusBar: View {
     }
 
     private var summary: String {
-        let reclaimable = reclaimableSize.map { "\($0.formatted(.byteCount(style: .file))) de caches libérables" }
-        let available = availableCapacity.map { "\($0.formatted(.byteCount(style: .file))) disponibles sur le disque" }
+        let reclaimable = reclaimableSize.map { String(localized: "\($0.formatted(.byteCount(style: .file))) de caches libérables") }
+        let available = availableCapacity.map { String(localized: "\($0.formatted(.byteCount(style: .file))) disponibles sur le disque") }
         return [reclaimable, available].compactMap { $0 }.joined(separator: " · ")
     }
 

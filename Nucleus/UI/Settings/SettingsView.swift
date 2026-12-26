@@ -3,10 +3,17 @@ import ServiceManagement
 import SwiftUI
 
 enum SettingsTab: String, CaseIterable, Identifiable {
-    case general = "Général"
-    case exclusions = "Exclusions"
+    case general
+    case exclusions
 
     var id: Self { self }
+
+    var title: LocalizedStringResource {
+        switch self {
+        case .general: "Général"
+        case .exclusions: "Exclusions"
+        }
+    }
 }
 
 struct SettingsView: View {
@@ -14,7 +21,7 @@ struct SettingsView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            SectionBar(tabs: SettingsTab.allCases, selection: $tab, title: \.rawValue) { EmptyView() }
+            SectionBar(tabs: SettingsTab.allCases, selection: $tab, title: \.title) { EmptyView() }
             Group {
                 switch tab {
                 case .general: GeneralSettingsView()
@@ -36,6 +43,18 @@ private struct GeneralSettingsView: View {
         @Bindable var settings = settings
 
         Form {
+            Section("Langue") {
+                Picker("Langue de Nucleus", selection: $settings.language) {
+                    Text("Langue du Mac").tag(AppLanguage?.none)
+                    Divider()
+                    ForEach(AppLanguage.allCases) { Text(verbatim: $0.name).tag(AppLanguage?.some($0)) }
+                }
+                if settings.needsRelaunchForLanguage {
+                    LabeledContent("La nouvelle langue s'affichera au prochain lancement.") {
+                        Button("Relancer Nucleus", action: state.relaunch)
+                    }
+                }
+            }
             Section("Suppression") {
                 Toggle(isOn: $settings.isDryRun) {
                     Text("Mode simulation")
@@ -74,7 +93,7 @@ private struct GeneralSettingsView: View {
                 LabeledContent("Notifications") {
                     Button("Tester") { Task { await testNotification() } }
                 }
-                LabeledContent("Homebrew", value: state.brew.executable?.path ?? "Introuvable")
+                LabeledContent("Homebrew", value: state.brew.executable?.path ?? String(localized: "Introuvable"))
             }
             if CommandLineToolRow.isAvailable {
                 Section("Terminal") {

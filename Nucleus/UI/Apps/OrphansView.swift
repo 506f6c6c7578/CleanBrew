@@ -24,14 +24,14 @@ struct OrphansView: View {
             clean: { await model.clean(state) }
         ) {
             ScoredSections(model: model.cleanup) { item in
-                Text([item.locationName, item.doubt?.explanation].compactMap { $0 }.joined(separator: " · "))
+                Text([item.locationName, item.doubt.map { String(localized: $0.explanation) }].compactMap { $0 }.joined(separator: " · "))
             }
         }
     }
 }
 
 private extension OrphanItem.Doubt {
-    var explanation: String {
+    var explanation: LocalizedStringResource {
         switch self {
         case let .vendorInstalled(name): "Même éditeur que \(name), encore installée"
         case let .recentlyModified(date): "Modifié le \(date.formatted(date: .abbreviated, time: .omitted))"

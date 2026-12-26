@@ -54,31 +54,31 @@ final class RemovalNotifier: NSObject, UNUserNotificationCenterDelegate {
     }
 
     func notifyRemoval(of name: String) {
-        deliver(title: "\(name) a été supprimée", body: "Nucleus peut rechercher ses fichiers résiduels.", subject: .removal)
+        deliver(title: String(localized: "\(name) a été supprimée"), body: String(localized: "Nucleus peut rechercher ses fichiers résiduels."), subject: .removal)
     }
 
     func notifyLaunchItem(_ item: LaunchItem) {
         deliver(
-            title: "\(item.ownerName ?? item.label) se lancera en arrière-plan",
-            body: item.publisher ?? "Nucleus n'a pas pu identifier son éditeur.",
+            title: String(localized: "\(item.ownerName ?? item.label) se lancera en arrière-plan"),
+            body: item.publisher ?? String(localized: "Nucleus n'a pas pu identifier son éditeur."),
             subject: .launchItem(item.id)
         )
     }
 
     func notifyInactiveProjects(size: Int64) {
         deliver(
-            title: "\(size.formatted(.byteCount(style: .file))) dans des projets inactifs",
-            body: "Leurs dépendances n'ont pas servi depuis trois mois et peuvent être recréées.",
+            title: String(localized: "\(size.formatted(.byteCount(style: .file))) dans des projets inactifs"),
+            body: String(localized: "Leurs dépendances n'ont pas servi depuis trois mois et peuvent être recréées."),
             subject: .projects
         )
     }
 
     func notifyUpdate(version: String) {
-        deliver(title: "Nucleus \(version) est disponible", body: "Ouvrez Nucleus pour voir les nouveautés et l'installer.")
+        deliver(title: String(localized: "Nucleus \(version) est disponible"), body: String(localized: "Ouvrez Nucleus pour voir les nouveautés et l'installer."))
     }
 
     func notifyTest() {
-        deliver(title: "Les notifications fonctionnent", body: "Nucleus vous préviendra quand une application sera supprimée.")
+        deliver(title: String(localized: "Les notifications fonctionnent"), body: String(localized: "Nucleus vous préviendra quand une application sera supprimée."))
     }
 
     private func deliver(title: String, body: String, subject: Subject = .general) {

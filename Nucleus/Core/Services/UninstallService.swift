@@ -24,13 +24,13 @@ package struct CleaningOptions: Sendable {
     }
 }
 
-package enum UninstallError: LocalizedError, Equatable, Sendable {
+package enum UninstallError: DescribedError, Equatable, Sendable {
     case stillRunning(String)
     case stillInstalled(String)
     case replaced(String)
     case applicationNotRemoved(String)
 
-    package var errorDescription: String? {
+    package var message: LocalizedStringResource {
         switch self {
         case let .stillRunning(name): "\(name) est encore ouverte : quittez-la puis réessayez"
         case let .stillInstalled(name): "\(name) est de nouveau installée : ses fichiers sont conservés"
@@ -135,7 +135,7 @@ package struct UninstallService: Sendable {
         let url = request.app.bundleURL
         guard !options.dryRun else { return [CleaningOutcome(url: url, result: .simulated)] }
         guard !FileInspector.exists(url.path) else {
-            throw UninstallError.applicationNotRemoved("Homebrew a laissé l'application en place")
+            throw UninstallError.applicationNotRemoved(String(localized: "Homebrew a laissé l'application en place"))
         }
         try await journal.append(JournalEntry(
             origin: request.app.displayName,

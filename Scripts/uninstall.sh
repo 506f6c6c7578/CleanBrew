@@ -18,13 +18,13 @@ for identifier in "${identifiers[@]}"; do
 done
 
 if pgrep -x Nucleus >/dev/null; then
-    echo "Quittez Nucleus, puis relancez la désinstallation." >&2
+    echo "Quit Nucleus, then run the uninstallation again." >&2
     exit 1
 fi
 
 for link in /opt/homebrew/bin/nucleus /usr/local/bin/nucleus; do
     if [[ -L "$link" && "$(readlink "$link")" == */Nucleus.app/Contents/MacOS/nucleus-cli ]]; then
-        rm "$link" 2>/dev/null || echo "Supprimez aussi ce lien : sudo rm $link" >&2
+        rm "$link" 2>/dev/null || echo "Also delete this link: sudo rm $link" >&2
     fi
 done
 mkdir "$trash"
@@ -35,4 +35,4 @@ for identifier in "${identifiers[@]}"; do
     defaults delete "$identifier" 2>/dev/null || true
     tccutil reset All "$identifier" >/dev/null 2>&1 || true
 done
-echo "Nucleus est dans la Corbeille : $trash"
+echo "Nucleus is in the Trash: $trash"

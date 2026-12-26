@@ -59,13 +59,13 @@ struct ExtensionsView: View {
                     .labelsHidden()
                     .disabled(settings.isDryRun)
             } else {
-                Text(item.kind.label == "Safari" ? "Se gère dans Safari" : "Se gère dans les Réglages Système")
+                Text(item.kind.isManagedBySafari ? "Se gère dans Safari" : "Se gère dans les Réglages Système")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
         }
         .padding(.vertical, 3)
-        .help(item.ownerName.map { "Fournie par \($0)" } ?? item.url.path)
+        .help(item.ownerName.map { String(localized: "Fournie par \($0)") } ?? item.url.path)
         .contextMenu { finderButton(for: item.url) }
     }
 
@@ -104,9 +104,9 @@ struct ExtensionsView: View {
     }
 
     private func remove(_ plugin: PluginBundle) async {
-        let outcomes = await state.clean([plugin.file], origin: "Plugins") ?? []
+        let outcomes = await state.clean([plugin.file], origin: String(localized: "Plugins")) ?? []
         if let problem = outcomes.compactMap(\.problem).first {
-            state.alert = AlertContent(title: "Suppression impossible", message: problem)
+            state.alert = AlertContent(title: "Suppression impossible", reason: problem)
         }
         await load()
     }

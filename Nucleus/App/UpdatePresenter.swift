@@ -65,7 +65,7 @@ final class UpdatePresenter: NSObject {
         guard causes.contains(where: { $0.domain == SUSparkleErrorDomain && signatureErrors.contains($0.code) }) else {
             return error.localizedDescription
         }
-        return "La signature de la mise à jour est invalide. Par sécurité, rien n'a été installé."
+        return String(localized: "La signature de la mise à jour est invalide. Par sécurité, rien n'a été installé.")
     }
 
     private func answer(_ choice: SPUUserUpdateChoice) {

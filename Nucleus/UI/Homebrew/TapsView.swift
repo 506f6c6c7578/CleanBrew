@@ -63,13 +63,13 @@ struct TapsView: View {
             }
             .lineLimit(1)
             Spacer(minLength: 8)
-            Text((tap.formulae.count + tap.casks.count).counted("paquet")).font(.callout).foregroundStyle(.secondary)
+            Text("\(tap.formulae.count + tap.casks.count) paquets").font(.callout).foregroundStyle(.secondary)
             Button("Retirer...") { pendingRemoval = tap }.disabled(state.isBusy)
         }
         .padding(.vertical, 3)
     }
 
-    private func warning(for tap: BrewTap) -> String {
+    private func warning(for tap: BrewTap) -> LocalizedStringResource {
         let provided = Set(tap.formulae + tap.casks)
         let installed = (state.inventory.formulae + state.inventory.casks).filter { provided.contains($0.token) }.map(\.name)
         guard !installed.isEmpty else { return "Aucun paquet installé n'en dépend. Vous pourrez l'ajouter à nouveau." }

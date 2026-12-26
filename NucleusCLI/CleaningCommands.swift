@@ -17,11 +17,11 @@ struct CleaningCommands {
         let sizes = await Dictionary((available + developerCaches.map { ($0.file, $0.size) }).map { ($0.0.url.path, $0) }) { first, _ in first }
         let files = SafeCleanerService.removingNested(sizes.values.map(\.0)).sorted { size(of: $0, sizes) > size(of: $1, sizes) }
         for file in files { Terminal.printColumns(Terminal.size(size(of: file, sizes)), file.url.path) }
-        for outcome in refused { Terminal.printColumns("ignoré", outcome.url.path, outcome.problem ?? "") }
+        for outcome in refused { Terminal.printColumns(String(localized: "ignoré"), outcome.url.path, outcome.problem ?? "") }
 
         let total = files.reduce(0) { $0 + size(of: $1, sizes) }
         guard try authorize(files.count, total: total) else { return }
-        let outcomes = try await context.cleaner.clean(files, origin: "Caches", safety: context.safety, dryRun: isSimulation)
+        let outcomes = try await context.cleaner.clean(files, origin: String(localized: "Caches"), safety: context.safety, dryRun: isSimulation)
         try report(outcomes)
     }
 
@@ -34,11 +34,11 @@ struct CleaningCommands {
         Terminal.printColumns("app", app.bundleURL.path)
         for item in artifacts {
             let isSelected = item.isSelectedByDefault
-            Terminal.printColumns(isSelected ? "\(item.confidence.rawValue) %" : "conservé", item.url.path, item.evidence.explanation)
+            Terminal.printColumns(isSelected ? item.confidence.percentage : String(localized: "conservé"), item.url.path, String(localized: item.evidence.explanation))
         }
         let cask = inventory.cask(providing: app)
-        if let cask { print("Homebrew supprimera définitivement l'application, installée par le cask \(cask.token). Ses résidus iront dans la Corbeille.") }
-        if context.runtime.isRunning(app) { print("\(app.displayName) est ouverte et sera d'abord quittée.") }
+        if let cask { print(String(localized: "Homebrew supprimera définitivement l'application, installée par le cask \(cask.token). Ses résidus iront dans la Corbeille.")) }
+        if context.runtime.isRunning(app) { print(String(localized: "\(app.displayName) est ouverte et sera d'abord quittée.")) }
 
         let total = selected.compactMap(\.size).reduce(FileInspector.size(of: app.bundleURL) ?? 0, +)
         guard try authorize(selected.count + 1, total: total) else { return }
@@ -58,13 +58,13 @@ struct CleaningCommands {
 
     private func authorize(_ count: Int, total: Int64) throws -> Bool {
         guard count > 0 else {
-            print("Rien à supprimer.")
+            print(String(localized: "Rien à supprimer."))
             return false
         }
         if isSimulation || invocation.isConfirmed { return true }
         guard Terminal.isInteractive else { throw InvocationError.confirmationRequired }
-        guard Terminal.confirm("Supprimer \(count) élément(s), \(Terminal.size(total)) ?") else {
-            print("Annulé.")
+        guard Terminal.confirm(String(localized: "Supprimer \(count) éléments, \(Terminal.size(total)) ?")) else {
+            print(String(localized: "Annulé."))
             return false
         }
         return true
@@ -74,7 +74,11 @@ struct CleaningCommands {
         let problems = outcomes.filter { $0.problem != nil }
         for outcome in problems { Terminal.printError("\(outcome.url.path) : \(outcome.problem ?? "")") }
         let count = outcomes.count { $0.result == .trashed || $0.result == .simulated }
-        print(isSimulation ? "Simulation : \(count) élément(s) seraient supprimés, rien n'a été modifié." : "\(count) élément(s) supprimés.")
+        print(
+            isSimulation
+                ? String(localized: "Simulation : \(count) éléments seraient supprimés, rien n'a été modifié.")
+                : String(localized: "\(count) éléments supprimés.")
+        )
         if !problems.isEmpty { throw ExitCode.failure }
     }
 }

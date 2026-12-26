@@ -89,8 +89,8 @@ struct DependenciesView: View {
 
     private func impact(of name: String) -> String {
         let dependents = graph.related(to: name, .dependents)
-        guard !dependents.isEmpty else { return "Aucun autre paquet n'en a besoin." }
-        return "Nécessaire à \(dependents.joined(separator: ", "))."
+        guard !dependents.isEmpty else { return String(localized: "Aucun autre paquet n'en a besoin.") }
+        return String(localized: "Nécessaire à \(dependents.joined(separator: ", ")).")
     }
 
     private func package(named name: String) -> BrewPackage? {

@@ -12,16 +12,10 @@ struct SizeText: View {
     }
 }
 
-extension Int {
-    func counted(_ singular: String) -> String {
-        "\(self) \(singular)" + (self > 1 ? "s" : "")
-    }
-}
-
 struct SectionBar<Tab: Hashable & Identifiable, Accessory: View>: View {
     let tabs: [Tab]
     @Binding var selection: Tab
-    let title: (Tab) -> String
+    let title: (Tab) -> LocalizedStringResource
     @ViewBuilder let accessory: Accessory
 
     var body: some View {
@@ -51,7 +45,7 @@ struct SectionBar<Tab: Hashable & Identifiable, Accessory: View>: View {
 }
 
 struct SectionHeader<Accessory: View>: View {
-    let explanation: String
+    let explanation: LocalizedStringResource
     @ViewBuilder let accessory: Accessory
 
     var body: some View {
@@ -94,11 +88,21 @@ struct ProcessIcon: View {
 }
 
 struct Badge: View {
-    let text: String
-    let color: Color
+    private let text: Text
+    private let color: Color
+
+    init(text: LocalizedStringResource, color: Color) {
+        self.text = Text(text)
+        self.color = color
+    }
+
+    init(verbatim text: String, color: Color) {
+        self.text = Text(verbatim: text)
+        self.color = color
+    }
 
     var body: some View {
-        Text(text)
+        text
             .font(.caption.weight(.medium))
             .padding(.horizontal, 6)
             .padding(.vertical, 2)
@@ -144,7 +148,7 @@ extension Confidence {
         }
     }
 
-    var title: String {
+    var title: LocalizedStringResource {
         switch self {
         case .exact: "Correspondance certaine"
         case .probable: "Correspondance probable"
@@ -154,7 +158,7 @@ extension Confidence {
 }
 
 extension AppSignature.Trust {
-    var label: String {
+    var label: LocalizedStringResource {
         switch self {
         case .invalid: "Signature invalide"
         case .unsigned: "Sans signature"

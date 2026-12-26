@@ -15,10 +15,8 @@ struct Context {
     let uninstaller: UninstallService
 
     init() {
-        let askpass = Bundle.main.executableURL?.resolvingSymlinksInPath()
-            .deletingLastPathComponent().deletingLastPathComponent().appending(path: "Resources/askpass.sh")
         let journal = OperationJournal(fileURL: OperationJournal.defaultURL())
-        brew = HomebrewService(askpass: askpass.flatMap { FileInspector.exists($0.path) ? $0 : nil })
+        brew = HomebrewService(askpass: Bundle.main.url(forResource: "askpass", withExtension: "sh"))
         safety = SafetyGuard(exclusions: preferences.exclusions)
         cleaner = SafeCleanerService(trash: SystemTrash(), journal: journal)
         uninstaller = UninstallService(

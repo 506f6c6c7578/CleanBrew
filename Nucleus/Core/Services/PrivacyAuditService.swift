@@ -9,7 +9,7 @@ package enum PrivacyPermission: String, CaseIterable, Sendable {
     case camera = "kTCCServiceCamera"
     case microphone = "kTCCServiceMicrophone"
 
-    package var title: String {
+    package var title: LocalizedStringResource {
         switch self {
         case .fullDiskAccess: "Accès complet au disque"
         case .accessibility: "Accessibilité"
@@ -20,7 +20,7 @@ package enum PrivacyPermission: String, CaseIterable, Sendable {
         }
     }
 
-    package var risk: String {
+    package var risk: LocalizedStringResource {
         switch self {
         case .fullDiskAccess: "Peut lire vos fichiers, vos messages et les données des autres applications."
         case .accessibility: "Peut contrôler votre Mac : cliquer, saisir du texte et lire les fenêtres."
@@ -87,11 +87,11 @@ package struct PrivacyAudit: Hashable, Sendable {
     }
 }
 
-package enum PrivacyAuditError: LocalizedError, Sendable {
+package enum PrivacyAuditError: DescribedError, Sendable {
     case inaccessible
     case unreadable
 
-    package var errorDescription: String? {
+    package var message: LocalizedStringResource {
         switch self {
         case .inaccessible: "L'accès complet au disque est nécessaire pour lire les autorisations"
         case .unreadable: "Le format des autorisations de cette version de macOS n'est pas reconnu"

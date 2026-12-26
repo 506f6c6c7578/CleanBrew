@@ -79,7 +79,7 @@ struct SpotlightView: View {
 }
 
 private extension SpotlightVolume.Indexing {
-    var label: String {
+    var label: LocalizedStringResource {
         switch self {
         case .enabled: "Indexé"
         case .disabled: "Indexation désactivée"

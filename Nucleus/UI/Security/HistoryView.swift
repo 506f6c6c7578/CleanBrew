@@ -102,7 +102,7 @@ struct HistoryView: View {
 }
 
 private extension JournalEntry.Status {
-    var label: String {
+    var label: LocalizedStringResource {
         switch self {
         case .trashed: "Dans la Corbeille"
         case .removedFromTrash: "Retiré de la Corbeille"

@@ -2,7 +2,7 @@ import NucleusCore
 import SwiftUI
 
 struct FontsView: View {
-    private static let sample = "Portez ce vieux whisky au juge blond"
+    private static let sample: LocalizedStringResource = "Portez ce vieux whisky au juge blond"
 
     @Environment(AppState.self) private var state
     @State private var search = ""
@@ -25,7 +25,7 @@ struct FontsView: View {
                     HStack(spacing: 6) {
                         if !item.duplicates.isEmpty {
                             Badge(text: "Doublon", color: .caution)
-                                .help("Aussi présente dans :\n" + item.duplicates.map(\.path).joined(separator: "\n"))
+                                .help("Aussi présente dans :\n\(item.duplicates.map(\.path).joined(separator: "\n"))")
                         }
                         if let version = item.version { Text("version \(version)") }
                         Text((item.file.url.path as NSString).abbreviatingWithTildeInPath)
@@ -49,7 +49,7 @@ struct FontsView: View {
     private var isFiltering: Bool { !search.isEmpty || showsDuplicatesOnly }
 
     private func title(of item: FontItem) -> String {
-        item.styleNames.count == 1 ? "\(item.familyName) \(item.styleNames[0])" : "\(item.familyName), \(item.styleNames.count) styles"
+        item.styleNames.count == 1 ? "\(item.familyName) \(item.styleNames[0])" : String(localized: "\(item.familyName), \(item.styleNames.count) styles")
     }
 
     private func applyFilter() {

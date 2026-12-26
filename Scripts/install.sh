@@ -5,7 +5,7 @@ root="${0:A:h:h}"
 destination="/Applications/Nucleus.app"
 
 if pgrep -x Nucleus >/dev/null; then
-    echo "Quittez Nucleus, puis relancez l'installation." >&2
+    echo "Quit Nucleus, then run the installation again." >&2
     exit 1
 fi
 
@@ -13,4 +13,4 @@ fi
 rm -rf "$destination"
 ditto "$root/build/Nucleus.app" "$destination"
 codesign --verify --strict "$destination"
-echo "Installée : $destination"
+echo "Installed: $destination"

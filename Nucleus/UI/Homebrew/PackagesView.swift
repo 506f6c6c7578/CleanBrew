@@ -2,13 +2,13 @@ import NucleusCore
 import SwiftUI
 
 enum PackageTab: String, CaseIterable, Identifiable {
-    case casks = "Applications"
-    case formulae = "Outils"
-    case updates = "Mises à jour"
+    case casks
+    case formulae
+    case updates
 
     var id: Self { self }
 
-    var explanation: String {
+    var explanation: LocalizedStringResource {
         switch self {
         case .casks: "Applications avec interface installées par Homebrew, qui les appelle « casks »."
         case .formulae: "Outils en ligne de commande et leurs dépendances. Homebrew les appelle « formulae »."
@@ -105,11 +105,11 @@ struct PackagesView: View {
         newPackage = ""
     }
 
-    private func title(of tab: PackageTab) -> String {
+    private func title(of tab: PackageTab) -> LocalizedStringResource {
         switch tab {
-        case .casks: "\(tab.rawValue) (\(state.inventory.casks.count))"
-        case .formulae: "\(tab.rawValue) (\(state.inventory.formulae.count))"
-        case .updates: "\(tab.rawValue) (\(state.inventory.outdated.count))"
+        case .casks: "Applications (\(state.inventory.casks.count))"
+        case .formulae: "Outils (\(state.inventory.formulae.count))"
+        case .updates: "Mises à jour (\(state.inventory.outdated.count))"
         }
     }
 
@@ -125,7 +125,7 @@ private struct PackageList: View {
     @Environment(AppState.self) private var state
     @State private var pendingRemoval: BrewPackage?
     let packages: [BrewPackage]
-    let explanation: String
+    let explanation: LocalizedStringResource
 
     var body: some View {
         List {
@@ -157,7 +157,7 @@ private struct PackageList: View {
         }
     }
 
-    private func warning(for package: BrewPackage) -> String {
+    private func warning(for package: BrewPackage) -> LocalizedStringResource {
         let dependents = state.inventory.formulae.filter { $0.dependencies.contains(package.token) }.map(\.name)
         guard !dependents.isEmpty else { return "Homebrew supprimera ce paquet sans passer par la Corbeille." }
         return "Homebrew refusera probablement : utilisé par \(dependents.joined(separator: ", "))."

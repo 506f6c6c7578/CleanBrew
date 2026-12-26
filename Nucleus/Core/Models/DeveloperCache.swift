@@ -17,7 +17,7 @@ package enum DeveloperCache: String, CaseIterable, Sendable {
     case go = "Library/Caches/go-build"
     case gradle = ".gradle/caches"
 
-    package var title: String {
+    package var title: LocalizedStringResource {
         switch self {
         case .xcodeDerivedData: "Xcode, produits de compilation"
         case .xcodeDeviceSupport: "Xcode, symboles d'appareils iOS"
@@ -37,7 +37,7 @@ package enum DeveloperCache: String, CaseIterable, Sendable {
         }
     }
 
-    package var consequence: String {
+    package var consequence: LocalizedStringResource {
         switch self {
         case .xcodeDerivedData, .go: "La prochaine compilation sera plus longue"
         case .xcodeDeviceSupport: "Recréé à la prochaine connexion de l'appareil"

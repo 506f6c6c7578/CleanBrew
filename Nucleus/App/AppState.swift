@@ -1,11 +1,22 @@
 import AppKit
 import NucleusCore
 import Observation
+import SwiftUI
 
 struct AlertContent: Identifiable {
     let id = UUID()
-    let title: String
-    let message: String
+    let title: Text
+    let message: Text
+
+    init(title: LocalizedStringResource, message: LocalizedStringResource) {
+        self.title = Text(title)
+        self.message = Text(message)
+    }
+
+    init(title: LocalizedStringResource, reason: String) {
+        self.title = Text(title)
+        message = Text(reason)
+    }
 }
 
 @MainActor
@@ -225,7 +236,7 @@ final class AppState {
 
     func uninstall(_ request: UninstallRequest) async -> [CleaningOutcome]? {
         let console = console
-        let title = settings.isDryRun ? "Simulation en cours..." : "Suppression de \(request.app.displayName)..."
+        let title: LocalizedStringResource = settings.isDryRun ? "Simulation en cours..." : "Suppression de \(request.app.displayName)..."
         return await perform(Activity(title: title)) {
             let outcomes = try await self.uninstaller.uninstall(
                 request,
@@ -236,7 +247,7 @@ final class AppState {
                 await self.describeActivity(line)
             }
             if !self.settings.isDryRun {
-                self.describeActivity("Actualisation de la liste")
+                self.describeActivity(String(localized: "Actualisation de la liste"))
                 await self.refreshAfterChange()
             }
             return outcomes
@@ -262,9 +273,12 @@ final class AppState {
     }
 
     @discardableResult
-    func performPermanently(title: String, simulation: String, _ operation: () async throws -> Void) async -> Bool {
+    func performPermanently(title: LocalizedStringResource, simulation: LocalizedStringResource, _ operation: () async throws -> Void) async -> Bool {
         guard !settings.isDryRun else {
-            alert = AlertContent(title: "Simulation", message: simulation + " Rien n'a été modifié.")
+            alert = AlertContent(
+                title: "Simulation",
+                reason: [String(localized: simulation), String(localized: "Rien n'a été modifié.")].joined(separator: " ")
+            )
             return false
         }
         return await perform(Activity(title: title)) {
@@ -280,8 +294,8 @@ final class AppState {
         }
     }
 
-    func report(_ error: any Error, title: String = "Opération impossible") {
-        alert = AlertContent(title: title, message: error.localizedDescription)
+    func report(_ error: any Error, title: LocalizedStringResource = "Opération impossible") {
+        alert = AlertContent(title: title, reason: error.localizedDescription)
     }
 
     private var canRestartUnattended: Bool {

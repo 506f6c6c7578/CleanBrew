@@ -1,17 +1,18 @@
 import Foundation
 
-package enum SimulatorError: LocalizedError, Sendable {
+package enum SimulatorError: DescribedError, Sendable {
     case unavailable
     case changed
     case inUse
     case commandFailed(String)
 
-    package var errorDescription: String? {
+    package var message: LocalizedStringResource {
         switch self {
         case .unavailable: "Xcode n'a pas fourni la liste des simulateurs"
         case .changed: "Cet élément a changé depuis l'analyse. Rien n'a été supprimé."
         case .inUse: "Un simulateur est ouvert. Fermez-le, puis réessayez."
-        case let .commandFailed(message): "Xcode a refusé la suppression" + (message.isEmpty ? "" : " : \(message)")
+        case let .commandFailed(message) where message.isEmpty: "Xcode a refusé la suppression"
+        case let .commandFailed(message): "Xcode a refusé la suppression : \(message)"
         }
     }
 }

@@ -18,12 +18,12 @@ package struct SpotlightVolume: Identifiable, Hashable, Sendable {
     }
 }
 
-package enum SpotlightError: LocalizedError, Sendable {
+package enum SpotlightError: DescribedError, Sendable {
     case unavailable
     case changed
     case rebuildFailed
 
-    package var errorDescription: String? {
+    package var message: LocalizedStringResource {
         switch self {
         case .unavailable: "macOS n'a pas fourni l'état de Spotlight"
         case .changed: "Ce volume n'est plus disponible ou n'est plus indexé"

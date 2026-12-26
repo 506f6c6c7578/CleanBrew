@@ -1,10 +1,10 @@
 import Foundation
 
-package enum LaunchItemError: LocalizedError, Sendable {
+package enum LaunchItemError: DescribedError, Sendable {
     case invalidLabel
     case commandFailed(String)
 
-    package var errorDescription: String? {
+    package var message: LocalizedStringResource {
         switch self {
         case .invalidLabel: "Identifiant launchd invalide"
         case let .commandFailed(message): "launchctl a échoué : \(message)"

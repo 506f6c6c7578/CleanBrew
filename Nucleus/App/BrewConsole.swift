@@ -35,11 +35,11 @@ final class BrewConsole {
         currentTask = Task {
             do {
                 try await operation()
-                append("Terminé")
+                append(String(localized: "Terminé"))
             } catch is CancellationError {
-                append("Opération interrompue")
+                append(String(localized: "Opération interrompue"))
             } catch {
-                append("Erreur : \(error.localizedDescription)")
+                append(String(localized: "Erreur : \(error.localizedDescription)"))
             }
             isRunning = false
         }

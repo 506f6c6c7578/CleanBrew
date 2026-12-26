@@ -9,7 +9,7 @@ package struct CacheItem: Identifiable, Hashable, Sendable {
 
     package func refusal(runtime: any ApplicationRuntime) -> CleaningOutcome? {
         users.first(where: runtime.isRunning).map { app in
-            CleaningOutcome(url: file.url, result: .refused("\(app.displayName) est ouverte"))
+            CleaningOutcome(url: file.url, result: .refused(String(localized: "\(app.displayName) est ouverte")))
         }
     }
 }

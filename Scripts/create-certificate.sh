@@ -6,7 +6,7 @@ workspace="$(mktemp -d)"
 trap 'rm -rf "$workspace"' EXIT
 
 if security find-certificate -c "$name" >/dev/null 2>&1; then
-    echo "Le certificat $name existe déjà."
+    echo "The certificate $name already exists."
     exit 0
 fi
 
@@ -28,4 +28,4 @@ EOF
     -inkey "$workspace/key.pem" -in "$workspace/certificate.pem" -out "$workspace/identity.p12"
 security import "$workspace/identity.p12" -P "$password" -T /usr/bin/codesign >/dev/null
 
-echo "Certificat créé. Utilisez-le avec CODESIGN_IDENTITY=\"$name\"."
+echo "Certificate created. Use it with CODESIGN_IDENTITY=\"$name\"."

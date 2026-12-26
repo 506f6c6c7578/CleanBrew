@@ -16,7 +16,7 @@ struct LargeFilesView: View {
                 Picker("Type", selection: $model.kind) {
                     Text("Tous").tag(LargeFile.Kind?.none)
                     Divider()
-                    ForEach(LargeFile.Kind.allCases, id: \.self) { Text($0.rawValue).tag(Optional($0)) }
+                    ForEach(LargeFile.Kind.allCases, id: \.self) { Text($0.title).tag(Optional($0)) }
                 }
                 Picker("Taille", selection: $model.minimumSize) {
                     ForEach(Self.sizes, id: \.self) { Text("Plus de \($0.formatted(.byteCount(style: .file)))").tag($0) }
@@ -49,15 +49,15 @@ struct LargeFilesView: View {
         }
     }
 
-    private var emptyMessage: String {
+    private var emptyMessage: LocalizedStringResource {
         guard model.kind == nil else { return "Rien ne correspond à ces filtres." }
         let size = model.minimumSize.formatted(.byteCount(style: .file))
         return "Aucun fichier de plus de \(size) sur le Bureau, dans Téléchargements ou dans Vidéos."
     }
 
     private func detail(of item: LargeFile) -> String {
-        let date = item.dateAdded.map { "ajouté le \($0.formatted(date: .abbreviated, time: .omitted))" }
-        return [item.kind.rawValue, date].compactMap { $0 }.joined(separator: " · ")
+        let date = item.dateAdded.map { String(localized: "ajouté le \($0.formatted(date: .abbreviated, time: .omitted))") }
+        return [String(localized: item.kind.title), date].compactMap { $0 }.joined(separator: " · ")
     }
 }
 

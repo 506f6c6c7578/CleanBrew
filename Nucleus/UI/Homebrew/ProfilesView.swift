@@ -47,7 +47,7 @@ struct ProfilesView: View {
                 .listStyle(.inset)
                 Divider()
                 HStack {
-                    Text("\(brewfile.entries.count.counted("élément")) dans ce profil").foregroundStyle(.secondary)
+                    Text("\(brewfile.entries.count) éléments dans ce profil").foregroundStyle(.secondary)
                     Spacer()
                     Button("Fermer") { self.brewfile = nil }
                     Button("Installer les paquets manquants...") { isConfirming = true }

@@ -2,11 +2,19 @@ import NucleusCore
 import SwiftUI
 
 enum HelpTab: String, CaseIterable, Identifiable {
-    case features = "Fonctionnalités"
-    case terminal = "Commandes du terminal"
-    case shortcuts = "Raccourcis clavier"
+    case features
+    case terminal
+    case shortcuts
 
     var id: Self { self }
+
+    var title: LocalizedStringResource {
+        switch self {
+        case .features: "Fonctionnalités"
+        case .terminal: "Commandes du terminal"
+        case .shortcuts: "Raccourcis clavier"
+        }
+    }
 }
 
 struct HelpView: View {
@@ -16,7 +24,7 @@ struct HelpView: View {
         @Bindable var state = state
 
         VStack(spacing: 0) {
-            SectionBar(tabs: HelpTab.allCases, selection: $state.helpTab, title: \.rawValue) { EmptyView() }
+            SectionBar(tabs: HelpTab.allCases, selection: $state.helpTab, title: \.title) { EmptyView() }
             Form {
                 switch state.helpTab {
                 case .features: FeaturesHelp()
@@ -34,8 +42,10 @@ struct HelpView: View {
 private struct FeaturesHelp: View {
     var body: some View {
         ForEach(AppSectionGroup.allCases) { group in
-            Section(group.rawValue) {
+            Section {
                 ForEach(group.sections, content: FeatureRow.init)
+            } header: {
+                Text(group.title)
             }
         }
         Section("Nucleus") {
@@ -82,7 +92,7 @@ private struct TerminalHelp: View {
             }
         }
         ForEach(CommandLineCommand.Purpose.allCases) { purpose in
-            Section(purpose.rawValue) {
+            Section {
                 ForEach(purpose.commands) { command in
                     TerminalRow(
                         code: "\(CommandLineCommand.program) \(command.signature)",
@@ -90,6 +100,8 @@ private struct TerminalHelp: View {
                         copiedText: "\(CommandLineCommand.program) \(command.rawValue)"
                     )
                 }
+            } header: {
+                Text(purpose.title)
             }
         }
         Section {
@@ -106,7 +118,7 @@ private struct TerminalHelp: View {
 
 private struct TerminalRow: View {
     let code: String
-    let summary: String
+    let summary: LocalizedStringResource
     let copiedText: String
 
     var body: some View {
@@ -120,9 +132,9 @@ private struct TerminalRow: View {
 }
 
 private struct HelpNote: View {
-    let text: String
+    let text: LocalizedStringResource
 
-    init(_ text: String) {
+    init(_ text: LocalizedStringResource) {
         self.text = text
     }
 
@@ -136,7 +148,7 @@ private struct HelpNote: View {
 }
 
 private struct ShortcutsHelp: View {
-    private static let shortcuts = [
+    private static let shortcuts: [(action: LocalizedStringResource, keys: [String])] = [
         ("Rechercher une section, une application ou un paquet", ["⌘", "K"]),
         ("Actualiser les applications et Homebrew", ["⌘", "R"]),
         ("Ouvrir les réglages", ["⌘", ","]),
@@ -145,8 +157,8 @@ private struct ShortcutsHelp: View {
 
     var body: some View {
         Section {
-            ForEach(Self.shortcuts, id: \.0) { action, keys in
-                LabeledContent(action) { KeyCaps(keys: keys) }
+            ForEach(Self.shortcuts, id: \.keys) { shortcut in
+                LabeledContent { KeyCaps(keys: shortcut.keys) } label: { Text(shortcut.action) }
             }
         }
     }

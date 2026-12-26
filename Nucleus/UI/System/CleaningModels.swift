@@ -18,9 +18,9 @@ final class OrphansModel {
         let stillOrphaned = Set(current.map(\.file))
         let files = cleanup.selectedFiles
         let refused = files.filter { !stillOrphaned.contains($0) && FileInspector.exists($0.url.path) }.map {
-            CleaningOutcome(url: $0.url, result: .refused("N'est plus considéré comme orphelin"))
+            CleaningOutcome(url: $0.url, result: .refused(String(localized: "N'est plus considéré comme orphelin")))
         }
-        guard let outcomes = await state.clean(files.filter(stillOrphaned.contains), origin: "Orphelins") else { return }
+        guard let outcomes = await state.clean(files.filter(stillOrphaned.contains), origin: String(localized: "Orphelins")) else { return }
         cleanup.apply(outcomes + refused)
     }
 }
@@ -41,7 +41,7 @@ final class CachesModel {
         let refused = cleanup.items.filter { selected.contains($0.file) }.compactMap { $0.refusal(runtime: state.runtime) }
         let refusedURLs = Set(refused.map(\.url))
         let files = selected.filter { !refusedURLs.contains($0.url) }
-        guard let outcomes = await state.clean(Array(files), origin: "Caches") else { return }
+        guard let outcomes = await state.clean(Array(files), origin: String(localized: "Caches")) else { return }
         cleanup.apply(outcomes + refused)
     }
 }
@@ -57,7 +57,7 @@ final class DeveloperCachesModel {
     }
 
     func clean(_ state: AppState) async {
-        guard let outcomes = await state.clean(cleanup.selectedFiles, origin: "Caches de développement") else { return }
+        guard let outcomes = await state.clean(cleanup.selectedFiles, origin: String(localized: "Caches de développement")) else { return }
         cleanup.apply(outcomes)
     }
 }
@@ -78,8 +78,8 @@ final class ProjectArtifactsModel {
     func clean(_ state: AppState) async {
         let files = cleanup.selectedFiles
         let tracked = await ProjectArtifactInventory(safety: state.safety).trackedFiles(among: files)
-        let refused = tracked.map { CleaningOutcome(url: $0.url, result: .refused("Ce dossier est suivi par Git")) }
-        guard let outcomes = await state.clean(files.filter { !tracked.contains($0) }, origin: "Dépendances de projets")
+        let refused = tracked.map { CleaningOutcome(url: $0.url, result: .refused(String(localized: "Ce dossier est suivi par Git"))) }
+        guard let outcomes = await state.clean(files.filter { !tracked.contains($0) }, origin: String(localized: "Dépendances de projets"))
         else { return }
         cleanup.apply(outcomes + refused)
     }
@@ -101,7 +101,7 @@ final class LargeFilesModel {
     }
 
     func clean(_ state: AppState) async {
-        guard let outcomes = await state.clean(cleanup.selectedFiles, origin: "Gros fichiers") else { return }
+        guard let outcomes = await state.clean(cleanup.selectedFiles, origin: String(localized: "Gros fichiers")) else { return }
         cleanup.apply(outcomes)
     }
 
@@ -123,7 +123,7 @@ final class FontsModel {
     }
 
     func clean(_ state: AppState) async {
-        guard let outcomes = await state.clean(cleanup.selectedFiles, origin: "Polices") else { return }
+        guard let outcomes = await state.clean(cleanup.selectedFiles, origin: String(localized: "Polices")) else { return }
         if state.settings.isDryRun {
             cleanup.apply(outcomes)
         } else {
@@ -196,7 +196,7 @@ final class SnapshotsModel {
     func delete(_ snapshots: [TimeMachineSnapshot], _ state: AppState) async {
         await state.performPermanently(
             title: "Suppression des instantanés...",
-            simulation: "Suppression définitive prévue : \(snapshots.count.counted("instantané"))."
+            simulation: "Suppression définitive prévue : \(snapshots.count) instantanés."
         ) { try await service.delete(snapshots) }
         await load(state)
     }
@@ -230,7 +230,7 @@ final class LaunchItemsModel {
                 ? await state.clean([item.file], origin: item.ownerName ?? item.label) ?? []
                 : failures
             if let problem = outcomes.compactMap(\.problem).first {
-                state.alert = AlertContent(title: "Suppression impossible", message: problem)
+                state.alert = AlertContent(title: "Suppression impossible", reason: problem)
             }
         }
     }

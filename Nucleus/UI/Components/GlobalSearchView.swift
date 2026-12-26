@@ -84,17 +84,17 @@ struct GlobalSearchView: View {
 
     private var matches: [Match] {
         let sections = AppSection.allCases.map { section in
-            Match(id: "section:\(section.rawValue)", title: section.title, subtitle: "Section", icon: .symbol(section.symbol)) {
+            Match(id: "section:\(section.rawValue)", title: String(localized: section.title), subtitle: String(localized: "Section"), icon: .symbol(section.symbol)) {
                 state.section = section
             }
         }
         guard !search.isEmpty else { return sections }
-        let tabs = NetworkTab.allCases.map { tab in match(tab: tab.rawValue, of: .network) { state.show(tab) } }
-            + ExtensionsTab.allCases.map { tab in match(tab: tab.rawValue, of: .extensions) { state.show(tab) } }
-            + HelpTab.allCases.map { tab in match(tab: tab.rawValue, of: .help) { state.show(tab) } }
-            + state.storageTabs.map { tab in match(tab: tab.rawValue, of: .storage) { state.show(tab) } }
+        let tabs = NetworkTab.allCases.map { tab in match(tab: tab.title, of: .network) { state.show(tab) } }
+            + ExtensionsTab.allCases.map { tab in match(tab: tab.title, of: .extensions) { state.show(tab) } }
+            + HelpTab.allCases.map { tab in match(tab: tab.title, of: .help) { state.show(tab) } }
+            + state.storageTabs.map { tab in match(tab: tab.title, of: .storage) { state.show(tab) } }
         let applications = state.applications.map { app in
-            Match(id: app.id, title: app.identity.displayName, subtitle: "Application", icon: .application(app.identity.bundleURL)) {
+            Match(id: app.id, title: app.identity.displayName, subtitle: String(localized: "Application"), icon: .application(app.identity.bundleURL)) {
                 state.review(app, isRemoved: false)
             }
         }
@@ -110,8 +110,14 @@ struct GlobalSearchView: View {
         )
     }
 
-    private func match(tab: String, of section: AppSection, open: @escaping () -> Void) -> Match {
-        Match(id: "tab:\(section.rawValue):\(tab)", title: tab, subtitle: section.title, icon: .symbol(section.symbol), open: open)
+    private func match(tab: LocalizedStringResource, of section: AppSection, open: @escaping () -> Void) -> Match {
+        Match(
+            id: "tab:\(section.rawValue):\(tab.key)",
+            title: String(localized: tab),
+            subtitle: String(localized: section.title),
+            icon: .symbol(section.symbol),
+            open: open
+        )
     }
 
     private func move(by offset: Int, in matches: [Match]) -> KeyPress.Result {
@@ -130,7 +136,7 @@ struct GlobalSearchView: View {
 
 private struct KeyHint: View {
     let keys: [String]
-    let action: String
+    let action: LocalizedStringResource
 
     var body: some View {
         HStack(spacing: 4) {

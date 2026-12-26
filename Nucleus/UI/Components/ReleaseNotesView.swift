@@ -78,8 +78,8 @@ private extension View {
 }
 
 struct ReleaseNotesLayout<Footer: View>: View {
-    let title: String
-    let subtitle: String
+    let title: LocalizedStringResource
+    let subtitle: LocalizedStringResource
     let notes: ReleaseNotes
     @ViewBuilder let footer: Footer
 

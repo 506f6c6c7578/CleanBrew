@@ -2,14 +2,25 @@ import NucleusCore
 import SwiftUI
 
 enum StorageTab: String, CaseIterable, Identifiable {
-    case applications = "Applications"
-    case development = "Développement"
-    case projects = "Projets"
-    case largeFiles = "Gros fichiers"
-    case simulators = "Simulateurs"
-    case snapshots = "Time Machine"
+    case applications
+    case development
+    case projects
+    case largeFiles
+    case simulators
+    case snapshots
 
     var id: Self { self }
+
+    var title: LocalizedStringResource {
+        switch self {
+        case .applications: "Applications"
+        case .development: "Développement"
+        case .projects: "Projets"
+        case .largeFiles: "Gros fichiers"
+        case .simulators: "Simulateurs"
+        case .snapshots: "Time Machine"
+        }
+    }
 }
 
 struct StorageView: View {
@@ -23,7 +34,7 @@ struct StorageView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            SectionBar(tabs: state.storageTabs, selection: Binding { tab } set: { state.settings.storageTab = $0 }, title: \.rawValue) {
+            SectionBar(tabs: state.storageTabs, selection: Binding { tab } set: { state.settings.storageTab = $0 }, title: \.title) {
                 Button("Relancer l'analyse", systemImage: "arrow.clockwise") { Task { await rescan() } }
                     .disabled(isScanning || state.isCleaning)
             }
@@ -77,7 +88,7 @@ private struct CachesView: View {
         ) {
             ForEach(model.cleanup.items) { item in
                 CleanupRow(item: item, model: model.cleanup) {
-                    Text(item.users.isEmpty ? "Outil ou application inconnue" : item.users.map(\.displayName).joined(separator: ", "))
+                    Text(item.users.isEmpty ? String(localized: "Outil ou application inconnue") : item.users.map(\.displayName).joined(separator: ", "))
                 }
             }
         }
@@ -99,8 +110,8 @@ private struct DeveloperCachesView: View {
                 clean: { await model.clean(state) }
             ) {
                 ForEach(model.cleanup.items) { item in
-                    CleanupRow(item: item, model: model.cleanup, title: item.cache.title) {
-                        Text("~/\(item.cache.rawValue)").font(.technical)
+                    CleanupRow(item: item, model: model.cleanup, title: String(localized: item.cache.title)) {
+                        Text(verbatim: "~/\(item.cache.rawValue)").font(.technical)
                         Text(item.cache.consequence)
                     }
                 }
@@ -139,8 +150,8 @@ private struct ProjectArtifactsView: View {
     }
 
     private func detail(of item: ProjectArtifactItem) -> String {
-        let activity = item.lastActivity.map { "projet modifié le \($0.formatted(date: .abbreviated, time: .omitted))" }
-        return [item.artifact.title, activity].compactMap { $0 }.joined(separator: " · ")
+        let activity = item.lastActivity.map { String(localized: "projet modifié le \($0.formatted(date: .abbreviated, time: .omitted))") }
+        return [String(localized: item.artifact.title), activity].compactMap { $0 }.joined(separator: " · ")
     }
 }
 
@@ -168,7 +179,7 @@ private struct DockerPanel: View {
             usage = await state.docker.usage() ?? []
         }
         .confirmationDialog(
-            "Supprimer : \(pendingResource?.title ?? "") ?",
+            "Supprimer : \(pendingResource.map { String(localized: $0.title) } ?? "") ?",
             isPresented: Binding { pendingResource != nil } set: { if !$0 { pendingResource = nil } },
             presenting: pendingResource
         ) { resource in

@@ -40,7 +40,7 @@ package enum AppSource: Hashable, Sendable {
         switch self {
         case .homebrew: "Brew"
         case .appStore: "App Store"
-        case .manual: "Manuelle"
+        case .manual: String(localized: "Manuelle")
         }
     }
 }

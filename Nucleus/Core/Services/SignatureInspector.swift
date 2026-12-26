@@ -52,7 +52,7 @@ package enum SignatureInspector {
     package static func integrityProblem(of url: URL) -> String? {
         let status = staticCode(at: url).map { SecStaticCodeCheckValidity($0, fullCheck, nil) } ?? errSecCSUnsigned
         guard status != errSecSuccess else { return nil }
-        return SecCopyErrorMessageString(status, nil) as String? ?? "Erreur \(status)"
+        return SecCopyErrorMessageString(status, nil) as String? ?? String(localized: "Erreur \(status)")
     }
 
     static func staticCode(at url: URL) -> SecStaticCode? {

@@ -41,7 +41,7 @@ struct SnapshotsView: View {
                         ForEach(model.snapshots, content: row)
                     } header: {
                         HStack {
-                            Text(model.snapshots.count.counted("instantané"))
+                            Text("\(model.snapshots.count) instantanés")
                             Spacer()
                             Button("Tout supprimer...") { pendingDeletion = model.snapshots }
                                 .controlSize(.small)
@@ -54,14 +54,11 @@ struct SnapshotsView: View {
         }
     }
 
-    private var explanation: String {
-        let purgeable = model.capacity.flatMap { capacity in
-            capacity.purgeable > 0
-                ? " Environ \(capacity.purgeable.formatted(.byteCount(style: .file))) sont purgeables sur ce disque, instantanés et autres fichiers compris."
-                : nil
+    private var explanation: LocalizedStringResource {
+        guard let purgeable = model.capacity?.purgeable, purgeable > 0 else {
+            return "Copies que Time Machine garde sur ce Mac entre deux sauvegardes. macOS les efface seul quand la place manque : supprimez-les si vous avez besoin d'espace tout de suite."
         }
-        return "Copies que Time Machine garde sur ce Mac entre deux sauvegardes. macOS les efface seul quand la place manque : supprimez-les si vous avez besoin d'espace tout de suite."
-            + (purgeable ?? "")
+        return "Copies que Time Machine garde sur ce Mac entre deux sauvegardes. macOS les efface seul quand la place manque : supprimez-les si vous avez besoin d'espace tout de suite. Environ \(purgeable.formatted(.byteCount(style: .file))) sont purgeables sur ce disque, instantanés et autres fichiers compris."
     }
 
     private func row(for snapshot: TimeMachineSnapshot) -> some View {

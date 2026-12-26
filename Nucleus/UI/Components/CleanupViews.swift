@@ -10,7 +10,7 @@ extension ArtifactItem: ScoredItem {}
 extension OrphanItem: ScoredItem {}
 
 struct SelectAllToggle<Item: CleanupItem>: View {
-    let title: String
+    let title: LocalizedStringResource
     let items: [Item]
     let model: CleanupModel<Item>
 
@@ -73,7 +73,7 @@ struct ScoredSections<Item: ScoredItem, Detail: View>: View {
                     HStack(spacing: 8) {
                         SelectAllToggle(title: confidence.title, items: items, model: model)
                         Spacer()
-                        Badge(text: "\(confidence.rawValue) %", color: confidence.color)
+                        Badge(verbatim: confidence.percentage, color: confidence.color)
                     }
                     .padding(.vertical, 4)
                 }
@@ -88,7 +88,7 @@ struct CleanupBar<Item: CleanupItem>: View {
     @State private var isConfirming = false
 
     let model: CleanupModel<Item>
-    let title: String
+    let title: LocalizedStringResource
     let confirmation: String
     var allowsEmptySelection = false
     let action: () async -> Void
@@ -112,20 +112,20 @@ struct CleanupBar<Item: CleanupItem>: View {
             .padding(.vertical, 12)
         }
         .background(.bar)
-        .confirmationDialog(title, isPresented: $isConfirming) {
+        .confirmationDialog(Text(title), isPresented: $isConfirming) {
             Button(actionTitle, role: .destructive) { Task { await action() } }
             Button("Annuler", role: .cancel) {}
         } message: {
-            Text(settings.isDryRun ? "Mode simulation : aucun fichier ne sera modifié." : confirmation)
+            Text(settings.isDryRun ? String(localized: "Mode simulation : aucun fichier ne sera modifié.") : confirmation)
         }
     }
 
-    private var actionTitle: String { settings.isDryRun ? "Simuler" : title }
+    private var actionTitle: LocalizedStringResource { settings.isDryRun ? "Simuler" : title }
 
     private var summary: String {
         let count = model.selectedFiles.count
-        guard count > 0 else { return "Aucune sélection" }
-        return "\(count.counted("élément")) · \(model.selectedSize.formatted(.byteCount(style: .file)))"
+        guard count > 0 else { return String(localized: "Aucune sélection") }
+        return [String(localized: "\(count) éléments"), model.selectedSize.formatted(.byteCount(style: .file))].joined(separator: " · ")
     }
 
     private var isDisabled: Bool {
@@ -136,10 +136,10 @@ struct CleanupBar<Item: CleanupItem>: View {
 
 struct CleanupList<Item: CleanupItem, Rows: View>: View {
     let model: CleanupModel<Item>
-    var explanation: String?
-    let emptyTitle: String
-    var emptyMessage = "Tout est déjà propre."
-    let confirmation: String
+    var explanation: LocalizedStringResource?
+    let emptyTitle: LocalizedStringResource
+    var emptyMessage: LocalizedStringResource = "Tout est déjà propre."
+    let confirmation: LocalizedStringResource
     let scan: () async -> Void
     let clean: () async -> Void
     @ViewBuilder let rows: Rows
@@ -159,7 +159,7 @@ struct CleanupList<Item: CleanupItem, Rows: View>: View {
             }
             .loading(isScanning ? Activity(title: "Analyse en cours...") : nil)
             if !model.items.isEmpty || !model.outcomes.isEmpty {
-                CleanupBar(model: model, title: "Mettre à la Corbeille", confirmation: confirmation, action: clean)
+                CleanupBar(model: model, title: "Mettre à la Corbeille", confirmation: String(localized: confirmation), action: clean)
             }
         }
         .task { if !model.hasScanned { await scan() } }

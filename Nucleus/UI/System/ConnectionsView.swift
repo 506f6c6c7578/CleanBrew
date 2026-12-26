@@ -49,7 +49,7 @@ struct ConnectionsView: View {
             HStack(spacing: 8) {
                 ProcessIcon(application: application.application)
                 Text(application.name).font(.headline).foregroundStyle(.primary)
-                Badge(text: application.connections.count.formatted(), color: .brandSoft)
+                Badge(verbatim: application.connections.count.formatted(), color: .brandSoft)
             }
             .padding(.vertical, 4)
             .help(application.id)
@@ -67,7 +67,7 @@ struct ConnectionsView: View {
             Spacer(minLength: 8)
             if connection.count > 1 { Text("\(connection.count) connexions").font(.caption).foregroundStyle(.secondary) }
             if connection.endpoint.reach == .localNetwork { Badge(text: "Réseau local", color: .secondary) }
-            Badge(text: connection.transport.rawValue, color: connection.transport == .tcp ? .brandSoft : .secondary)
+            Badge(verbatim: connection.transport.rawValue, color: connection.transport == .tcp ? .brandSoft : .secondary)
         }
         .lineLimit(1)
         .frame(height: 24)

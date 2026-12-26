@@ -1,9 +1,9 @@
 import Foundation
 
-package enum NetworkInspectorError: LocalizedError, Sendable {
+package enum NetworkInspectorError: DescribedError, Sendable {
     case unavailable
 
-    package var errorDescription: String? {
+    package var message: LocalizedStringResource {
         "macOS n'a pas fourni la liste des connexions réseau"
     }
 }

@@ -139,10 +139,10 @@ private final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         guard state.isBusy else { return .terminateNow }
         let alert = NSAlert()
-        alert.messageText = "Une opération est en cours"
-        alert.informativeText = "Quitter maintenant peut la laisser inachevée."
-        alert.addButton(withTitle: "Continuer l'opération")
-        alert.addButton(withTitle: "Quitter quand même")
+        alert.messageText = String(localized: "Une opération est en cours")
+        alert.informativeText = String(localized: "Quitter maintenant peut la laisser inachevée.")
+        alert.addButton(withTitle: String(localized: "Continuer l'opération"))
+        alert.addButton(withTitle: String(localized: "Quitter quand même"))
         return alert.runModal() == .alertSecondButtonReturn ? .terminateNow : .terminateCancel
     }
 

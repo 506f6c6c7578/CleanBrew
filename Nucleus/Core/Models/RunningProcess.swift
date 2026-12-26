@@ -7,7 +7,7 @@ package struct RunningProcess: Hashable, Sendable {
         case otherUser
         case unidentified
 
-        package var explanation: String {
+        package var explanation: LocalizedStringResource {
             switch self {
             case .nucleus: "Ce processus est Nucleus"
             case .macOS: "Ce processus appartient à macOS"

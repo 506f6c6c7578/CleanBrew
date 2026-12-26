@@ -6,7 +6,7 @@ package enum ProjectArtifact: String, CaseIterable, Sendable {
     case cargoTarget = "target"
     case swiftBuild = ".build"
 
-    package var title: String {
+    package var title: LocalizedStringResource {
         switch self {
         case .nodeModules: "Paquets JavaScript"
         case .pythonEnvironment: "Environnement Python"

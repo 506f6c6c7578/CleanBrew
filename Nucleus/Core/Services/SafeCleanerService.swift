@@ -27,12 +27,12 @@ package struct CleaningOutcome: Identifiable, Hashable, Sendable {
     }
 }
 
-package enum RestoreError: LocalizedError, Sendable {
+package enum RestoreError: DescribedError, Sendable {
     case notRestorable
     case missingFromTrash
     case destinationOccupied
 
-    package var errorDescription: String? {
+    package var message: LocalizedStringResource {
         switch self {
         case .notRestorable: "Cette opération ne peut pas être restaurée"
         case .missingFromTrash: "L'élément n'est plus dans la Corbeille, ou l'accès complet au disque manque"
@@ -124,7 +124,7 @@ package actor SafeCleanerService {
         switch destination {
         case let .success(url):
             let isLogged = await log(file, origin: origin, destination: url, status: .trashed)
-            return isLogged ? .trashed : .failed("Déplacé dans la Corbeille, mais absent du journal")
+            return isLogged ? .trashed : .failed(String(localized: "Déplacé dans la Corbeille, mais absent du journal"))
         case let .failure(error):
             let message = error.localizedDescription
             await log(file, origin: origin, detail: message, status: .failed)

@@ -10,7 +10,7 @@ package enum CleaningScope: String, Sendable {
     case font
 }
 
-package enum SafetyViolation: LocalizedError, Hashable, Sendable {
+package enum SafetyViolation: DescribedError, Hashable, Sendable {
     case missing
     case malformedPath
     case symbolicLink
@@ -24,7 +24,7 @@ package enum SafetyViolation: LocalizedError, Hashable, Sendable {
     case replacedSinceScan
     case notRegenerable
 
-    package var errorDescription: String? {
+    package var message: LocalizedStringResource {
         switch self {
         case .missing: "L'élément n'existe plus"
         case .malformedPath: "Chemin invalide"

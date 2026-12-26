@@ -69,7 +69,7 @@ struct AboutView: View {
         .foregroundStyle(.secondary)
     }
 
-    private var version: String { "Version \(UpdateController.currentVersion ?? "inconnue")" }
+    private var version: String { String(localized: "Version \(UpdateController.currentVersion ?? String(localized: "inconnue"))") }
 }
 
 private struct UpdateCard: View {
@@ -81,7 +81,7 @@ private struct UpdateCard: View {
                 Text("Mises à jour automatiques")
                 Spacer(minLength: 8)
                 Picker("Mises à jour automatiques", selection: $updates.automation) {
-                    ForEach(UpdateController.Automation.allCases, id: \.self) { Text($0.rawValue) }
+                    ForEach(UpdateController.Automation.allCases, id: \.self) { Text($0.title) }
                 }
                 .pickerStyle(.segmented)
                 .tint(.brand)
@@ -109,26 +109,34 @@ private struct UpdateCard: View {
     }
 
     private var status: String {
-        guard updates.isAvailable else { return "Les mises à jour ne sont pas configurées dans cette version." }
-        if let offer = updates.offer { return offer.title }
+        guard updates.isAvailable else { return String(localized: "Les mises à jour ne sont pas configurées dans cette version.") }
+        if let offer = updates.offer { return String(localized: offer.title) }
         switch updates.presenter.search {
-        case .running: return "Recherche en cours..."
-        case .upToDate: return "Nucleus est à jour."
+        case .running: return String(localized: "Recherche en cours...")
+        case .upToDate: return String(localized: "Nucleus est à jour.")
         case let .failed(message): return message
         case .idle: break
         }
-        guard let lastCheck = updates.lastCheck else { return "Aucune recherche effectuée" }
-        return "Dernière recherche : \(lastCheck.formatted(date: .abbreviated, time: .shortened))"
+        guard let lastCheck = updates.lastCheck else { return String(localized: "Aucune recherche effectuée") }
+        return String(localized: "Dernière recherche : \(lastCheck.formatted(date: .abbreviated, time: .shortened))")
     }
 }
 
 private extension UpdateController {
     enum Automation: String, CaseIterable {
-        case off = "Non"
-        case check = "Vérifier"
-        case install = "Installer"
+        case off
+        case check
+        case install
 
-        var explanation: String {
+        var title: LocalizedStringResource {
+            switch self {
+            case .off: "Non"
+            case .check: "Vérifier"
+            case .install: "Installer"
+            }
+        }
+
+        var explanation: LocalizedStringResource {
             switch self {
             case .off: "Nucleus ne recherche aucune nouvelle version."
             case .check: "Nucleus recherche à chaque lancement, puis toutes les 6 heures, et vous laisse décider."

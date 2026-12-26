@@ -72,10 +72,10 @@ struct ServicesView: View {
 private extension BrewServiceItem {
     var statusLabel: String {
         switch status {
-        case "started": "En cours"
-        case "scheduled": "Planifié"
-        case "error": "En erreur"
-        case "stopped", "none", nil: "Arrêté"
+        case "started": String(localized: "En cours")
+        case "scheduled": String(localized: "Planifié")
+        case "error": String(localized: "En erreur")
+        case "stopped", "none", nil: String(localized: "Arrêté")
         case let status?: status
         }
     }

@@ -45,28 +45,28 @@ struct SidebarStatus: View {
 }
 
 extension UpdateController.Offer {
-    var title: String {
+    var title: LocalizedStringResource {
         switch self {
         case let .available(version): "Nucleus \(version) disponible"
         case let .ready(version): "Nucleus \(version) prête"
         }
     }
 
-    var message: String {
+    var message: LocalizedStringResource {
         switch self {
         case .available: "Consultez les nouveautés avant de l'installer."
         case .ready: "Elle s'installera au redémarrage."
         }
     }
 
-    var actionTitle: String {
+    var actionTitle: LocalizedStringResource {
         switch self {
         case .available: "Voir..."
         case .ready: "Redémarrer"
         }
     }
 
-    var menuTitle: String {
+    var menuTitle: LocalizedStringResource {
         switch self {
         case let .available(version): "Installer Nucleus \(version)..."
         case let .ready(version): "Redémarrer pour installer Nucleus \(version)"
@@ -75,11 +75,11 @@ extension UpdateController.Offer {
 }
 
 private struct StatusCard: View {
-    let title: String
-    let message: String
+    let title: LocalizedStringResource
+    let message: LocalizedStringResource
     let symbol: String
     let color: Color
-    let actionTitle: String
+    let actionTitle: LocalizedStringResource
     let action: () -> Void
 
     var body: some View {

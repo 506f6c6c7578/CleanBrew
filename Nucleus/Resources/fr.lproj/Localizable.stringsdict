@@ -1,0 +1,326 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>%@, %lld styles</key>
+    <dict>
+        <key>NSStringLocalizedFormatKey</key>
+        <string>%1$@, %2$#@count@</string>
+        <key>count</key>
+        <dict>
+            <key>NSStringFormatSpecTypeKey</key>
+            <string>NSStringPluralRuleType</string>
+            <key>NSStringFormatValueTypeKey</key>
+            <string>lld</string>
+            <key>one</key>
+            <string>%lld style</string>
+            <key>other</key>
+            <string>%lld styles</string>
+        </dict>
+    </dict>
+    <key>%lld appareils</key>
+    <dict>
+        <key>NSStringLocalizedFormatKey</key>
+        <string>%#@count@</string>
+        <key>count</key>
+        <dict>
+            <key>NSStringFormatSpecTypeKey</key>
+            <string>NSStringPluralRuleType</string>
+            <key>NSStringFormatValueTypeKey</key>
+            <string>lld</string>
+            <key>one</key>
+            <string>%lld appareil</string>
+            <key>other</key>
+            <string>%lld appareils</string>
+        </dict>
+    </dict>
+    <key>%lld apps à surveiller</key>
+    <dict>
+        <key>NSStringLocalizedFormatKey</key>
+        <string>%#@count@</string>
+        <key>count</key>
+        <dict>
+            <key>NSStringFormatSpecTypeKey</key>
+            <string>NSStringPluralRuleType</string>
+            <key>NSStringFormatValueTypeKey</key>
+            <string>lld</string>
+            <key>one</key>
+            <string>%lld app à surveiller</string>
+            <key>other</key>
+            <string>%lld apps à surveiller</string>
+        </dict>
+    </dict>
+    <key>%lld connexions</key>
+    <dict>
+        <key>NSStringLocalizedFormatKey</key>
+        <string>%#@count@</string>
+        <key>count</key>
+        <dict>
+            <key>NSStringFormatSpecTypeKey</key>
+            <string>NSStringPluralRuleType</string>
+            <key>NSStringFormatValueTypeKey</key>
+            <string>lld</string>
+            <key>one</key>
+            <string>%lld connexion</string>
+            <key>other</key>
+            <string>%lld connexions</string>
+        </dict>
+    </dict>
+    <key>%lld conservés</key>
+    <dict>
+        <key>NSStringLocalizedFormatKey</key>
+        <string>%#@count@</string>
+        <key>count</key>
+        <dict>
+            <key>NSStringFormatSpecTypeKey</key>
+            <string>NSStringPluralRuleType</string>
+            <key>NSStringFormatValueTypeKey</key>
+            <string>lld</string>
+            <key>one</key>
+            <string>%lld conservé</string>
+            <key>other</key>
+            <string>%lld conservés</string>
+        </dict>
+    </dict>
+    <key>%lld instantanés</key>
+    <dict>
+        <key>NSStringLocalizedFormatKey</key>
+        <string>%#@count@</string>
+        <key>count</key>
+        <dict>
+            <key>NSStringFormatSpecTypeKey</key>
+            <string>NSStringPluralRuleType</string>
+            <key>NSStringFormatValueTypeKey</key>
+            <string>lld</string>
+            <key>one</key>
+            <string>%lld instantané</string>
+            <key>other</key>
+            <string>%lld instantanés</string>
+        </dict>
+    </dict>
+    <key>%lld paquets</key>
+    <dict>
+        <key>NSStringLocalizedFormatKey</key>
+        <string>%#@count@</string>
+        <key>count</key>
+        <dict>
+            <key>NSStringFormatSpecTypeKey</key>
+            <string>NSStringPluralRuleType</string>
+            <key>NSStringFormatValueTypeKey</key>
+            <string>lld</string>
+            <key>one</key>
+            <string>%lld paquet</string>
+            <key>other</key>
+            <string>%lld paquets</string>
+        </dict>
+    </dict>
+    <key>%lld éléments</key>
+    <dict>
+        <key>NSStringLocalizedFormatKey</key>
+        <string>%#@count@</string>
+        <key>count</key>
+        <dict>
+            <key>NSStringFormatSpecTypeKey</key>
+            <string>NSStringPluralRuleType</string>
+            <key>NSStringFormatValueTypeKey</key>
+            <string>lld</string>
+            <key>one</key>
+            <string>%lld élément</string>
+            <key>other</key>
+            <string>%lld éléments</string>
+        </dict>
+    </dict>
+    <key>%lld éléments dans ce profil</key>
+    <dict>
+        <key>NSStringLocalizedFormatKey</key>
+        <string>%#@count@</string>
+        <key>count</key>
+        <dict>
+            <key>NSStringFormatSpecTypeKey</key>
+            <string>NSStringPluralRuleType</string>
+            <key>NSStringFormatValueTypeKey</key>
+            <string>lld</string>
+            <key>one</key>
+            <string>%lld élément dans ce profil</string>
+            <key>other</key>
+            <string>%lld éléments dans ce profil</string>
+        </dict>
+    </dict>
+    <key>%lld éléments supprimés</key>
+    <dict>
+        <key>NSStringLocalizedFormatKey</key>
+        <string>%#@count@</string>
+        <key>count</key>
+        <dict>
+            <key>NSStringFormatSpecTypeKey</key>
+            <string>NSStringPluralRuleType</string>
+            <key>NSStringFormatValueTypeKey</key>
+            <string>lld</string>
+            <key>one</key>
+            <string>%lld élément supprimé</string>
+            <key>other</key>
+            <string>%lld éléments supprimés</string>
+        </dict>
+    </dict>
+    <key>%lld éléments supprimés.</key>
+    <dict>
+        <key>NSStringLocalizedFormatKey</key>
+        <string>%#@count@</string>
+        <key>count</key>
+        <dict>
+            <key>NSStringFormatSpecTypeKey</key>
+            <string>NSStringPluralRuleType</string>
+            <key>NSStringFormatValueTypeKey</key>
+            <string>lld</string>
+            <key>one</key>
+            <string>%lld élément supprimé.</string>
+            <key>other</key>
+            <string>%lld éléments supprimés.</string>
+        </dict>
+    </dict>
+    <key>Attention : %lld éléments à vérifier dans votre sélection.</key>
+    <dict>
+        <key>NSStringLocalizedFormatKey</key>
+        <string>%#@count@</string>
+        <key>count</key>
+        <dict>
+            <key>NSStringFormatSpecTypeKey</key>
+            <string>NSStringPluralRuleType</string>
+            <key>NSStringFormatValueTypeKey</key>
+            <string>lld</string>
+            <key>one</key>
+            <string>Attention : %lld élément à vérifier dans votre sélection.</string>
+            <key>other</key>
+            <string>Attention : %lld éléments à vérifier dans votre sélection.</string>
+        </dict>
+    </dict>
+    <key>Cette suppression est définitive. Ses %lld appareils ne pourront plus démarrer sans cette version.</key>
+    <dict>
+        <key>NSStringLocalizedFormatKey</key>
+        <string>%#@count@</string>
+        <key>count</key>
+        <dict>
+            <key>NSStringFormatSpecTypeKey</key>
+            <string>NSStringPluralRuleType</string>
+            <key>NSStringFormatValueTypeKey</key>
+            <string>lld</string>
+            <key>one</key>
+            <string>Cette suppression est définitive. Son appareil ne pourra plus démarrer sans cette version.</string>
+            <key>other</key>
+            <string>Cette suppression est définitive. Ses %lld appareils ne pourront plus démarrer sans cette version.</string>
+        </dict>
+    </dict>
+    <key>Simulation : %lld éléments seraient supprimés, rien n'a été modifié.</key>
+    <dict>
+        <key>NSStringLocalizedFormatKey</key>
+        <string>%#@count@</string>
+        <key>count</key>
+        <dict>
+            <key>NSStringFormatSpecTypeKey</key>
+            <string>NSStringPluralRuleType</string>
+            <key>NSStringFormatValueTypeKey</key>
+            <string>lld</string>
+            <key>one</key>
+            <string>Simulation : %lld élément serait supprimé, rien n'a été modifié.</string>
+            <key>other</key>
+            <string>Simulation : %lld éléments seraient supprimés, rien n'a été modifié.</string>
+        </dict>
+    </dict>
+    <key>Simulation : %lld éléments à supprimer</key>
+    <dict>
+        <key>NSStringLocalizedFormatKey</key>
+        <string>%#@count@</string>
+        <key>count</key>
+        <dict>
+            <key>NSStringFormatSpecTypeKey</key>
+            <string>NSStringPluralRuleType</string>
+            <key>NSStringFormatValueTypeKey</key>
+            <string>lld</string>
+            <key>one</key>
+            <string>Simulation : %lld élément à supprimer</string>
+            <key>other</key>
+            <string>Simulation : %lld éléments à supprimer</string>
+        </dict>
+    </dict>
+    <key>Suppression définitive prévue : %lld instantanés.</key>
+    <dict>
+        <key>NSStringLocalizedFormatKey</key>
+        <string>%#@count@</string>
+        <key>count</key>
+        <dict>
+            <key>NSStringFormatSpecTypeKey</key>
+            <string>NSStringPluralRuleType</string>
+            <key>NSStringFormatValueTypeKey</key>
+            <string>lld</string>
+            <key>one</key>
+            <string>Suppression définitive prévue : %lld instantané.</string>
+            <key>other</key>
+            <string>Suppression définitive prévue : %lld instantanés.</string>
+        </dict>
+    </dict>
+    <key>Supprimer %lld appareils inutilisables ?</key>
+    <dict>
+        <key>NSStringLocalizedFormatKey</key>
+        <string>%#@count@</string>
+        <key>count</key>
+        <dict>
+            <key>NSStringFormatSpecTypeKey</key>
+            <string>NSStringPluralRuleType</string>
+            <key>NSStringFormatValueTypeKey</key>
+            <string>lld</string>
+            <key>one</key>
+            <string>Supprimer %lld appareil inutilisable ?</string>
+            <key>other</key>
+            <string>Supprimer %lld appareils inutilisables ?</string>
+        </dict>
+    </dict>
+    <key>Supprimer %lld instantanés ?</key>
+    <dict>
+        <key>NSStringLocalizedFormatKey</key>
+        <string>%#@count@</string>
+        <key>count</key>
+        <dict>
+            <key>NSStringFormatSpecTypeKey</key>
+            <string>NSStringPluralRuleType</string>
+            <key>NSStringFormatValueTypeKey</key>
+            <string>lld</string>
+            <key>one</key>
+            <string>Supprimer %lld instantané ?</string>
+            <key>other</key>
+            <string>Supprimer %lld instantanés ?</string>
+        </dict>
+    </dict>
+    <key>Supprimer %lld éléments, %@ ?</key>
+    <dict>
+        <key>NSStringLocalizedFormatKey</key>
+        <string>Supprimer %1$#@count@, %2$@ ?</string>
+        <key>count</key>
+        <dict>
+            <key>NSStringFormatSpecTypeKey</key>
+            <string>NSStringPluralRuleType</string>
+            <key>NSStringFormatValueTypeKey</key>
+            <string>lld</string>
+            <key>one</key>
+            <string>%lld élément</string>
+            <key>other</key>
+            <string>%lld éléments</string>
+        </dict>
+    </dict>
+    <key>Time Machine a conservé %lld instantanés</key>
+    <dict>
+        <key>NSStringLocalizedFormatKey</key>
+        <string>%#@count@</string>
+        <key>count</key>
+        <dict>
+            <key>NSStringFormatSpecTypeKey</key>
+            <string>NSStringPluralRuleType</string>
+            <key>NSStringFormatValueTypeKey</key>
+            <string>lld</string>
+            <key>one</key>
+            <string>Time Machine a conservé %lld instantané</string>
+            <key>other</key>
+            <string>Time Machine a conservé %lld instantanés</string>
+        </dict>
+    </dict>
+</dict>
+</plist>

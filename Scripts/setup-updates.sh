@@ -9,6 +9,6 @@ swift package --package-path "$root" resolve
 "$generate_keys" >/dev/null
 /usr/libexec/PlistBuddy -c "Set :SUPublicEDKey $("$generate_keys" -p)" "$info"
 
-echo "Clé publique enregistrée dans $info"
-echo "Sauvegardez la clé privée dans votre gestionnaire de mots de passe, puis supprimez le fichier exporté :"
-echo "  $generate_keys -x ~/Desktop/nucleus-cle-privee.txt"
+echo "Public key saved in $info"
+echo "Save the private key in your password manager, then delete the exported file:"
+echo "  $generate_keys -x ~/Desktop/nucleus-private-key.txt"

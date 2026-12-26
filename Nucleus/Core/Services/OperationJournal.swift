@@ -56,10 +56,10 @@ package struct JournalEntry: Codable, Identifiable, Hashable, Sendable {
     }
 }
 
-package enum JournalError: LocalizedError, Sendable {
+package enum JournalError: DescribedError, Sendable {
     case unwritable
 
-    package var errorDescription: String? { "Le journal ne peut pas être écrit : aucune suppression n'a été lancée" }
+    package var message: LocalizedStringResource { "Le journal ne peut pas être écrit : aucune suppression n'a été lancée" }
 }
 
 package actor OperationJournal {

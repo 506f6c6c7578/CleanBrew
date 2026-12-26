@@ -9,7 +9,7 @@ struct UpdateView: View {
         if let proposal = presenter.proposal {
             ReleaseNotesLayout(
                 title: "Nucleus \(proposal.notes.version) est disponible",
-                subtitle: "Vous utilisez la version \(UpdateController.currentVersion ?? "inconnue").",
+                subtitle: "Vous utilisez la version \(UpdateController.currentVersion ?? String(localized: "inconnue")).",
                 notes: proposal.notes
             ) {
                 footer(for: proposal.step)
@@ -54,7 +54,7 @@ struct UpdateView: View {
 }
 
 private struct UpdateProgress: View {
-    let title: String
+    let title: LocalizedStringResource
     var value: Double?
 
     var body: some View {
