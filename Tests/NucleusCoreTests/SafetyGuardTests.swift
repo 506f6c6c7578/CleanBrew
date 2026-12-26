@@ -42,6 +42,7 @@ import Testing
         "Library/Keychains/login.keychain-db", "Library/Mobile Documents/com.editeur.app", "Library/Caches", "Library/Mail/V10",
         ".ssh/config", ".config", ".local/share", ".gnupg/pubring.kbx", "Library/Application Support/AddressBook",
         "Library/Application Support/CrashReporter", "Library/Application Support/CleanBrew",
+        "Library/Caches/com.pollux.nucleus", "Library/Caches/com.pollux.CleanBrew",
     ])
     func refusesSensitiveDeclaredPaths(path: String) {
         #expect(throws: SafetyViolation.protectedEntry) {

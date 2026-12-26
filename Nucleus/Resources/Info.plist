@@ -9,7 +9,7 @@
 	<key>CFBundleIconFile</key>
 	<string>AppIcon</string>
 	<key>CFBundleIdentifier</key>
-	<string>com.pollux.CleanBrew</string>
+	<string>com.pollux.nucleus</string>
 	<key>CFBundleName</key>
 	<string>Nucleus</string>
 	<key>CFBundlePackageType</key>

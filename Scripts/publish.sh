@@ -5,6 +5,7 @@ root="${0:A:h:h}"
 info="$root/Nucleus/Resources/Info.plist"
 tools="$root/.build/artifacts/sparkle/Sparkle/bin"
 staging="$root/build/release"
+previous_identifier="com.pollux.CleanBrew"
 version="$("$root/Scripts/version.sh")"
 notes="$root/ReleaseNotes/$version.md"
 
@@ -45,10 +46,23 @@ rm -rf "$staging"
 mkdir -p "$staging"
 mv "$root/build/Nucleus.dmg" "$staging/Nucleus-$version.dmg"
 cp "$notes" "$staging/Nucleus-$version.md"
+cat > "$staging/appcast.xml" <<XML
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
+    <channel>
+        <title>Nucleus</title>
+        <sparkle:bundleIdentifier>$previous_identifier</sparkle:bundleIdentifier>
+    </channel>
+</rss>
+XML
 "$tools/generate_appcast" "${signing_key[@]}" --embed-release-notes --maximum-deltas 0 \
     --download-url-prefix "https://github.com/$repository/releases/download/v$version/" "$staging"
 grep -q '<enclosure [^>]*sparkle:edSignature=' "$staging/appcast.xml" ||
     fail "La mise à jour n'est pas signée : la clé ne correspond pas à SUPublicEDKey dans Info.plist."
+for identifier in "$previous_identifier" "$(plutil -extract CFBundleIdentifier raw "$info")"; do
+    grep -qF "<sparkle:bundleIdentifier>$identifier</sparkle:bundleIdentifier>" "$staging/appcast.xml" ||
+        fail "Le flux de mises à jour n'annonce pas l'identifiant $identifier."
+done
 
 gh release create "v$version" "$staging/Nucleus-$version.dmg" "$staging/appcast.xml" \
     --repo "$repository" --target "$(git -C "$root" rev-parse HEAD)" --title "Nucleus $version" --notes-file "$notes"

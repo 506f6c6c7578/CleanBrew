@@ -78,8 +78,8 @@ package struct SafetyGuard: Sendable {
     private static let systemEntries: Set<String> = [
         "accounts", "addressbook", "animoji", "apple", "appstore", "askpermissiond", "assistant", "baseband",
         "callhistorydb", "callhistorytransactions", "categories", "cleanbrew", "clouddocs", "cloudkit",
-        "com.pollux.cleanbrew", "contextstoreagent", "coresimulator", "crossdevicecopypaste", "default.store",
-        "diagnostics_agent", "differentialprivacy", "discrecording.log", "diskimages", "dock", "facetime",
+        "com.pollux.cleanbrew", "com.pollux.nucleus", "contextstoreagent", "coresimulator", "crossdevicecopypaste",
+        "default.store", "diagnostics_agent", "differentialprivacy", "discrecording.log", "diskimages", "dock", "facetime",
         "familycircle", "familycircled", "fileprovider", "gamekit", "geoservices", "globalpreferences",
         ".globalpreferences", "homeenergyd", "icdd", "icloud", "intelligenceflow", "knowledge",
         "localizationswitcherd", "locationaccessstored", "loginwindow", "mbuseragent", "minilauncher", "mobilesync",

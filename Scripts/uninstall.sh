@@ -1,17 +1,21 @@
 #!/bin/zsh
 set -euo pipefail
 
-identifier="com.pollux.CleanBrew"
+identifiers=("com.pollux.nucleus" "com.pollux.CleanBrew")
 library="$HOME/Library"
 trash="$HOME/.Trash/Nucleus $(date +%Y-%m-%d-%H%M%S)"
 items=(
     "/Applications/Nucleus.app"
     "/Applications/CleanBrew.app"
     "$library/Application Support/CleanBrew"
-    "$library/Caches/$identifier"
-    "$library/HTTPStorages/$identifier"
-    "$library/Saved Application State/$identifier.savedState"
 )
+for identifier in "${identifiers[@]}"; do
+    items+=(
+        "$library/Caches/$identifier"
+        "$library/HTTPStorages/$identifier"
+        "$library/Saved Application State/$identifier.savedState"
+    )
+done
 
 if pgrep -x Nucleus >/dev/null; then
     echo "Quittez Nucleus, puis relancez la désinstallation." >&2
@@ -22,6 +26,8 @@ mkdir "$trash"
 for item in "${items[@]}"; do
     if [[ -e "$item" ]]; then mv -n "$item" "$trash/"; fi
 done
-defaults delete "$identifier" 2>/dev/null || true
-tccutil reset All "$identifier" >/dev/null 2>&1 || true
+for identifier in "${identifiers[@]}"; do
+    defaults delete "$identifier" 2>/dev/null || true
+    tccutil reset All "$identifier" >/dev/null 2>&1 || true
+done
 echo "Nucleus est dans la Corbeille : $trash"

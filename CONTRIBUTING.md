@@ -50,9 +50,10 @@ Sans Xcode, ajoutez `SDKROOT=/Library/Developer/CommandLineTools/SDKs/MacOSX26.s
 
 Toute suppression doit passer par `SafetyGuard`. Une nouvelle règle de détection doit être accompagnée d'un test.
 
-Nucleus s'appelait CleanBrew jusqu'à la version 1.1.1. L'identifiant `com.pollux.CleanBrew`, le certificat `CleanBrew` et le
-dossier `Application Support/CleanBrew` gardent l'ancien nom : les changer ferait perdre les mises à jour, les autorisations ou
-l'historique des installations existantes.
+Nucleus s'appelait CleanBrew jusqu'à la version 1.1.1, et son identifiant était `com.pollux.CleanBrew` jusqu'à la version 2.0.0.
+`PreferencesMigration` reprend les réglages de l'ancien identifiant, et `Scripts/publish.sh` l'annonce dans le flux de mises à
+jour : sans lui, ces versions refuseraient toute mise à jour. Le certificat `CleanBrew` et le dossier
+`Application Support/CleanBrew` gardent l'ancien nom pour préserver les autorisations et l'historique.
 
 ## Publier une version
 

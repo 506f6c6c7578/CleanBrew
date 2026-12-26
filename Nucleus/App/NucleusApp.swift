@@ -1,4 +1,5 @@
 import AppKit
+import NucleusCore
 import SwiftUI
 
 @main
@@ -76,8 +77,14 @@ private struct UpdateCommand: View {
 
 @MainActor
 private final class AppDelegate: NSObject, NSApplicationDelegate {
-    let state = AppState()
+    let state: AppState
     private(set) var isLaunching = true
+
+    override init() {
+        PreferencesMigration.fromCleanBrew.run()
+        state = AppState()
+        super.init()
+    }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NotificationCenter.default.addObserver(
