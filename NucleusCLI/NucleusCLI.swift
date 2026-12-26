@@ -12,6 +12,7 @@ struct NucleusCLI {
       brew             Résume l'inventaire Homebrew
       launch           Liste les agents et démons
       projects         Liste les dépendances de projets recréables
+      ports            Liste les ports en écoute et leur processus
 
     Toutes les commandes sont en lecture seule.
     """
@@ -26,12 +27,16 @@ struct NucleusCLI {
     }
 
     private static func run(_ arguments: [String]) async throws {
-        guard let command = arguments.first, ["apps", "scan", "orphans", "brew", "launch", "projects"].contains(command) else {
+        guard let command = arguments.first, ["apps", "scan", "orphans", "brew", "launch", "projects", "ports"].contains(command) else {
             print(usage)
             return
         }
         if command == "projects" {
             await printProjects()
+            return
+        }
+        if command == "ports" {
+            try await printPorts()
             return
         }
         let brew = HomebrewService()
@@ -80,6 +85,13 @@ struct NucleusCLI {
         for item in await ProjectArtifactInventory(safety: SafetyGuard()).scan() {
             let activity = item.lastActivity?.formatted(.iso8601.year().month().day()) ?? ""
             print(columns(item.size.formatted(.byteCount(style: .file)), activity, item.file.url.path))
+        }
+    }
+
+    private static func printPorts() async throws {
+        for port in try await NetworkInspector().snapshot().ports {
+            let hosts = port.hosts.joined(separator: ", ")
+            print(columns("\(port.number)", port.transport.rawValue, hosts, "\(port.process.pid)", port.process.name))
         }
     }
 

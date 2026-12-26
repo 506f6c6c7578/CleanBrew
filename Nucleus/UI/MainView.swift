@@ -74,6 +74,7 @@ struct MainView: View {
         case .launchItems: LaunchItemsView()
         case .extensions: ExtensionsView()
         case .storage: StorageView()
+        case .network: NetworkView()
         case .packages: HomebrewContainer { PackagesView() }
         case .dependencies: HomebrewContainer { DependenciesView() }
         case .services: HomebrewContainer { ServicesAndTapsView() }

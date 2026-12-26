@@ -89,6 +89,11 @@ struct GlobalSearchView: View {
             }
         }
         guard !search.isEmpty else { return sections }
+        let networkTabs = NetworkTab.allCases.map { tab in
+            Match(id: "tab:\(tab.rawValue)", title: tab.rawValue, subtitle: AppSection.network.title, icon: .symbol(AppSection.network.symbol)) {
+                state.show(tab)
+            }
+        }
         let applications = state.applications.map { app in
             Match(id: app.id, title: app.identity.displayName, subtitle: "Application", icon: .application(app.identity.bundleURL)) {
                 state.review(app, isRemoved: false)
@@ -100,7 +105,7 @@ struct GlobalSearchView: View {
             }
         }
         return Array(
-            (sections + applications + packages)
+            (sections + networkTabs + applications + packages)
                 .filter { $0.title.localizedStandardContains(search) }
                 .prefix(Self.maximumMatches)
         )

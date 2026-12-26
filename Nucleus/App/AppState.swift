@@ -18,6 +18,7 @@ final class AppState {
     var section: AppSection = .uninstaller
     var packageSearch = ""
     var packageTab = PackageTab.casks
+    var networkTab = NetworkTab.ports
     var isSearching = false
     var alert: AlertContent?
     var target: ResidualsModel?
@@ -173,6 +174,11 @@ final class AppState {
         packageSearch = package.token
         packageTab = package.kind == .cask ? .casks : .formulae
         section = .packages
+    }
+
+    func show(_ tab: NetworkTab) {
+        networkTab = tab
+        section = .network
     }
 
     func reviewRemoval(_ app: InstalledApp) {

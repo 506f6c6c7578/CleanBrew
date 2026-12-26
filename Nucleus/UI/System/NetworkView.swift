@@ -1,0 +1,41 @@
+import NucleusCore
+import SwiftUI
+
+enum NetworkTab: String, CaseIterable, Identifiable {
+    case ports = "Ports"
+    case connections = "Connexions"
+
+    var id: Self { self }
+}
+
+struct NetworkView: View {
+    @Environment(AppState.self) private var state
+    @State private var model = NetworkModel()
+
+    var body: some View {
+        @Bindable var state = state
+
+        VStack(spacing: 0) {
+            SectionBar(tabs: NetworkTab.allCases, selection: $state.networkTab, title: \.rawValue) {
+                if state.networkTab == .connections {
+                    Toggle("Afficher les domaines", isOn: $model.showsDomains)
+                        .toggleStyle(.switch)
+                        .controlSize(.small)
+                        .tint(.brand)
+                        .help("Envoie les adresses affichées à votre serveur DNS pour retrouver leur nom. Ce nom est souvent celui de l'hébergeur.")
+                }
+                Button("Actualiser", systemImage: "arrow.clockwise") { Task { await model.load(state) } }
+                    .disabled(model.isLoading || model.releasingID != nil)
+            }
+            Group {
+                switch state.networkTab {
+                case .ports: PortsView(model: model)
+                case .connections: ConnectionsView(model: model)
+                }
+            }
+            .slides(along: .horizontal, position: state.networkTab.position)
+            .loading(model.isFirstLoad ? Activity(title: "Lecture du réseau...") : nil)
+        }
+        .task { await model.load(state) }
+    }
+}

@@ -5,6 +5,7 @@ enum AppSection: String, CaseIterable, Identifiable {
     case launchItems
     case extensions
     case storage
+    case network
     case packages
     case dependencies
     case services
@@ -24,7 +25,8 @@ enum AppSection: String, CaseIterable, Identifiable {
         case .associations: "Associations"
         case .launchItems: "Éléments de démarrage"
         case .extensions: "Extensions et plugins"
-        case .storage: "Caches et espace disque"
+        case .storage: "Espace disque"
+        case .network: "Réseau"
         case .packages: "Paquets et casks"
         case .dependencies: "Dépendances"
         case .services: "Services et dépôts"
@@ -45,6 +47,7 @@ enum AppSection: String, CaseIterable, Identifiable {
         case .launchItems: "power"
         case .extensions: "puzzlepiece.extension"
         case .storage: "internaldrive"
+        case .network: "network"
         case .packages: "shippingbox"
         case .dependencies: "point.3.connected.trianglepath.dotted"
         case .services: "gearshape.2"
@@ -58,7 +61,7 @@ enum AppSection: String, CaseIterable, Identifiable {
     }
 
     var showsStorageBar: Bool {
-        ![.orphans, .storage, .packages, .dependencies, .services, .profiles, .about].contains(self)
+        ![.orphans, .storage, .packages, .dependencies, .services, .profiles, .network, .settings, .about].contains(self)
     }
 }
 
@@ -73,7 +76,7 @@ enum AppSectionGroup: String, CaseIterable, Identifiable {
     var sections: [AppSection] {
         switch self {
         case .applications: [.uninstaller, .orphans, .associations]
-        case .system: [.launchItems, .extensions, .storage]
+        case .system: [.launchItems, .extensions, .storage, .network]
         case .homebrew: [.packages, .dependencies, .services, .profiles]
         case .security: [.privacy, .integrity, .activity]
         }

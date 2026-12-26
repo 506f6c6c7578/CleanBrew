@@ -74,6 +74,18 @@ struct AppIcon: View {
     }
 }
 
+struct ProcessIcon: View {
+    let application: URL?
+
+    var body: some View {
+        if let application {
+            AppIcon(url: application, length: 24)
+        } else {
+            Image(systemName: "terminal").foregroundStyle(.secondary).frame(width: 24).accessibilityHidden(true)
+        }
+    }
+}
+
 struct Badge: View {
     let text: String
     let color: Color

@@ -42,7 +42,8 @@ native, l'entretien du disque, Homebrew et le contrôle des autorisations.
 | --- | --- |
 | **Éléments de démarrage** | Montre qui a publié ce qui se lance en arrière-plan, signale les ajouts et permet de les désactiver |
 | **Extensions et plugins** | Liste les modules ajoutés au Finder, à Safari, à Coup d'œil ou au système |
-| **Caches et espace disque** | Nettoie les caches des applications, de Xcode, npm, pnpm, pip, Cargo, Go ou Gradle, ceux de Docker et les dépendances de vos projets |
+| **Espace disque** | Nettoie les caches des applications, de Xcode, npm, pnpm, pip, Cargo, Go ou Gradle, ceux de Docker et les dépendances de vos projets |
+| **Réseau** | Montre quel programme occupe un port, permet de l'arrêter et liste les serveurs auxquels vos applications sont connectées |
 
 <div align="center">
 
@@ -124,10 +125,12 @@ Nucleus supprime des fichiers : la prudence passe avant l'exhaustivité.
 
 **Le reste du temps**
 
-- Les autorisations, les signatures et la quarantaine sont lues, jamais modifiées.
+- Les autorisations, les signatures, la quarantaine et les connexions sont lues, jamais modifiées.
+- Un processus de macOS ou d'un autre utilisateur ne peut pas être arrêté depuis Nucleus.
 - Un `Brewfile` peut contenir du code. Nucleus refuse toute ligne qui n'est pas une simple déclaration de paquet.
 - Les mises à jour sont signées. Une version modifiée est refusée avant même d'être ouverte.
-- Aucune donnée n'est collectée. Nucleus ne contacte que GitHub, pour chercher ses mises à jour.
+- Aucune donnée n'est collectée. Nucleus ne contacte que GitHub, pour chercher ses mises à jour. Si vous activez
+  l'affichage des domaines dans **Réseau**, il interroge aussi votre serveur DNS.
 
 ### Comment un fichier est reconnu
 
