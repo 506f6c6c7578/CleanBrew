@@ -31,9 +31,6 @@ private struct GeneralSettingsView: View {
     @Environment(SettingsStore.self) private var settings
     @Environment(\.openURL) private var openURL
     @State private var opensAtLogin = SMAppService.mainApp.status == .enabled
-    @State private var commandLink: URL?
-
-    private let commandLineTool = CommandLineToolInstaller(application: Bundle.main.bundleURL)
 
     var body: some View {
         @Bindable var settings = settings
@@ -79,19 +76,16 @@ private struct GeneralSettingsView: View {
                 }
                 LabeledContent("Homebrew", value: state.brew.executable?.path ?? "Introuvable")
             }
-            if commandLineTool.isAvailable {
+            if CommandLineToolRow.isAvailable {
                 Section("Terminal") {
-                    LabeledContent {
-                        Button(commandLink == nil ? "Installer" : "Retirer") { Task { await toggleCommand() } }
-                    } label: {
-                        Text("Commande nucleus")
-                        Text(commandLink?.path ?? "Analysez et nettoyez votre Mac depuis le terminal ou vos scripts.")
+                    CommandLineToolRow()
+                    LabeledContent("Liste des commandes") {
+                        Button("Afficher") { state.show(HelpTab.terminal) }
                     }
                 }
             }
         }
         .formStyle(.grouped)
-        .onAppear { commandLink = commandLineTool.installedLink }
         .onChange(of: [settings.watchesRemovals, settings.remindsProjects]) { state.updateWatcher() }
     }
 
@@ -102,15 +96,6 @@ private struct GeneralSettingsView: View {
             message: "Activez-les pour Nucleus dans Réglages Système > Notifications, puis relancez le test."
         )
         RemovalNotifier.settings.map { openURL($0) }
-    }
-
-    private func toggleCommand() async {
-        do {
-            if commandLink == nil { try await commandLineTool.install() } else { try await commandLineTool.uninstall() }
-        } catch {
-            state.report(error)
-        }
-        commandLink = commandLineTool.installedLink
     }
 
     private func setOpensAtLogin(_ isEnabled: Bool) {

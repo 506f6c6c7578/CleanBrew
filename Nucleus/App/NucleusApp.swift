@@ -29,7 +29,7 @@ struct NucleusApp: App {
                 .activatesState(state)
                 .background { LaunchVeil(delegate: delegate) }
         }
-        .defaultSize(width: 1180, height: 860)
+        .defaultSize(width: 1180, height: 890)
         .commands {
             CommandGroup(replacing: .appInfo) {
                 Button("À propos de Nucleus") {
@@ -50,6 +50,17 @@ struct NucleusApp: App {
                 Button("Actualiser") { Task { await state.refresh() } }
                     .keyboardShortcut("r")
                     .disabled(state.isLoading)
+            }
+            CommandGroup(replacing: .help) {
+                Button("Aide de Nucleus") {
+                    state.section = .help
+                    state.openMainWindow()
+                }
+                .keyboardShortcut("?")
+                Button("Commandes du terminal") {
+                    state.show(HelpTab.terminal)
+                    state.openMainWindow()
+                }
             }
         }
 

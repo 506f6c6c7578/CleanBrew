@@ -108,6 +108,23 @@ struct Badge: View {
     }
 }
 
+struct KeyCaps: View {
+    let keys: [String]
+
+    var body: some View {
+        HStack(spacing: 4) {
+            ForEach(keys, id: \.self) { key in
+                Text(key)
+                    .font(.caption.weight(.medium))
+                    .frame(minWidth: 12)
+                    .padding(.horizontal, 5)
+                    .padding(.vertical, 2)
+                    .background(.quaternary, in: .rect(cornerRadius: 5))
+            }
+        }
+    }
+}
+
 extension AppSource {
     var color: Color {
         switch self {

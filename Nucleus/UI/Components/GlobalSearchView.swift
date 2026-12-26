@@ -91,6 +91,7 @@ struct GlobalSearchView: View {
         guard !search.isEmpty else { return sections }
         let tabs = NetworkTab.allCases.map { tab in match(tab: tab.rawValue, of: .network) { state.show(tab) } }
             + ExtensionsTab.allCases.map { tab in match(tab: tab.rawValue, of: .extensions) { state.show(tab) } }
+            + HelpTab.allCases.map { tab in match(tab: tab.rawValue, of: .help) { state.show(tab) } }
             + state.storageTabs.map { tab in match(tab: tab.rawValue, of: .storage) { state.show(tab) } }
         let applications = state.applications.map { app in
             Match(id: app.id, title: app.identity.displayName, subtitle: "Application", icon: .application(app.identity.bundleURL)) {
@@ -133,14 +134,7 @@ private struct KeyHint: View {
 
     var body: some View {
         HStack(spacing: 4) {
-            ForEach(keys, id: \.self) { key in
-                Text(key)
-                    .font(.caption.weight(.medium))
-                    .frame(minWidth: 12)
-                    .padding(.horizontal, 5)
-                    .padding(.vertical, 2)
-                    .background(.quaternary, in: .rect(cornerRadius: 5))
-            }
+            KeyCaps(keys: keys)
             Text(action).font(.caption)
         }
         .foregroundStyle(.secondary)

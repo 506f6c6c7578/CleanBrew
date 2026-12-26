@@ -20,6 +20,7 @@ final class AppState {
     var packageTab = PackageTab.casks
     var networkTab = NetworkTab.ports
     var extensionsTab = ExtensionsTab.extensions
+    var helpTab = HelpTab.features
     var isSearching = false
     var alert: AlertContent?
     var target: ResidualsModel?
@@ -195,6 +196,11 @@ final class AppState {
     func show(_ tab: StorageTab) {
         settings.storageTab = tab
         section = .storage
+    }
+
+    func show(_ tab: HelpTab) {
+        helpTab = tab
+        section = .help
     }
 
     func reviewRemoval(_ app: InstalledApp) {

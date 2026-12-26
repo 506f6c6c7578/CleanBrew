@@ -84,6 +84,7 @@ struct MainView: View {
         case .integrity: IntegrityView()
         case .activity: ActivityView()
         case .settings: SettingsView()
+        case .help: HelpView()
         case .about: AboutView()
         }
     }
@@ -106,6 +107,7 @@ private struct Sidebar: View {
                 }
                 Section {
                     row(for: .settings)
+                    row(for: .help)
                     row(for: .about)
                 }
             }
@@ -122,6 +124,7 @@ private struct Sidebar: View {
             SidebarIcon(symbol: section.symbol)
         }
         .badge(badge(for: section))
+        .help(section.summary)
         .tag(section)
     }
 

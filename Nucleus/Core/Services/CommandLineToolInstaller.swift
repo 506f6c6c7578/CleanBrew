@@ -17,7 +17,6 @@ package enum CommandLineToolError: LocalizedError, Sendable {
 }
 
 package struct CommandLineToolInstaller: Sendable {
-    private static let commandName = "nucleus"
     private static let toolPath = "Contents/MacOS/nucleus-cli"
     private static let temporaryLocations = ["/Volumes/", "/AppTranslocation/"]
 
@@ -46,7 +45,7 @@ package struct CommandLineToolInstaller: Sendable {
         guard !Self.temporaryLocations.contains(where: tool.path.contains) else { throw CommandLineToolError.temporaryLocation }
         guard installedLink == nil else { return }
         guard let directory = directories.first(where: isWritable) ?? directories.last else { throw CommandLineToolError.notLinked }
-        let link = directory.appending(path: Self.commandName)
+        let link = directory.appending(path: CommandLineCommand.program)
         guard !FileInspector.exists(link.path) || isNucleusLink(link) else { throw CommandLineToolError.nameTaken(link.path) }
         if isWritable(directory) {
             if FileInspector.exists(link.path) { try FileManager.default.removeItem(at: link) }
@@ -70,7 +69,7 @@ package struct CommandLineToolInstaller: Sendable {
         guard installedLink == nil else { throw CommandLineToolError.notLinked }
     }
 
-    private var links: [URL] { directories.map { $0.appending(path: Self.commandName) } }
+    private var links: [URL] { directories.map { $0.appending(path: CommandLineCommand.program) } }
 
     private func isWritable(_ directory: URL) -> Bool {
         FileInspector.kind(of: directory.path) == .directory && FileManager.default.isWritableFile(atPath: directory.path)

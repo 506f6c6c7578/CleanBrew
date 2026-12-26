@@ -1,4 +1,3 @@
-import AppKit
 import SwiftUI
 
 struct AboutView: View {
@@ -37,10 +36,10 @@ struct AboutView: View {
             Text("Le centre de contrôle et de sécurité open source pour macOS").foregroundStyle(.secondary)
             HStack(spacing: 8) {
                 Text(version).font(.callout.monospaced()).foregroundStyle(.secondary).textSelection(.enabled)
-                Button("Copier la version", systemImage: "doc.on.doc", action: copyVersion)
-                    .labelStyle(.iconOnly)
-                    .controlSize(.small)
-                    .help("Copier la version de Nucleus et de macOS")
+                CopyButton(
+                    title: "Copier la version de Nucleus et de macOS",
+                    text: "Nucleus \(version), macOS \(ProcessInfo.processInfo.operatingSystemVersionString)"
+                )
             }
         }
         .multilineTextAlignment(.center)
@@ -71,12 +70,6 @@ struct AboutView: View {
     }
 
     private var version: String { "Version \(UpdateController.currentVersion ?? "inconnue")" }
-
-    private func copyVersion() {
-        let system = ProcessInfo.processInfo.operatingSystemVersionString
-        NSPasteboard.general.clearContents()
-        NSPasteboard.general.setString("Nucleus \(version), macOS \(system)", forType: .string)
-    }
 }
 
 private struct UpdateCard: View {

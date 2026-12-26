@@ -3,27 +3,19 @@ import NucleusCore
 
 @main
 struct NucleusCLI {
-    private static let usage = """
-    Usage : nucleus <commande>
+    private static var usage: String {
+        let commands = CommandLineCommand.Purpose.allCases.map { purpose in
+            block(purpose.rawValue, purpose.commands.map { ($0.signature, $0.summary) })
+        }
+        let options = block(CommandLineOption.title, CommandLineOption.allCases.map { ($0.rawValue, $0.summary) })
+        return (["Usage : \(CommandLineCommand.program) <commande>"] + commands + [options, CommandLineOption.note])
+            .joined(separator: "\n\n")
+    }
 
-      status             Résume l'espace disque, les caches et Homebrew
-      clean              Met à la Corbeille les caches des applications fermées et des outils de développement
-      uninstall <nom>    Désinstalle une application et ses résidus sûrs
-
-      apps               Liste les applications et leur source
-      scan <nom>         Analyse les résidus d'une application
-      orphans            Liste les dossiers orphelins
-      brew               Résume l'inventaire Homebrew
-      launch             Liste les agents et démons
-      projects           Liste les dépendances de projets recréables
-      ports              Liste les ports en écoute et leur processus
-
-    Options de clean et uninstall :
-      --dry-run          Montre ce qui serait supprimé, sans rien modifier
-      --yes              Ne demande pas de confirmation
-
-    Les exclusions et le mode simulation de l'application s'appliquent aussi ici.
-    """
+    private static func block(_ title: String, _ entries: [(name: String, summary: String)]) -> String {
+        ([title + " :"] + entries.map { "  " + $0.name.padding(toLength: 19, withPad: " ", startingAt: 0) + $0.summary })
+            .joined(separator: "\n")
+    }
 
     static func main() async {
         do {

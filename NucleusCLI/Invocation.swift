@@ -1,4 +1,5 @@
 import Foundation
+import NucleusCore
 
 enum InvocationError: LocalizedError {
     case unknownCommand(String)
@@ -22,28 +23,22 @@ enum InvocationError: LocalizedError {
 }
 
 struct Invocation {
-    enum Command: String {
-        case status, clean, uninstall, apps, scan, orphans, brew, launch, projects, ports, help
-
-        var isDestructive: Bool { self == .clean || self == .uninstall }
-    }
-
-    let command: Command
+    let command: CommandLineCommand
     let name: String
     let isDryRun: Bool
     let isConfirmed: Bool
 
     init(_ arguments: [String]) throws {
-        let text = arguments.first ?? Command.help.rawValue
-        guard let command = ["--help", "-h"].contains(text) ? .help : Command(rawValue: text) else {
+        let text = arguments.first ?? CommandLineCommand.help.rawValue
+        guard let command = ["--help", "-h"].contains(text) ? .help : CommandLineCommand(rawValue: text) else {
             throw InvocationError.unknownCommand(text)
         }
         let options = Set(arguments.dropFirst().filter { $0.hasPrefix("-") })
-        let known: Set<String> = command.isDestructive ? ["--dry-run", "--yes"] : []
+        let known: Set<String> = command.isDestructive ? Set(CommandLineOption.allCases.map(\.rawValue)) : []
         if let unknown = options.subtracting(known).first { throw InvocationError.unknownOption(unknown) }
         self.command = command
         name = arguments.dropFirst().filter { !$0.hasPrefix("-") }.joined(separator: " ")
-        isDryRun = options.contains("--dry-run")
-        isConfirmed = options.contains("--yes")
+        isDryRun = options.contains(CommandLineOption.simulation.rawValue)
+        isConfirmed = options.contains(CommandLineOption.confirmation.rawValue)
     }
 }

@@ -81,13 +81,14 @@ native, l'entretien du disque, Homebrew et le contrôle des autorisations.
 | **Signatures** | Identifie l'éditeur de chaque application et vérifie que ses fichiers n'ont pas été modifiés |
 | **Historique et quarantaine** | Restaure ce que Nucleus a mis à la Corbeille et montre l'origine des fichiers téléchargés |
 
-Avec `⌘K`, vous trouvez une section, une application ou un paquet. Depuis la barre des menus, Nucleus propose un nettoyage
-quand vous supprimez une application dans le Finder. Il peut aussi vous rappeler, une fois par semaine au plus, les projets
-inactifs dont les dépendances occupent de la place.
+Avec `⌘K`, vous trouvez une section, une application ou un paquet. Avec `⌘?`, l'aide présente chaque fonctionnalité. Depuis
+la barre des menus, Nucleus propose un nettoyage quand vous supprimez une application dans le Finder. Il peut aussi vous
+rappeler, une fois par semaine au plus, les projets inactifs dont les dépendances occupent de la place.
 
 ### Dans le terminal
 
-Installez la commande `nucleus` depuis **Réglages > Terminal**.
+Installez la commande `nucleus` depuis **Réglages > Terminal**. Nucleus ajoute un lien dans un dossier où le terminal cherche
+déjà ses commandes, sans toucher à votre configuration.
 
 ```sh
 nucleus status
@@ -96,7 +97,7 @@ nucleus uninstall "Nom de l'application"
 ```
 
 Elle suit les exclusions et le mode simulation de l'application, et demande une confirmation avant de supprimer. Dans un
-script, il faut préciser `--dry-run` ou `--yes`. `nucleus help` liste les autres commandes.
+script, il faut préciser `--dry-run` ou `--yes`. Les autres commandes sont dans la section **Aide** et dans `nucleus help`.
 
 ## Installation
 
