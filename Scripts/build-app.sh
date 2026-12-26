@@ -5,11 +5,8 @@ root="${0:A:h:h}"
 resources="$root/Nucleus/Resources"
 app="$root/build/Nucleus.app"
 identity="${CODESIGN_IDENTITY:--}"
-legacy_sdk="/Library/Developer/CommandLineTools/SDKs/MacOSX26.sdk"
 
-if [[ -z "${SDKROOT:-}" && "$(xcode-select -p)" == "/Library/Developer/CommandLineTools" && -d "$legacy_sdk" ]]; then
-    export SDKROOT="$legacy_sdk"
-fi
+source "$root/Scripts/select-sdk.sh"
 
 swift build --package-path "$root" --configuration release --product Nucleus
 binary="$(swift build --package-path "$root" --configuration release --show-bin-path)/Nucleus"

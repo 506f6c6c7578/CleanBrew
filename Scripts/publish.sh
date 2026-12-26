@@ -37,6 +37,9 @@ else
         fail "La clé de signature ne correspond pas à Info.plist. Lancez Scripts/setup-updates.sh."
 fi
 
+source "$root/Scripts/select-sdk.sh"
+swift test --package-path "$root" || fail "Les tests échouent : rien n'a été publié."
+
 "$root/Scripts/build-dmg.sh"
 if codesign --display --verbose=2 "$root/build/Nucleus.app" 2>&1 | grep -q '^Authority=.*@'; then
     fail "Ce certificat contient une adresse e-mail, qui deviendrait publique. Lancez Scripts/create-certificate.sh."

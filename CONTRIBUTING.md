@@ -65,12 +65,12 @@ Gardez une copie de la clé privée hors de ce Mac et ne l'ajoutez jamais au dé
 toute mise à jour.
 
 Pour publier, ajoutez les nouveautés dans `ReleaseNotes/<version>.md`, par exemple `ReleaseNotes/1.3.0.md`. Le numéro de
-version de l'application vient du nom de ce fichier. Envoyez vos commits sur `main`, vérifiez que les tests passent, puis lancez
-depuis votre Mac :
+version de l'application vient du nom de ce fichier. Envoyez vos commits sur `main`, puis lancez depuis votre Mac :
 
 ```sh
 CODESIGN_IDENTITY="Nucleus" Scripts/publish.sh
 ```
 
-Le script construit et signe l'application, crée son image disque, puis publie la release. Les utilisateurs reçoivent alors la
-mise à jour. GitHub Actions lance seulement les tests et une construction de contrôle, sans aucune clé de signature.
+Le script lance les tests et s'arrête si l'un d'eux échoue. Il construit et signe ensuite l'application, crée son image disque,
+puis publie la release. Les utilisateurs reçoivent alors la mise à jour. GitHub Actions lance seulement les tests et une
+construction de contrôle sur les pull requests, sans aucune clé de signature.
