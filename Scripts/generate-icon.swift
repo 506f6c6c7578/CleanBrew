@@ -1,7 +1,7 @@
 import AppKit
 
 let output = URL(filePath: CommandLine.arguments[1])
-let iconset = FileManager.default.temporaryDirectory.appending(path: "CleanBrew-\(UUID().uuidString).iconset")
+let iconset = FileManager.default.temporaryDirectory.appending(path: "Nucleus-\(UUID().uuidString).iconset")
 try FileManager.default.createDirectory(at: iconset, withIntermediateDirectories: true)
 defer { try? FileManager.default.removeItem(at: iconset) }
 

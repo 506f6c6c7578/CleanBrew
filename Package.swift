@@ -2,25 +2,25 @@
 import PackageDescription
 
 let package = Package(
-    name: "CleanBrew",
+    name: "Nucleus",
     platforms: [.macOS(.v14)],
     products: [
-        .executable(name: "CleanBrew", targets: ["CleanBrew"]),
-        .executable(name: "cleanbrew-cli", targets: ["CleanBrewCLI"]),
+        .executable(name: "Nucleus", targets: ["Nucleus"]),
+        .executable(name: "nucleus-cli", targets: ["NucleusCLI"]),
     ],
     dependencies: [
         .package(url: "https://github.com/sparkle-project/Sparkle", exact: "2.11.1"),
     ],
     targets: [
-        .target(name: "CleanBrewCore", path: "CleanBrew/Core"),
+        .target(name: "NucleusCore", path: "Nucleus/Core"),
         .executableTarget(
-            name: "CleanBrew",
-            dependencies: ["CleanBrewCore", .product(name: "Sparkle", package: "Sparkle")],
-            path: "CleanBrew",
+            name: "Nucleus",
+            dependencies: ["NucleusCore", .product(name: "Sparkle", package: "Sparkle")],
+            path: "Nucleus",
             exclude: ["Core", "Resources"],
             sources: ["App", "UI"]
         ),
-        .executableTarget(name: "CleanBrewCLI", dependencies: ["CleanBrewCore"], path: "CleanBrewCLI"),
-        .testTarget(name: "CleanBrewCoreTests", dependencies: ["CleanBrewCore"], path: "Tests/CleanBrewCoreTests"),
+        .executableTarget(name: "NucleusCLI", dependencies: ["NucleusCore"], path: "NucleusCLI"),
+        .testTarget(name: "NucleusCoreTests", dependencies: ["NucleusCore"], path: "Tests/NucleusCoreTests"),
     ]
 )

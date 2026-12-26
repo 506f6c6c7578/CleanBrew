@@ -2,7 +2,7 @@
 set -euo pipefail
 
 root="${0:A:h:h}"
-info="$root/CleanBrew/Resources/Info.plist"
+info="$root/Nucleus/Resources/Info.plist"
 generate_keys="$root/.build/artifacts/sparkle/Sparkle/bin/generate_keys"
 
 swift package --package-path "$root" resolve
@@ -11,4 +11,4 @@ swift package --package-path "$root" resolve
 
 echo "Clé publique enregistrée dans $info"
 echo "Sauvegardez la clé privée dans votre gestionnaire de mots de passe, puis supprimez le fichier exporté :"
-echo "  $generate_keys -x ~/Desktop/cleanbrew-cle-privee.txt"
+echo "  $generate_keys -x ~/Desktop/nucleus-cle-privee.txt"

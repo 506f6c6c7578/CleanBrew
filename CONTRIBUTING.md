@@ -1,12 +1,12 @@
-# Contribuer à CleanBrew
+# Contribuer à Nucleus
 
-CleanBrew est écrit en Swift 6 et SwiftUI. Sa seule dépendance est Sparkle, pour les mises à jour.
+Nucleus est écrit en Swift 6 et SwiftUI. Sa seule dépendance est Sparkle, pour les mises à jour.
 
 ## Construire
 
 ```sh
 Scripts/build-app.sh
-open build/CleanBrew.app
+open build/Nucleus.app
 ```
 
 Les Command Line Tools suffisent. Sans Xcode, le script utilise le SDK macOS 26, car le SDK 27 exige des macros SwiftUI
@@ -21,7 +21,7 @@ CODESIGN_IDENTITY="CleanBrew" Scripts/build-app.sh
 ```
 
 `Scripts/install.sh` construit l'application et la copie dans `/Applications`. `Scripts/build-dmg.sh` crée l'image disque
-`build/CleanBrew.dmg`.
+`build/Nucleus.dmg`.
 
 ## Tester
 
@@ -31,19 +31,23 @@ swift test
 
 Sans Xcode, ajoutez `SDKROOT=/Library/Developer/CommandLineTools/SDKs/MacOSX26.sdk` devant la commande.
 
-`swift run cleanbrew-cli` propose les commandes `apps`, `scan <nom>`, `orphans`, `brew` et `launch`, toutes en lecture seule.
+`swift run nucleus-cli` propose les commandes `apps`, `scan <nom>`, `orphans`, `brew` et `launch`, toutes en lecture seule.
 
 ## Organisation
 
 | Dossier | Contenu |
 | --- | --- |
-| `CleanBrew/Core` | Détection, sécurité, suppression et Homebrew, sans interface |
-| `CleanBrew/App` | État de l'application, notifications et mises à jour |
-| `CleanBrew/UI` | Vues SwiftUI |
-| `CleanBrewCLI` | Outil de diagnostic en ligne de commande |
-| `Tests` | Tests de `CleanBrew/Core` |
+| `Nucleus/Core` | Détection, sécurité, suppression et Homebrew, sans interface |
+| `Nucleus/App` | État de l'application, notifications et mises à jour |
+| `Nucleus/UI` | Vues SwiftUI |
+| `NucleusCLI` | Outil de diagnostic en ligne de commande |
+| `Tests` | Tests de `Nucleus/Core` |
 
 Toute suppression doit passer par `SafetyGuard`. Une nouvelle règle de détection doit être accompagnée d'un test.
+
+Nucleus s'appelait CleanBrew jusqu'à la version 1.1.1. L'identifiant `com.pollux.CleanBrew`, le certificat `CleanBrew` et le
+dossier `Application Support/CleanBrew` gardent l'ancien nom : les changer ferait perdre les mises à jour, les autorisations ou
+l'historique des installations existantes.
 
 ## Publier une version
 

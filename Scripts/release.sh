@@ -2,7 +2,7 @@
 set -euo pipefail
 
 root="${0:A:h:h}"
-info="$root/CleanBrew/Resources/Info.plist"
+info="$root/Nucleus/Resources/Info.plist"
 tools="$root/.build/artifacts/sparkle/Sparkle/bin"
 staging="$root/build/release"
 version="${1:-}"
@@ -16,7 +16,7 @@ fail() {
 [[ "$version" =~ '^[0-9]+\.[0-9]+\.[0-9]+$' ]] || fail "Usage : CODESIGN_IDENTITY=\"<empreinte>\" Scripts/release.sh 1.2.0"
 [[ -n "${CODESIGN_IDENTITY:-}" && "$CODESIGN_IDENTITY" != "-" ]] || fail "Définissez CODESIGN_IDENTITY avec votre certificat."
 [[ -s "$notes" ]] || fail "Écrivez les nouveautés dans $notes"
-[[ -z "$(git -C "$root" status --porcelain -- . ":!CleanBrew/Resources/Info.plist" ":!ReleaseNotes")" ]] ||
+[[ -z "$(git -C "$root" status --porcelain -- . ":!Nucleus/Resources/Info.plist" ":!ReleaseNotes")" ]] ||
     fail "Validez vos modifications avec git avant de publier."
 
 current="$(plutil -extract CFBundleShortVersionString raw "$info")"
@@ -37,14 +37,14 @@ public_key="$(plutil -extract SUPublicEDKey raw "$info")"
 
 /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $version" -c "Set :CFBundleVersion $version" "$info"
 "$root/Scripts/build-dmg.sh"
-if codesign --display --verbose=2 "$root/build/CleanBrew.app" 2>&1 | grep -q '^Authority=.*@'; then
+if codesign --display --verbose=2 "$root/build/Nucleus.app" 2>&1 | grep -q '^Authority=.*@'; then
     fail "Ce certificat contient une adresse e-mail, qui deviendrait publique. Lancez Scripts/create-certificate.sh."
 fi
 
 rm -rf "$staging"
 mkdir -p "$staging"
-mv "$root/build/CleanBrew.dmg" "$staging/CleanBrew-$version.dmg"
-cp "$notes" "$staging/CleanBrew-$version.md"
+mv "$root/build/Nucleus.dmg" "$staging/Nucleus-$version.dmg"
+cp "$notes" "$staging/Nucleus-$version.md"
 "$tools/generate_appcast" --embed-release-notes --maximum-deltas 0 \
     --download-url-prefix "https://github.com/$repository/releases/download/v$version/" "$staging"
 
@@ -54,7 +54,7 @@ if [[ -n "$(git -C "$root" status --porcelain -- "$info" "$notes")" ]]; then
 fi
 git -C "$root" push origin HEAD
 
-gh release create "v$version" "$staging/CleanBrew-$version.dmg" "$staging/appcast.xml" \
-    --repo "$repository" --target "$(git -C "$root" rev-parse HEAD)" --title "CleanBrew $version" --notes-file "$notes"
+gh release create "v$version" "$staging/Nucleus-$version.dmg" "$staging/appcast.xml" \
+    --repo "$repository" --target "$(git -C "$root" rev-parse HEAD)" --title "Nucleus $version" --notes-file "$notes"
 
 echo "Version $version publiée."

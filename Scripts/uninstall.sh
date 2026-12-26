@@ -3,8 +3,9 @@ set -euo pipefail
 
 identifier="com.pollux.CleanBrew"
 library="$HOME/Library"
-trash="$HOME/.Trash/CleanBrew $(date +%Y-%m-%d-%H%M%S)"
+trash="$HOME/.Trash/Nucleus $(date +%Y-%m-%d-%H%M%S)"
 items=(
+    "/Applications/Nucleus.app"
     "/Applications/CleanBrew.app"
     "$library/Application Support/CleanBrew"
     "$library/Caches/$identifier"
@@ -12,8 +13,8 @@ items=(
     "$library/Saved Application State/$identifier.savedState"
 )
 
-if pgrep -x CleanBrew >/dev/null; then
-    echo "Quittez CleanBrew, puis relancez la désinstallation." >&2
+if pgrep -x Nucleus >/dev/null; then
+    echo "Quittez Nucleus, puis relancez la désinstallation." >&2
     exit 1
 fi
 
@@ -23,4 +24,4 @@ for item in "${items[@]}"; do
 done
 defaults delete "$identifier" 2>/dev/null || true
 tccutil reset All "$identifier" >/dev/null 2>&1 || true
-echo "CleanBrew est dans la Corbeille : $trash"
+echo "Nucleus est dans la Corbeille : $trash"
