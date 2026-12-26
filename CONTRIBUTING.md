@@ -2,6 +2,11 @@
 
 Nucleus est écrit en Swift 6 et SwiftUI. Sa seule dépendance est Sparkle, pour les mises à jour.
 
+## Proposer une modification
+
+La branche `main` est protégée : toute modification passe par une pull request, fusionnée seulement si les tests réussissent.
+Partez d'un fork ou d'une nouvelle branche, puis ouvrez la pull request vers `main`.
+
 ## Construire
 
 ```sh
@@ -59,13 +64,28 @@ Gardez une copie de la clé privée hors de ce Mac et ne l'ajoutez jamais au dé
 toute mise à jour.
 
 1. Écrivez les nouveautés dans `ReleaseNotes/<version>.md`.
-2. Validez votre code avec git.
-3. Lancez la publication :
+2. Validez le reste de votre code avec git, puis ouvrez la pull request de la version :
 
 ```sh
-CODESIGN_IDENTITY="CleanBrew" Scripts/release.sh <version>
+Scripts/release.sh <version>
 ```
 
-Le script change le numéro de version, construit et signe l'application, crée son image disque, enregistre et envoie la version
-dans git, puis crée la release GitHub. Tout se passe sur votre Mac, sans GitHub Actions. Seule une version publiée ainsi est
-proposée aux utilisateurs : un commit ou un push ne déclenche rien.
+3. Fusionnez-la une fois les tests réussis.
+
+La fusion déclenche le workflow Publication. Si les tests passent et que la version de `Info.plist` est plus récente que la
+dernière release, `Scripts/publish.sh` construit et signe l'application, crée son image disque, puis publie la release. Les
+utilisateurs reçoivent alors la mise à jour. Les autres fusions ne publient rien.
+
+Les clés sont des secrets de l'environnement GitHub `release`, accessible uniquement depuis la branche `main` :
+
+| Secret | Contenu |
+| --- | --- |
+| `CERTIFICATE` | Certificat `CleanBrew` et sa clé, au format PKCS #12 encodé en base64 |
+| `CERTIFICATE_PASSWORD` | Mot de passe de ce fichier |
+| `SPARKLE_PRIVATE_KEY` | Clé privée exportée par `generate_keys -x` |
+
+Si GitHub Actions est indisponible, publiez depuis votre Mac la version déjà fusionnée dans `main` :
+
+```sh
+CODESIGN_IDENTITY="CleanBrew" Scripts/publish.sh
+```
