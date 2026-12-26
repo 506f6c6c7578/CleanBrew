@@ -68,6 +68,29 @@ final class DeveloperCachesModel {
 
 @MainActor
 @Observable
+final class ProjectArtifactsModel {
+    let cleanup = CleanupModel<ProjectArtifactItem>()
+    private(set) var unreadableFolders: [String] = []
+
+    func scan(_ state: AppState) async {
+        cleanup.outcomes = []
+        let inventory = ProjectArtifactInventory(safety: state.safety)
+        await cleanup.scan { await inventory.scan() }
+        unreadableFolders = inventory.unreadableFolders()
+    }
+
+    func clean(_ state: AppState) async {
+        let files = cleanup.selectedFiles
+        let tracked = await ProjectArtifactInventory(safety: state.safety).trackedFiles(among: files)
+        let refused = tracked.map { CleaningOutcome(url: $0.url, result: .refused("Ce dossier est suivi par Git")) }
+        guard let outcomes = await state.clean(files.filter { !tracked.contains($0) }, origin: "Dépendances de projets")
+        else { return }
+        cleanup.apply(outcomes + refused)
+    }
+}
+
+@MainActor
+@Observable
 final class LaunchItemsModel {
     private(set) var items: [LaunchItem] = []
     private(set) var isLoading = false

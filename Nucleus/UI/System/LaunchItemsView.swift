@@ -17,14 +17,12 @@ struct LaunchItemsView: View {
             if model.items.isEmpty, !model.isLoading {
                 EmptyStateView(title: "Aucun agent tiers", symbol: "power", message: "Rien ne se lance en arrière-plan.")
             } else {
-                List {
-                    ForEach(model.items) { row(for: $0) }
-                }
-                .listStyle(.inset)
+                list
             }
         }
         .loading(model.isLoading && model.items.isEmpty ? Activity(title: "Lecture des agents...") : nil)
-        .task { await model.load(state) }
+        .task(id: state.newLaunchItems) { await model.load(state) }
+        .onDisappear { state.highlightedLaunchItem = nil }
         .confirmationDialog(
             "Supprimer cet agent ?",
             isPresented: Binding { pendingRemoval != nil } set: { if !$0 { pendingRemoval = nil } },
@@ -39,17 +37,49 @@ struct LaunchItemsView: View {
         }
     }
 
+    private var list: some View {
+        ScrollViewReader { proxy in
+            List {
+                ForEach(model.items) { item in
+                    row(for: item).listRowBackground(highlight(of: item))
+                }
+            }
+            .listStyle(.inset)
+            .animates(highlightedID)
+            .task(id: highlightedID) {
+                if let highlightedID { proxy.scrollTo(highlightedID, anchor: .center) }
+            }
+        }
+    }
+
+    private var highlightedID: LaunchItem.ID? {
+        model.items.first { $0.id == state.highlightedLaunchItem }?.id
+    }
+
+    private func highlight(of item: LaunchItem) -> some View {
+        RoundedRectangle(cornerRadius: 8)
+            .fill(.brand.opacity(item.id == highlightedID ? 0.16 : 0))
+            .padding(.horizontal, 8)
+    }
+
     private func row(for item: LaunchItem) -> some View {
         HStack(spacing: 10) {
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 6) {
                     Text(item.label).fontWeight(.medium)
                     Badge(text: item.domain.label, color: item.domain == .daemon ? .brandSoft : .secondary)
+                    if state.newLaunchItems.contains(item.id) { Badge(text: "Nouveau", color: .brand) }
                     if item.isProgramMissing { Badge(text: "Programme introuvable", color: .critical) }
+                    if item.hasUntrustedProgram, let trust = item.signature?.trust {
+                        Badge(text: trust.label, color: trust.color)
+                    }
                 }
-                Text(item.ownerName ?? "Propriétaire inconnu").font(.caption).foregroundStyle(.secondary)
-                if let program = item.program {
-                    Text(program).font(.technical).foregroundStyle(.tertiary).lineLimit(1).truncationMode(.middle)
+                Text([item.ownerName ?? "Propriétaire inconnu", item.publisher].compactMap { $0 }.joined(separator: " · "))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                if let command = item.displayedCommand {
+                    Text(command).help(command).font(.technical).foregroundStyle(.tertiary).lineLimit(1).truncationMode(.middle)
                 }
             }
             Spacer(minLength: 8)
@@ -79,5 +109,16 @@ struct LaunchItemsView: View {
     private func removalWarning(for item: LaunchItem) -> String {
         guard let owner = item.ownerName else { return "L'agent sera arrêté, puis son fichier ira dans la Corbeille." }
         return "\(owner) utilise cet agent et peut cesser de fonctionner correctement. Le désactiver suffit souvent."
+    }
+}
+
+extension LaunchItem {
+    var publisher: String? {
+        guard !delegatesToAppleTool else { return "Commande lancée par un outil d'Apple, contenu non vérifié" }
+        return hasUntrustedProgram ? nil : signature?.authority
+    }
+
+    fileprivate var displayedCommand: String? {
+        program.map { delegatesToAppleTool ? ([$0] + arguments).joined(separator: " ") : $0 }
     }
 }

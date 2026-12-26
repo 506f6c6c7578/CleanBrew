@@ -15,7 +15,6 @@ swift build --package-path "$root" --configuration release --product Nucleus
 binary="$(swift build --package-path "$root" --configuration release --show-bin-path)/Nucleus"
 
 version="$("$root/Scripts/version.sh")"
-notes="$root/ReleaseNotes/$version.md"
 sparkle="$app/Contents/Frameworks/Sparkle.framework"
 
 rm -rf "$app"
@@ -28,7 +27,7 @@ done
 cp "$resources/AppIcon.icns" "$resources/askpass.sh" "$app/Contents/Resources/"
 cp "$root/.build/artifacts/sparkle/Sparkle/LICENSE" "$app/Contents/Resources/Sparkle-LICENSE.txt"
 cp "$root/LICENSE" "$app/Contents/Resources/LICENSE.txt"
-cp "$notes" "$app/Contents/Resources/ReleaseNotes.md"
+ditto "$root/ReleaseNotes" "$app/Contents/Resources/ReleaseNotes"
 ditto "${binary:h}/Sparkle.framework" "$sparkle"
 for item in XPCServices Headers PrivateHeaders Modules; do rm -rf "$sparkle/$item" "$sparkle/Versions/B/$item"; done
 install_name_tool -add_rpath "@executable_path/../Frameworks" "$app/Contents/MacOS/Nucleus"

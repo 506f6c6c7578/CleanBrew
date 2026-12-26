@@ -11,6 +11,7 @@ struct NucleusCLI {
       orphans          Liste les dossiers orphelins
       brew             Résume l'inventaire Homebrew
       launch           Liste les agents et démons
+      projects         Liste les dépendances de projets recréables
 
     Toutes les commandes sont en lecture seule.
     """
@@ -25,8 +26,12 @@ struct NucleusCLI {
     }
 
     private static func run(_ arguments: [String]) async throws {
-        guard let command = arguments.first, ["apps", "scan", "orphans", "brew", "launch"].contains(command) else {
+        guard let command = arguments.first, ["apps", "scan", "orphans", "brew", "launch", "projects"].contains(command) else {
             print(usage)
+            return
+        }
+        if command == "projects" {
+            await printProjects()
             return
         }
         let brew = HomebrewService()
@@ -66,8 +71,15 @@ struct NucleusCLI {
         default:
             for item in await LaunchItemService().items(safety: safety, index: catalog.index) {
                 let state = item.isProgramMissing ? "cassé" : item.isEnabled ? "actif" : "désactivé"
-                print(columns(state, item.label, item.ownerName ?? "propriétaire inconnu"))
+                print(columns(state, item.label, item.ownerName ?? "propriétaire inconnu", item.signature?.authority ?? ""))
             }
+        }
+    }
+
+    private static func printProjects() async {
+        for item in await ProjectArtifactInventory(safety: SafetyGuard()).scan() {
+            let activity = item.lastActivity?.formatted(.iso8601.year().month().day()) ?? ""
+            print(columns(item.size.formatted(.byteCount(style: .file)), activity, item.file.url.path))
         }
     }
 

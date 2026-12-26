@@ -24,6 +24,10 @@ package struct LaunchItemService: Sendable {
         administrator = AdministratorRunner(runner: runner)
     }
 
+    package static func directories(in layout: FileSystemLayout) -> [ScanDirectory] {
+        layout.scanDirectories.filter(\.location.holdsLaunchItems)
+    }
+
     package func items(safety: SafetyGuard, index: OwnershipIndex) async -> [LaunchItem] {
         async let disabledInUserDomain = disabledLabels(in: userDomain)
         async let disabledInSystem = disabledLabels(in: "system")
@@ -31,7 +35,7 @@ package struct LaunchItemService: Sendable {
         let (userDisabled, systemDisabled, userLoaded) = await (disabledInUserDomain, disabledInSystem, loadedInUserDomain)
 
         let reader = LibraryReader(layout: safety.layout, hasFullDiskAccess: false)
-        let entries = safety.layout.scanDirectories.filter(\.location.holdsLaunchItems).flatMap(reader.entries)
+        let entries = Self.directories(in: safety.layout).flatMap(reader.entries)
         return await entries.concurrentCompactMap { entry in
             guard let launch = entry.launch, Self.isValid(launch.label),
                   let file = try? safety.cleanableFile(at: entry.url, scope: .libraryEntry)
@@ -46,7 +50,9 @@ package struct LaunchItemService: Sendable {
                 isProgramMissing: launch.isProgramMissing,
                 ownerName: index.owner(of: entry.name, in: entry.directory, launch: launch)?.displayName,
                 isEnabled: !(isDaemon ? systemDisabled : userDisabled).contains(launch.label),
-                isLoaded: isDaemon ? await isDaemonLoaded(launch.label) : userLoaded.contains(launch.label)
+                isLoaded: isDaemon ? await isDaemonLoaded(launch.label) : userLoaded.contains(launch.label),
+                arguments: launch.arguments,
+                signature: launch.programSignature
             )
         }
         .sorted { $0.label.localizedCaseInsensitiveCompare($1.label) == .orderedAscending }

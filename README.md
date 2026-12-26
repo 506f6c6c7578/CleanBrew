@@ -40,9 +40,9 @@ native, l'entretien du disque, Homebrew et le contrôle des autorisations.
 
 | Section | Ce qu'elle fait |
 | --- | --- |
-| **Éléments de démarrage** | Désactive ou supprime ce qui se lance en arrière-plan |
+| **Éléments de démarrage** | Montre qui a publié ce qui se lance en arrière-plan, signale les ajouts et permet de les désactiver |
 | **Extensions et plugins** | Liste les modules ajoutés au Finder, à Safari, à Coup d'œil ou au système |
-| **Caches et espace disque** | Nettoie les caches des applications, de Xcode, npm, pnpm, pip, Cargo, Go ou Gradle, et ceux de Docker |
+| **Caches et espace disque** | Nettoie les caches des applications, de Xcode, npm, pnpm, pip, Cargo, Go ou Gradle, ceux de Docker et les dépendances de vos projets |
 
 <div align="center">
 
@@ -112,7 +112,9 @@ Nucleus supprime des fichiers : la prudence passe avant l'exhaustivité.
 - Rien n'est supprimé sans votre confirmation, et un mode simulation montre le résultat sans rien modifier.
 - Chaque chemin est vérifié deux fois, à l'analyse puis juste avant l'action.
 - Un fichier utilisé par une autre application est verrouillé ou masqué.
-- Le nettoyage des outils de développement se limite à une liste fixe de caches. Vos projets n'en font jamais partie.
+- Le nettoyage des outils de développement se limite à une liste fixe de caches.
+- Dans vos projets, seuls `node_modules`, `.venv`, `target` et `.build` peuvent être proposés, jamais cochés d'avance. Il
+  faut un fichier de verrouillage pour les recréer, et Git ne doit pas les suivre.
 
 **Pendant une suppression**
 

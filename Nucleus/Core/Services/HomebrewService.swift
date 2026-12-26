@@ -62,6 +62,10 @@ package enum BrewAction: Hashable, Sendable {
         }
     }
 
+    package var isService: Bool {
+        if case .service = self { true } else { false }
+    }
+
     fileprivate var toleratesFailure: Bool { self == .doctor }
 
     package static func isValidTap(_ name: String) -> Bool {

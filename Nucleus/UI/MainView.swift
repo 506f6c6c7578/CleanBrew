@@ -3,6 +3,7 @@ import SwiftUI
 
 struct MainView: View {
     @Environment(AppState.self) private var state
+    @Environment(\.openWindow) private var openWindow
 
     var body: some View {
         @Bindable var state = state
@@ -55,8 +56,12 @@ struct MainView: View {
         }
         .sheet(isPresented: $state.isSearching) { GlobalSearchView() }
         .sheet(isPresented: $state.isShowingAccessGuide) { FullDiskAccessGuide() }
-        .sheet(item: $state.releaseNotes) { ReleaseNotesView(notes: $0) }
         .sheet(isPresented: $presenter.isPresented) { UpdateView(presenter: state.updates.presenter) }
+        .onChange(of: state.opensReleaseNotes, initial: true) { _, isRequested in
+            guard isRequested else { return }
+            state.opensReleaseNotes = false
+            openWindow(id: WindowIdentifier.releaseNotes)
+        }
         .buttonBorderShape(.capsule)
     }
 

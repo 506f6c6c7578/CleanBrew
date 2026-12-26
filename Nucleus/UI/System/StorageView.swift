@@ -5,6 +5,7 @@ struct StorageView: View {
     private enum Tab: String, CaseIterable, Identifiable {
         case applications = "Applications"
         case development = "Développement"
+        case projects = "Projets"
 
         var id: Self { self }
     }
@@ -12,28 +13,35 @@ struct StorageView: View {
     @Environment(AppState.self) private var state
     @Environment(CachesModel.self) private var caches
     @Environment(DeveloperCachesModel.self) private var developerCaches
+    @Environment(ProjectArtifactsModel.self) private var projects
     @AppStorage("storageTab") private var tab = Tab.applications
 
     var body: some View {
         VStack(spacing: 0) {
             SectionBar(tabs: Tab.allCases, selection: $tab, title: \.rawValue) {
                 Button("Relancer l'analyse", systemImage: "arrow.clockwise") { Task { await rescan() } }
-                    .disabled(caches.cleanup.isScanning || developerCaches.cleanup.isScanning || state.isCleaning)
+                    .disabled(isScanning || state.isCleaning)
             }
             Group {
                 switch tab {
                 case .applications: CachesView()
                 case .development: DeveloperCachesView()
+                case .projects: ProjectArtifactsView()
                 }
             }
             .slides(along: .horizontal, position: tab.position)
         }
     }
 
+    private var isScanning: Bool {
+        caches.cleanup.isScanning || developerCaches.cleanup.isScanning || projects.cleanup.isScanning
+    }
+
     private func rescan() async {
         switch tab {
         case .applications: await caches.scan(state)
         case .development: await developerCaches.scan(state)
+        case .projects: await projects.scan(state)
         }
     }
 }
@@ -84,6 +92,43 @@ private struct DeveloperCachesView: View {
             DockerPanel()
             if state.console.isRunning || !state.console.lines.isEmpty { ConsoleView(console: state.console) }
         }
+    }
+}
+
+private struct ProjectArtifactsView: View {
+    @Environment(AppState.self) private var state
+    @Environment(ProjectArtifactsModel.self) private var model
+
+    var body: some View {
+        VStack(spacing: 0) {
+            if !model.unreadableFolders.isEmpty {
+                SectionHeader(explanation: "Dossiers non analysés, faute d'autorisation : \(model.unreadableFolders.joined(separator: ", ")).") {
+                    Button("Autoriser...") { state.isShowingAccessGuide = true }
+                }
+            }
+            CleanupList(
+                model: model.cleanup,
+                explanation: "Dossiers que vos outils recréent à partir du fichier de verrouillage du projet. Ceux que Git suit ne sont jamais proposés.",
+                emptyTitle: "Aucune dépendance à nettoyer",
+                confirmation: "Les dossiers sélectionnés iront dans la Corbeille. Il faudra réinstaller les dépendances ou recompiler avant de reprendre ces projets. Arrêtez d'abord ceux qui sont en cours d'exécution.",
+                scan: { await model.scan(state) },
+                clean: { await model.clean(state) }
+            ) {
+                ForEach(model.cleanup.items) { item in
+                    CleanupRow(item: item, model: model.cleanup, title: item.projectName) {
+                        Text((item.file.url.path as NSString).abbreviatingWithTildeInPath)
+                            .font(.technical)
+                            .truncationMode(.middle)
+                        Text(detail(of: item))
+                    }
+                }
+            }
+        }
+    }
+
+    private func detail(of item: ProjectArtifactItem) -> String {
+        let activity = item.lastActivity.map { "projet modifié le \($0.formatted(date: .abbreviated, time: .omitted))" }
+        return [item.artifact.title, activity].compactMap { $0 }.joined(separator: " · ")
     }
 }
 

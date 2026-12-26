@@ -23,6 +23,10 @@ package struct LaunchItem: Identifiable, Hashable, Sendable {
     package let ownerName: String?
     package let isEnabled: Bool
     package let isLoaded: Bool
+    package var arguments: [String] = []
+    package var signature: AppSignature?
 
     package var id: String { file.url.path }
+    package var delegatesToAppleTool: Bool { signature?.trust == .apple }
+    package var hasUntrustedProgram: Bool { signature.map { $0.trust < .developerID } ?? false }
 }

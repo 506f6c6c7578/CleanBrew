@@ -14,7 +14,7 @@ Nucleus est un centre de contrôle système et de sécurité natif pour macOS (m
 ### Domaines fonctionnels (v2.0)
 
 1. **Applications** : Désinstalleur avec score de certitude (100 %, 70 %, 40 %), détection des fichiers orphelins, gestion des associations UTI et réinitialisation Launch Services.
-2. **Système & Démarrage** : `LaunchAgents` / `LaunchDaemons` / éléments de session, extensions & plugins (Safari, Finder, QuickLook, Widgets, économiseurs), nettoyeur de caches, Dev Cleaner (`DerivedData`, `npm`, `pip`, `cargo`, Docker, simulateurs iOS) et allègement binaire (`x86_64`, langues).
+2. **Système & Démarrage** : `LaunchAgents` / `LaunchDaemons` / éléments de session, extensions & plugins (Safari, Finder, QuickLook, Widgets, économiseurs), nettoyeur de caches et Dev Cleaner (`DerivedData`, `npm`, `pip`, `cargo`, Docker, simulateurs iOS).
 3. **Homebrew** : Paquets & casks, arbre des dépendances (`brew deps --tree`), services (`brew services`), dépôts tiers (`taps`) et profils `Brewfile` (`brew bundle`).
 4. **Sécurité & Audit** : Audit de confidentialité TCC, vérification des signatures cryptographiques et notarisation (`codesign` / Gatekeeper), historique des actions et inspection des attributs de quarantaine (`xattr` / `com.apple.quarantine`).
 
@@ -81,15 +81,14 @@ Nucleus manipule des fichiers système, des binaires, des services et des config
 - Ne contourne jamais les mécanismes de sécurité existants :
     - confirmation utilisateur explicite avant toute action destructive ou irréversible ;
     - préservation du mode simulation (dry-run) sans modification sur disque ;
-    - passage systématique par la Corbeille via `FileManager.trashItem` pour les fichiers utilisateur (indique explicitement lorsque la suppression est définitive : paquets/cache Homebrew, purge Docker, allègement binaire) ;
+    - passage systématique par la Corbeille via `FileManager.trashItem` pour les fichiers utilisateur (indique explicitement lorsque la suppression est définitive : paquets/cache Homebrew, purge Docker) ;
     - protection des fichiers partagés utilisés par une autre application (verrouillés ou masqués) ;
     - double vérification de chaque chemin : une fois à l'analyse, une seconde fois juste avant l'action ;
     - respect des niveaux de certitude (100 %, 70 %, 40 %) et règle stricte selon laquelle un fichier orphelin n'est jamais coché d'avance.
-- **Allègement binaire (`lipo` / architectures `x86_64` et langues)** : avertis toujours que modifier un bundle applicatif invalide sa signature cryptographique (`codesign`), bloque les mises à jour différentielles et peut empêcher le lancement sous Gatekeeper ou briser les plugins nécessitant Rosetta 2. Ne modifie jamais les binaires système protégés par SIP.
 - **Dev Cleaner** : ne supprime jamais de dépôts Git, fichiers sources ou bases de données locales ; limite strictement le périmètre aux répertoires de build et caches régénérables (`DerivedData`, caches de gestionnaires de paquets, artefacts Docker inutilisés, simulateurs).
 - **Audit TCC, signatures et quarantaine** : reste strictement en lecture seule sur les bases/états TCC, la vérification `codesign` et la lecture `xattr` ; n'altère jamais silencieusement `com.apple.quarantine` ni les bases TCC sans action explicite, documentée et confirmée de l'utilisateur.
 - Valide et normalise tous les chemins (`URL`, résolution des liens symboliques, prévention des traversées de chemins et échappements hors des répertoires autorisés).
-- Évite toute injection de commande lors de l'exécution de processus externes (`Process` pour `brew`, `codesign`, `xattr`, `lipo`, `docker`, `xcrun`, `lsregister`, AppleScript) : passe toujours les arguments sous forme de tableau `[String]`, jamais via une chaîne shell interpolée.
+- Évite toute injection de commande lors de l'exécution de processus externes (`Process` pour `brew`, `codesign`, `xattr`, `docker`, `xcrun`, `lsregister`, AppleScript) : passe toujours les arguments sous forme de tableau `[String]`, jamais via une chaîne shell interpolée.
 - Respecte les autorisations macOS existantes (Accès complet au disque, Automatisation, Notifications) et gère proprement les refus ou absences d'autorisation (avec redirection claire vers les Réglages Système si nécessaire).
 - N'introduis aucune télémétrie, requête réseau non sollicitée ni collecte de données personnelles.
 - Ne journalise jamais de chemins sensibles, d'identifiants utilisateur ou d'informations privées.

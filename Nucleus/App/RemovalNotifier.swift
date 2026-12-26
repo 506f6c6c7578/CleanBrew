@@ -1,16 +1,42 @@
 import Foundation
+import NucleusCore
 import UserNotifications
 
 @MainActor
 final class RemovalNotifier: NSObject, UNUserNotificationCenterDelegate {
+    enum Subject {
+        case removal
+        case launchItem(LaunchItem.ID)
+        case general
+
+        private static let removalKey = "removal"
+        private static let launchItemKey = "launchItem"
+
+        init(userInfo: [AnyHashable: Any]) {
+            if let id = userInfo[Self.launchItemKey] as? String {
+                self = .launchItem(id)
+            } else {
+                self = userInfo[Self.removalKey] == nil ? .general : .removal
+            }
+        }
+
+        var userInfo: [String: String] {
+            switch self {
+            case .removal: [Self.removalKey: ""]
+            case let .launchItem(id): [Self.launchItemKey: id]
+            case .general: [:]
+            }
+        }
+    }
+
     static let settings = Bundle.main.bundleIdentifier.flatMap {
         URL(string: "x-apple.systempreferences:com.apple.Notifications-Settings.extension?id=\($0)")
     }
 
     private let isAvailable = Bundle.main.bundleIdentifier != nil
-    private var onOpen: (@MainActor () -> Void)?
+    private var onOpen: (@MainActor (Subject) -> Void)?
 
-    func activate(onOpen: @escaping @MainActor () -> Void) {
+    func activate(onOpen: @escaping @MainActor (Subject) -> Void) {
         guard isAvailable else { return }
         self.onOpen = onOpen
         UNUserNotificationCenter.current().delegate = self
@@ -23,7 +49,15 @@ final class RemovalNotifier: NSObject, UNUserNotificationCenterDelegate {
     }
 
     func notifyRemoval(of name: String) {
-        deliver(title: "\(name) a été supprimée", body: "Nucleus peut rechercher ses fichiers résiduels.")
+        deliver(title: "\(name) a été supprimée", body: "Nucleus peut rechercher ses fichiers résiduels.", subject: .removal)
+    }
+
+    func notifyLaunchItem(_ item: LaunchItem) {
+        deliver(
+            title: "\(item.ownerName ?? item.label) se lancera en arrière-plan",
+            body: item.publisher ?? "Nucleus n'a pas pu identifier son éditeur.",
+            subject: .launchItem(item.id)
+        )
     }
 
     func notifyUpdate(version: String) {
@@ -34,11 +68,12 @@ final class RemovalNotifier: NSObject, UNUserNotificationCenterDelegate {
         deliver(title: "Les notifications fonctionnent", body: "Nucleus vous préviendra quand une application sera supprimée.")
     }
 
-    private func deliver(title: String, body: String) {
+    private func deliver(title: String, body: String, subject: Subject = .general) {
         guard isAvailable else { return }
         let content = UNMutableNotificationContent()
         content.title = title
         content.body = body
+        content.userInfo = subject.userInfo
         let request = UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: nil)
         Task { try? await UNUserNotificationCenter.current().add(request) }
     }
@@ -54,6 +89,7 @@ final class RemovalNotifier: NSObject, UNUserNotificationCenterDelegate {
         _ center: UNUserNotificationCenter,
         didReceive response: UNNotificationResponse
     ) async {
-        await MainActor.run { onOpen?() }
+        let subject = Subject(userInfo: response.notification.request.content.userInfo)
+        await MainActor.run { onOpen?(subject) }
     }
 }

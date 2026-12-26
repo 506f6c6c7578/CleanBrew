@@ -50,7 +50,7 @@ private struct GeneralSettingsView: View {
             Section("Surveillance") {
                 Toggle(isOn: $settings.watchesRemovals) {
                     Text("Surveiller depuis la barre des menus")
-                    Text("Propose un nettoyage quand une application est supprimée depuis le Finder. Fermer la fenêtre ne quitte pas Nucleus.")
+                    Text("Propose un nettoyage quand une application est supprimée depuis le Finder et signale les nouveaux programmes de démarrage. Fermer la fenêtre ne quitte pas Nucleus.")
                 }
                 Toggle(isOn: Binding { opensAtLogin } set: { setOpensAtLogin($0) }) {
                     Text("Ouvrir Nucleus à la connexion")

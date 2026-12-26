@@ -48,8 +48,8 @@ struct AboutView: View {
 
     private var actions: some View {
         HStack(spacing: 10) {
-            if let version = UpdateController.currentVersion, let notes = ReleaseNotes.bundled(version: version) {
-                Button("Nouveautés") { state.releaseNotes = notes }
+            if !ReleaseNotes.history.isEmpty {
+                Button("Nouveautés") { state.opensReleaseNotes = true }
             }
             Button("Signaler un bug") { Page.issues.map { openURL($0) } }
         }

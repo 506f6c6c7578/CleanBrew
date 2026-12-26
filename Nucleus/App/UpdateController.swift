@@ -90,10 +90,10 @@ final class UpdateController: NSObject {
         return defaults.bool(forKey: Key.resumesInMenuBar)
     }
 
-    func takeUnseenReleaseNotes() -> ReleaseNotes? {
-        guard let version = Self.currentVersion, defaults.string(forKey: Key.unseenReleaseNotes) == version else { return nil }
+    func takeUnseenReleaseNotes() -> Bool {
+        guard let version = Self.currentVersion, defaults.string(forKey: Key.unseenReleaseNotes) == version else { return false }
         defaults.removeObject(forKey: Key.unseenReleaseNotes)
-        return .bundled(version: version)
+        return true
     }
 
     private var isConfigured: Bool {

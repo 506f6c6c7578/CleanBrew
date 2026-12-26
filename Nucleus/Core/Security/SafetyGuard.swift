@@ -5,6 +5,7 @@ package enum CleaningScope: String, Sendable {
     case libraryEntry
     case declaredPath
     case developerCache
+    case projectArtifact
 }
 
 package enum SafetyViolation: LocalizedError, Hashable, Sendable {
@@ -19,6 +20,7 @@ package enum SafetyViolation: LocalizedError, Hashable, Sendable {
     case outsideAllowedLocations
     case excludedByUser
     case replacedSinceScan
+    case notRegenerable
 
     package var errorDescription: String? {
         switch self {
@@ -33,6 +35,7 @@ package enum SafetyViolation: LocalizedError, Hashable, Sendable {
         case .outsideAllowedLocations: "Emplacement hors du périmètre autorisé"
         case .excludedByUser: "Élément exclu dans les réglages"
         case .replacedSinceScan: "L'élément a changé depuis l'analyse"
+        case .notRegenerable: "Le projet ne permet plus de recréer ce dossier"
         }
     }
 }
@@ -94,6 +97,7 @@ package struct SafetyGuard: Sendable {
         "mobiledevice", "passes", "photos", "receipts", "reminders", "safari", "security", "sharing", "suggestions",
         "systemextensions", "systemmigration", "updates",
     ]
+    private static let personalHomeFolders: Set<String> = ["applications", "library", "movies", "music", "pictures", "public"]
     private static let sensitiveHomeFolders: Set<String> = [".aws", ".gnupg", ".kube", ".password-store", ".ssh", ".trash"]
     private static let sharedHomeFolders: Set<String> = [
         ".cache", ".config", ".docker", ".local", ".local/bin", ".local/share", ".local/state",
@@ -106,6 +110,11 @@ package struct SafetyGuard: Sendable {
 
     package static func isProtectedApplication(_ identifier: String) -> Bool {
         systemEntries.contains(identifier.lowercased())
+    }
+
+    static func mayHoldProjects(homeFolder name: String) -> Bool {
+        !name.hasPrefix(".") && !personalHomeFolders.contains(name.lowercased())
+            && ProjectArtifact(rawValue: name) == nil
     }
 
     package func cleanableFile(at url: URL, scope: CleaningScope) throws(SafetyViolation) -> CleanableFile {
@@ -127,6 +136,11 @@ package struct SafetyGuard: Sendable {
 
         if file.scope == .application {
             try validateApplication(at: file.url)
+        } else if file.scope == .projectArtifact {
+            guard kind == .directory,
+                  ProjectArtifact(rawValue: file.url.lastPathComponent)?
+                      .isRegenerable(in: file.url.deletingLastPathComponent()) == true
+            else { throw .notRegenerable }
         } else if isTopLevelHomeEntry(path), kind != .directory {
             throw .protectedEntry
         }
@@ -149,6 +163,7 @@ package struct SafetyGuard: Sendable {
         case .libraryEntry: try validateLibraryEntry(path)
         case .declaredPath: try validateDeclaredPath(path)
         case .developerCache: try validateDeveloperCache(path)
+        case .projectArtifact: try validateProjectArtifact(path)
         }
         guard !exclusions.contains(where: { $0.matches(path: path, home: layout.home.path) }) else {
             throw .excludedByUser
@@ -210,6 +225,14 @@ package struct SafetyGuard: Sendable {
 
     private func validateDeveloperCache(_ path: String) throws(SafetyViolation) {
         guard DeveloperCache.allCases.contains(where: { layout.url(of: $0).path == path }) else { throw .outsideAllowedLocations }
+    }
+
+    private func validateProjectArtifact(_ path: String) throws(SafetyViolation) {
+        guard let relative = relativeComponents(of: path, in: layout.home), relative.count >= 2,
+              Self.mayHoldProjects(homeFolder: relative[0]),
+              ProjectArtifact(rawValue: relative[relative.count - 1]) != nil,
+              relative.dropLast().allSatisfy({ !$0.hasPrefix(".") && ProjectArtifact(rawValue: $0) == nil })
+        else { throw .outsideAllowedLocations }
     }
 
     private func validateNames(_ components: [String]) throws(SafetyViolation) {

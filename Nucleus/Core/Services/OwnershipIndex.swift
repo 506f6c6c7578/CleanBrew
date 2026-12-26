@@ -70,12 +70,15 @@ package struct OwnershipProfile: Sendable {
 package struct LaunchDefinition: Sendable {
     package let label: String
     package let program: String?
+    package let arguments: [String]
     package let associatedIdentifiers: Set<String>
 
     package init?(url: URL) {
         guard let values = BundleReader.propertyList(at: url), let label = values["Label"] as? String else { return nil }
         self.label = label
-        program = values["Program"] as? String ?? (values["ProgramArguments"] as? [String])?.first
+        let command = values["ProgramArguments"] as? [String] ?? []
+        program = values["Program"] as? String ?? command.first
+        arguments = Array(command.dropFirst())
         let associated = values["AssociatedBundleIdentifiers"]
         associatedIdentifiers = Set(associated as? [String] ?? (associated as? String).map { [$0] } ?? [])
     }
@@ -83,6 +86,11 @@ package struct LaunchDefinition: Sendable {
     package func targets(_ app: AppIdentity) -> Bool {
         associatedIdentifiers.contains(app.bundleIdentifier)
             || program.map { FileInspector.isPath($0, inside: app.bundleURL.path) } ?? false
+    }
+
+    package var programSignature: AppSignature? {
+        guard let program, program.hasPrefix("/"), FileManager.default.isReadableFile(atPath: program) else { return nil }
+        return SignatureInspector.signature(of: URL(filePath: program))
     }
 
     package var isProgramMissing: Bool {

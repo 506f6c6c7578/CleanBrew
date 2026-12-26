@@ -320,6 +320,52 @@ import Testing
         #expect(runner.commands.isEmpty)
     }
 
+    @Test func reportsRecreatedAndCompletedLaunchItems() throws {
+        let sandbox = try Sandbox()
+        let agent = sandbox.library("LaunchAgents/com.acme.agent.plist")
+        var tracker = LaunchItemTracker(layout: sandbox.layout)
+        try sandbox.makePropertyList(agent, ["Label": "com.acme.agent"])
+        #expect(tracker.takeAdded() == [agent.path])
+        #expect(tracker.takeAdded().isEmpty)
+
+        try FileManager.default.removeItem(at: agent)
+        tracker.forgetRemoved()
+        try sandbox.makePropertyList(agent, [:])
+        #expect(tracker.takeAdded().isEmpty)
+        try sandbox.makePropertyList(agent, ["Label": "com.acme.agent"])
+        tracker.forgetRemoved()
+        #expect(tracker.takeAdded() == [agent.path])
+
+        try sandbox.makePropertyList(sandbox.library("LaunchAgents/com.acme.other.plist"), ["Label": "com.acme.other"])
+        tracker.acknowledgeAll()
+        #expect(tracker.takeAdded().isEmpty)
+    }
+
+    @Test func inspectsLaunchedPrograms() async throws {
+        let sandbox = try Sandbox()
+        let script = try sandbox.makeFile(sandbox.layout.home.appending(path: "Mes outils/agent.sh"))
+        func makeAgent(_ label: String, _ values: [String: Any]) throws -> String {
+            let url = sandbox.library("LaunchAgents/\(label).plist")
+            return try sandbox.makePropertyList(url, values.merging(["Label": label]) { $1 }).path
+        }
+        let paths = [
+            try makeAgent("com.acme.script", ["ProgramArguments": [script.path]]),
+            try makeAgent("com.acme.shell", ["ProgramArguments": ["/bin/sh", "-c", "exit"]]),
+            try makeAgent("com.acme.gone", ["Program": "/introuvable"]),
+        ]
+        var tracker = LaunchItemTracker(layout: sandbox.layout)
+        #expect(tracker.takeAdded() == Set(paths))
+        let items = await LaunchItemService(runner: RecordingRunner())
+            .items(safety: SafetyGuard(layout: sandbox.layout), index: OwnershipIndex(applications: []))
+        let byLabel = Dictionary(uniqueKeysWithValues: items.map { ($0.label, $0) })
+        #expect(byLabel["com.acme.script"]?.hasUntrustedProgram == true)
+        #expect(byLabel["com.acme.script"]?.delegatesToAppleTool == false)
+        #expect(byLabel["com.acme.shell"]?.delegatesToAppleTool == true)
+        #expect(byLabel["com.acme.shell"]?.arguments == ["-c", "exit"])
+        #expect(byLabel["com.acme.gone"]?.signature == nil)
+        #expect(byLabel["com.acme.gone"]?.isProgramMissing == true)
+    }
+
     @Test func passesArgumentsSeparatelyToAdministratorScript() async throws {
         let runner = RecordingRunner()
         let file = CleanableFile(url: URL(filePath: "/x"), fingerprint: FileFingerprint(device: 0, inode: 0), scope: .libraryEntry)

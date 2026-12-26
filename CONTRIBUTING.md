@@ -36,7 +36,7 @@ swift test
 
 Sans Xcode, ajoutez `SDKROOT=/Library/Developer/CommandLineTools/SDKs/MacOSX26.sdk` devant la commande.
 
-`swift run nucleus-cli` propose les commandes `apps`, `scan <nom>`, `orphans`, `brew` et `launch`, toutes en lecture seule.
+`swift run nucleus-cli` propose les commandes `apps`, `scan <nom>`, `orphans`, `brew`, `launch` et `projects`, toutes en lecture seule.
 
 ## Organisation
 

@@ -113,18 +113,6 @@ struct IntegrityView: View {
 }
 
 private extension AppSignature.Trust {
-    var label: String {
-        switch self {
-        case .invalid: "Signature invalide"
-        case .unsigned: "Non signée"
-        case .unidentified: "Développeur non identifié"
-        case .developerID: "Notarisation non confirmée"
-        case .notarized: "Notariée"
-        case .appStore: "App Store"
-        case .apple: "Apple"
-        }
-    }
-
     var explanation: String {
         switch self {
         case .invalid: "L'app ne correspond plus à sa signature. Réinstallez-la depuis sa source officielle."
@@ -134,14 +122,6 @@ private extension AppSignature.Trust {
         case .notarized: "Développeur identifié et app analysée par Apple."
         case .appStore: "Vérifiée et distribuée par l'App Store."
         case .apple: "Publiée par Apple."
-        }
-    }
-
-    var color: Color {
-        switch self {
-        case .invalid, .unsigned: .critical
-        case .unidentified, .developerID: .caution
-        case .notarized, .appStore, .apple: .safe
         }
     }
 }

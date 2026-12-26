@@ -22,6 +22,11 @@ extension DeveloperCacheItem: CleanupItem {
     var isLocked: Bool { false }
 }
 
+extension ProjectArtifactItem: CleanupItem {
+    var measuredSize: Int64? { size }
+    var isLocked: Bool { false }
+}
+
 extension CacheItem: CleanupItem {
     var measuredSize: Int64? { size }
     var isLocked: Bool { false }

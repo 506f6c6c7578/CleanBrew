@@ -37,9 +37,10 @@ struct ReleaseNotes: Identifiable, Equatable {
             .map(Line.init)
     }
 
-    static func bundled(version: String) -> ReleaseNotes? {
-        guard let url = Bundle.main.url(forResource: "ReleaseNotes", withExtension: "md"),
-              let markdown = try? String(contentsOf: url, encoding: .utf8) else { return nil }
-        return ReleaseNotes(version: version, markdown: markdown)
-    }
+    static let history: [ReleaseNotes] = (Bundle.main.urls(forResourcesWithExtension: "md", subdirectory: "ReleaseNotes") ?? [])
+        .compactMap { url in
+            guard let markdown = try? String(contentsOf: url, encoding: .utf8) else { return nil }
+            return ReleaseNotes(version: url.deletingPathExtension().lastPathComponent, markdown: markdown)
+        }
+        .sorted { $0.version.compare($1.version, options: .numeric) == .orderedDescending }
 }

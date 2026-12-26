@@ -22,11 +22,13 @@ final class AppState {
     var alert: AlertContent?
     var target: ResidualsModel?
     var isShowingAccessGuide = false
-    var releaseNotes: ReleaseNotes?
+    var opensReleaseNotes = false
+    var highlightedLaunchItem: LaunchItem.ID?
     private(set) var inventory = BrewInventory.empty
     private(set) var catalog = AppCatalog.empty
     private(set) var applications: [InstalledApp] = []
     private(set) var removedApplications: [InstalledApp] = []
+    private(set) var newLaunchItems: Set<LaunchItem.ID> = []
     private(set) var hasFullDiskAccess = false
     private(set) var isLoading = false
     private(set) var activity: Activity?
@@ -41,7 +43,8 @@ final class AppState {
     @ObservationIgnored private let discovery = AppDiscoveryService()
     @ObservationIgnored private let permissions = PermissionManager()
     @ObservationIgnored private let notifier = RemovalNotifier()
-    @ObservationIgnored private var watcher: ApplicationWatcher?
+    @ObservationIgnored private var watchers: [ApplicationWatcher] = []
+    @ObservationIgnored private var launchTracker = LaunchItemTracker()
     @ObservationIgnored private var sizeTask: Task<Void, Never>?
     @ObservationIgnored private var showMainWindow: (() -> Void)?
     @ObservationIgnored private var refreshTask: Task<Void, Never>?
@@ -78,7 +81,7 @@ final class AppState {
     func activate(showMainWindow: @escaping () -> Void) async {
         guard self.showMainWindow == nil else { return }
         self.showMainWindow = showMainWindow
-        notifier.activate { [weak self] in self?.reviewFirstRemoval() }
+        notifier.activate { [weak self] subject in self?.openNotification(about: subject) }
         await refresh()
         updateWatcher()
     }
@@ -116,7 +119,7 @@ final class AppState {
     }
 
     func showUnseenReleaseNotes() {
-        if let notes = updates.takeUnseenReleaseNotes() { releaseNotes = notes }
+        if updates.takeUnseenReleaseNotes() { opensReleaseNotes = true }
     }
 
     func testNotification() async -> Bool {
@@ -143,17 +146,22 @@ final class AppState {
     }
 
     func updateWatcher() {
-        watcher?.stop()
-        watcher = nil
+        watchers.forEach { $0.stop() }
+        watchers = []
         guard settings.watchesRemovals else { return }
         Task { await notifier.requestAuthorization() }
         let folders = FileSystemLayout.system.applicationDirectories
             + catalog.applications.map { $0.identity.bundleURL.deletingLastPathComponent() }
-        let watcher = ApplicationWatcher(directories: Array(Set(folders.map(\.path))).map { URL(filePath: $0) }) { [weak self] in
-            await self?.detectRemovals()
-        }
-        watcher.start()
-        self.watcher = watcher
+        launchTracker.acknowledgeAll()
+        watchers = [
+            ApplicationWatcher(directories: Array(Set(folders.map(\.path))).map { URL(filePath: $0) }) { [weak self] in
+                await self?.detectRemovals()
+            },
+            ApplicationWatcher(directories: LaunchItemService.directories(in: .system).map(\.url)) { [weak self] in
+                await self?.detectLaunchItems()
+            },
+        ]
+        watchers.forEach { $0.start() }
     }
 
     func review(_ app: InstalledApp, isRemoved: Bool) {
@@ -210,12 +218,13 @@ final class AppState {
     func restore(_ entry: JournalEntry) async {
         await perform(Activity(title: "Restauration en cours...")) {
             try await self.cleaner.restore(entry, safety: self.safety)
+            self.launchTracker.acknowledgeAll()
             await self.refreshAfterChange()
         }
     }
 
     func perform(_ actions: [BrewAction]) {
-        runHomebrew { brew, dryRun, onLine in
+        runHomebrew(managesServices: actions.allSatisfy(\.isService)) { brew, dryRun, onLine in
             for action in actions { try await brew.perform(action, dryRun: dryRun, onLine: onLine) }
         }
     }
@@ -240,11 +249,15 @@ final class AppState {
     }
 
     private func runHomebrew(
+        managesServices: Bool = false,
         _ operation: @escaping @Sendable (HomebrewService, Bool, @escaping @Sendable (String) async -> Void) async throws -> Void
     ) {
         let dryRun = settings.isDryRun
         console.start { [brew, console] in
-            defer { Task { await self.refreshAfterChange() } }
+            defer {
+                if managesServices { self.launchTracker.acknowledgeAll() }
+                Task { await self.refreshAfterChange() }
+            }
             try await operation(brew, dryRun) { line in await console.append(line) }
         }
     }
@@ -265,7 +278,10 @@ final class AppState {
     ) async -> Result? {
         guard !isCleaning else { return nil }
         self.activity = activity
-        defer { self.activity = nil }
+        defer {
+            self.activity = nil
+            forgetRemovedLaunchItems()
+        }
         do {
             return try await operation()
         } catch {
@@ -315,7 +331,32 @@ final class AppState {
         }
     }
 
-    private func reviewFirstRemoval() {
-        if let app = removedApplications.first { reviewRemoval(app) } else { openMainWindow() }
+    private func forgetRemovedLaunchItems() {
+        launchTracker.forgetRemoved()
+        newLaunchItems = newLaunchItems.filter(FileInspector.exists)
+    }
+
+    private func detectLaunchItems() async {
+        forgetRemovedLaunchItems()
+        let added = launchTracker.takeAdded()
+        newLaunchItems.subtract(added)
+        guard !added.isEmpty else { return }
+        if !isBusy { await refresh() }
+        let items = await launchItems.items(safety: safety, index: catalog.index).filter { added.contains($0.id) }
+        newLaunchItems.formUnion(items.map(\.id))
+        items.forEach(notifier.notifyLaunchItem)
+    }
+
+    private func openNotification(about subject: RemovalNotifier.Subject) {
+        switch subject {
+        case .removal:
+            if let app = removedApplications.first { return reviewRemoval(app) }
+        case let .launchItem(id):
+            highlightedLaunchItem = id
+            section = .launchItems
+        case .general:
+            break
+        }
+        openMainWindow()
     }
 }

@@ -8,6 +8,7 @@ struct NucleusApp: App {
     @State private var orphans = OrphansModel()
     @State private var caches = CachesModel()
     @State private var developerCaches = DeveloperCachesModel()
+    @State private var projects = ProjectArtifactsModel()
     @State private var launchItems = LaunchItemsModel()
 
     var body: some Scene {
@@ -21,6 +22,7 @@ struct NucleusApp: App {
                 .environment(orphans)
                 .environment(caches)
                 .environment(developerCaches)
+                .environment(projects)
                 .environment(launchItems)
                 .activatesState(state)
                 .background { LaunchVeil(delegate: delegate) }
@@ -48,6 +50,13 @@ struct NucleusApp: App {
                     .disabled(state.isLoading)
             }
         }
+
+        Window("Nouveautés", id: WindowIdentifier.releaseNotes) {
+            ReleaseNotesView()
+        }
+        .windowStyle(.hiddenTitleBar)
+        .defaultSize(width: 760, height: 680)
+        .opensOnRequestOnly()
 
         MenuBarExtra(isInserted: $settings.watchesRemovals) {
             MenuBarContent()
@@ -109,8 +118,9 @@ private final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
-        if !hasVisibleWindows { state.openMainWindow() }
-        return hasVisibleWindows
+        let isMainWindowVisible = sender.windows.contains { $0.isMainApplicationWindow && $0.isVisible }
+        if !isMainWindowVisible { state.openMainWindow() }
+        return isMainWindowVisible
     }
 
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
@@ -161,6 +171,17 @@ private extension NSWindow {
 
 enum WindowIdentifier {
     static let main = "main"
+    static let releaseNotes = "release-notes"
+}
+
+private extension Scene {
+    func opensOnRequestOnly() -> some Scene {
+        if #available(macOS 15, *) {
+            return defaultLaunchBehavior(.suppressed).restorationBehavior(.disabled)
+        } else {
+            return self
+        }
+    }
 }
 
 private struct StateActivation: ViewModifier {
