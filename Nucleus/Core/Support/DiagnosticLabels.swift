@@ -30,7 +30,7 @@ extension SleepBlocker.Effect {
 extension DiskNode {
     package var displayName: String {
         switch kind {
-        case .folder, .file: name.isEmpty ? id : name
+        case .folder, .file, .locked: name.isEmpty ? id : name
         case let .remainder(count): String(localized: "\(count) autres éléments")
         }
     }

@@ -171,8 +171,8 @@ They are all optional.
 | Notifications | Report an application deleted from Finder, inactive projects or a Nucleus update |
 | Desktop, Documents, Downloads | Look for large files, duplicates and your project dependencies there |
 
-The administrator password is only requested for the actions that need it, such as rebuilding the Spotlight index or changing
-the hosts file.
+The administrator password is only requested for the actions that need it, such as rebuilding the Spotlight index, changing
+the hosts file or measuring the folders reserved for the administrator in the disk map.
 
 ## Safety
 

@@ -26,6 +26,10 @@
 	<string>Nucleus looks for duplicates and project dependencies your tools can recreate.</string>
 	<key>NSDownloadsFolderUsageDescription</key>
 	<string>Nucleus looks for large files, duplicates and project dependencies your tools can recreate.</string>
+	<key>NSNetworkVolumesUsageDescription</key>
+	<string>Nucleus measures the folder you choose on this network volume.</string>
+	<key>NSRemovableVolumesUsageDescription</key>
+	<string>Nucleus measures the folder you choose on this disk.</string>
 	<key>NSHighResolutionCapable</key>
 	<true/>
 	<key>NSHumanReadableCopyright</key>

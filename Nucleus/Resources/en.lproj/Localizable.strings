@@ -518,6 +518,7 @@
 "Mesure ce qui occupe un dossier, le dossier courant par défaut" = "Measures what fills a folder, the current folder by default";
 "Mesure des dossiers..." = "Measuring folders...";
 "Mesure des processus..." = "Measuring processes...";
+"Mesurer avec le mot de passe..." = "Measure with Password...";
 "Mesures actualisées en continu tant que cette section est ouverte. 100 % correspond à un cœur du processeur." = "Measurements refresh continuously while this section is open. 100% is one processor core.";
 "Met à la Corbeille les caches des applications fermées et des outils de développement" = "Moves the caches of closed applications and development tools to the Trash";
 "Met à la Corbeille les copies identiques d'un dossier, en gardant la plus ancienne" = "Moves identical copies in a folder to the Trash, keeping the oldest";
@@ -599,6 +600,7 @@
 "Nucleus recherche à chaque lancement, puis toutes les 6 heures, et vous laisse décider." = "Nucleus checks at every launch, then every 6 hours, and lets you decide.";
 "Nucleus redémarre seule quand sa fenêtre est fermée, jamais pendant une opération." = "Nucleus restarts by itself when its window is closed, never during an operation.";
 "Nucleus reste dans la barre des menus, sans ouvrir de fenêtre." = "Nucleus stays in the menu bar, without opening a window.";
+"Nucleus veut mesurer les dossiers réservés à l'administrateur. Rien ne sera modifié." = "Nucleus wants to measure the folders reserved for the administrator. Nothing will be changed.";
 "Nucleus veut mettre à la Corbeille des éléments protégés." = "Nucleus wants to move protected items to the Trash.";
 "Nucleus veut modifier la commande nucleus." = "Nucleus wants to change the nucleus command.";
 "Nucleus veut modifier le fichier hosts." = "Nucleus wants to change the hosts file.";

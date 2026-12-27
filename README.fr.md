@@ -171,8 +171,8 @@ Elles sont toutes facultatives.
 | Notifications | Signaler une application supprimée depuis le Finder, des projets inactifs ou une mise à jour de Nucleus |
 | Bureau, Documents, Téléchargements | Y chercher les gros fichiers, les doublons et les dépendances de vos projets |
 
-Le mot de passe administrateur n'est demandé que pour les actions qui l'exigent, comme reconstruire l'index Spotlight ou
-modifier le fichier hosts.
+Le mot de passe administrateur n'est demandé que pour les actions qui l'exigent, comme reconstruire l'index Spotlight,
+modifier le fichier hosts ou mesurer les dossiers réservés à l'administrateur dans la carte du disque.
 
 ## Sécurité
 

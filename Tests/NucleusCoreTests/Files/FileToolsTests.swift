@@ -72,6 +72,35 @@ import UniformTypeIdentifiers
         await #expect(throws: DiskScannerError.self) { try await DiskScanner().scan(folder.appending(path: "absent")) }
     }
 
+    @Test func measuresLockedFoldersAsAdministrator() async throws {
+        let folder = sandbox.layout.home.appending(path: "mesure")
+        let locked = ["privé/l'un", "privé/deux", "privé/vide"].map { folder.appending(path: $0) }
+        try sandbox.makeFile(folder.appending(path: "a"), contents: Data(count: 2_000_000))
+        for url in locked { try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true) }
+        for url in locked { try FileManager.default.setAttributes([.posixPermissions: 0], ofItemAtPath: url.path) }
+        defer { for url in locked { try? FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: url.path) } }
+
+        let runner = RecordingRunner { command in
+            #expect(command.arguments.contains { $0.contains("'/usr/bin/du' '-s' '-k' '--'") && $0.contains(#"l'\''un"#) })
+            return CommandResult(output: Data("5000\t\(locked[0].path)\r9000\t/ailleurs\r0\t\(locked[2].path)\n".utf8))
+        }
+        let scanner = DiskScanner(runner: runner)
+        let scan = try await scanner.scan(folder)
+        #expect(scan.lockedCount == 3)
+        #expect(scan.protectedCount == 0)
+        #expect(scan.root.children.map(\.isMeasured) == [true, false])
+        #expect(scan.root.children.last?.children.map(\.isMeasured) == [false, false, false])
+
+        let complete = try await scanner.measureLockedFolders(of: scan)
+        #expect(complete.lockedCount == 0)
+        #expect(complete.protectedCount == 1)
+        #expect(complete.root.size == scan.root.size + 5_120_000)
+        #expect(complete.root.children.map(\.name) == ["privé", "a"])
+        #expect(complete.root.children.first?.children.map(\.name) == ["l'un"])
+        #expect(try await scanner.measureLockedFolders(of: complete).root == complete.root)
+        #expect(runner.commands.count == 1)
+    }
+
     @Test func fillsTreemapWithoutOverlap() {
         let bounds = CGRect(x: 0, y: 0, width: 300, height: 200)
         let sizes = [60.0, 25, 10, 4, 1]

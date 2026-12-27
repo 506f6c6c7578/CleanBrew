@@ -162,6 +162,38 @@
             <string>%lld dossiers n'ont pas pu être lus.</string>
         </dict>
     </dict>
+    <key>%lld dossiers sont réservés à l'administrateur. Leur taille n'est pas encore comptée.</key>
+    <dict>
+        <key>NSStringLocalizedFormatKey</key>
+        <string>%#@count@</string>
+        <key>count</key>
+        <dict>
+            <key>NSStringFormatSpecTypeKey</key>
+            <string>NSStringPluralRuleType</string>
+            <key>NSStringFormatValueTypeKey</key>
+            <string>lld</string>
+            <key>one</key>
+            <string>%lld dossier est réservé à l'administrateur. Sa taille n'est pas encore comptée.</string>
+            <key>other</key>
+            <string>%lld dossiers sont réservés à l'administrateur. Leur taille n'est pas encore comptée.</string>
+        </dict>
+    </dict>
+    <key>%lld dossiers sont réservés à macOS. Même un administrateur ne peut pas les lire.</key>
+    <dict>
+        <key>NSStringLocalizedFormatKey</key>
+        <string>%#@count@</string>
+        <key>count</key>
+        <dict>
+            <key>NSStringFormatSpecTypeKey</key>
+            <string>NSStringPluralRuleType</string>
+            <key>NSStringFormatValueTypeKey</key>
+            <string>lld</string>
+            <key>one</key>
+            <string>%lld dossier est réservé à macOS. Même un administrateur ne peut pas le lire.</string>
+            <key>other</key>
+            <string>%lld dossiers sont réservés à macOS. Même un administrateur ne peut pas les lire.</string>
+        </dict>
+    </dict>
     <key>%lld exemplaires, %@ chacun</key>
     <dict>
         <key>NSStringLocalizedFormatKey</key>
