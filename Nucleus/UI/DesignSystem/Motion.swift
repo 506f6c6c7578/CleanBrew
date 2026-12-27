@@ -9,7 +9,7 @@ extension View {
         modifier(PageSlide(axis: axis, position: position))
     }
 
-    func appears(from edge: Edge) -> some View {
+    func appears(from edge: Edge?) -> some View {
         modifier(EdgeAppearance(edge: edge))
     }
 
@@ -60,11 +60,13 @@ private struct PageSlide: ViewModifier {
 
 private struct EdgeAppearance: ViewModifier {
     @Environment(\.accessibilityReduceMotion) private var reducesMotion
-    let edge: Edge
+    let edge: Edge?
 
     func body(content: Content) -> some View {
-        content.transition(reducesMotion ? .opacity : .move(edge: edge).combined(with: .opacity))
+        content.transition(movement.map { $0.combined(with: .opacity) } ?? .opacity)
     }
+
+    private var movement: AnyTransition? { reducesMotion ? nil : edge.map(AnyTransition.move) }
 }
 
 private struct ChangeAnimation<Value: Equatable>: ViewModifier {

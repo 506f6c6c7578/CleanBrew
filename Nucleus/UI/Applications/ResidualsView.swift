@@ -18,6 +18,7 @@ struct ResidualsView: View {
                 actionBar
             }
             .task { await model.scan() }
+            .onDisappear(perform: model.cleanup.cancel)
         }
     }
 

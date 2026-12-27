@@ -16,8 +16,8 @@ final class MetadataModel {
     var isWorking: Bool { progress != nil }
     var pending: [MetadataReport] { reports.filter { copies[$0.id] == nil } }
 
-    func add(_ urls: [URL]) async {
-        await work { [known = Set(reports.map(\.id))] progress in
+    func add(_ urls: [URL], _ state: AppState) async {
+        await work(state) { [known = Set(reports.map(\.id))] progress in
             let results = await Self.map(urls.filter { !known.contains($0.path) }, progress, cleaner.inspect)
             reports += results.compactMap { try? $0.result.get() }
             problems = Self.problems(in: results)
@@ -31,7 +31,7 @@ final class MetadataModel {
             state.alert = AlertContent(title: "Simulation", message: "\(pending.count) copies seraient créées. Rien n'a été modifié.")
             return
         }
-        await work { progress in
+        await work(state) { progress in
             await state.log.record(.metadata, names) { log in
                 let results = await Self.map(pending.map(\.url), progress, cleaner.makeCleanCopy)
                 for (url, result) in results { copies[url.path] = try? result.get() }
@@ -48,11 +48,16 @@ final class MetadataModel {
         problems = []
     }
 
-    private func work(_ operation: (WorkProgress) async -> Void) async {
+    private func work(_ state: AppState, _ operation: (WorkProgress) async -> Void) async {
         guard !isWorking else { return }
         let progress = WorkProgress()
         self.progress = progress
-        defer { self.progress = nil }
+        let work = BackgroundWork(page: .section(.metadata), progress: progress)
+        state.begin(work)
+        defer {
+            self.progress = nil
+            state.end(work)
+        }
         await operation(progress)
     }
 
@@ -72,7 +77,7 @@ final class MetadataModel {
 
 struct MetadataView: View {
     @Environment(AppState.self) private var state
-    @State private var model = MetadataModel()
+    @Environment(MetadataModel.self) private var model
     @State private var isChoosingFiles = false
     @State private var isTargeted = false
 
@@ -85,7 +90,7 @@ struct MetadataView: View {
             content
                 .overlay { if isTargeted { RoundedRectangle(cornerRadius: 10).strokeBorder(.brand, lineWidth: 2).padding(6) } }
                 .dropDestination(for: URL.self) { urls, _ in
-                    Task { await model.add(urls) }
+                    Task { await model.add(urls, state) }
                     return !urls.isEmpty
                 } isTargeted: { isTargeted = $0 }
             if !model.problems.isEmpty { ProblemList(problems: model.problems).padding(16) }
@@ -93,7 +98,7 @@ struct MetadataView: View {
         }
         .loading(model.progress.map { Activity(title: "Traitement des fichiers...", progress: $0) })
         .fileImporter(isPresented: $isChoosingFiles, allowedContentTypes: [.image, .audiovisualContent, .pdf, .plainText], allowsMultipleSelection: true) { result in
-            if case let .success(urls) = result { Task { await model.add(urls) } }
+            if case let .success(urls) = result { Task { await model.add(urls, state) } }
         }
     }
 

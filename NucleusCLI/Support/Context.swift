@@ -26,7 +26,7 @@ struct Context {
 
     init() {
         let journal = OperationJournal(fileURL: OperationJournal.defaultURL())
-        brew = HomebrewService(askpass: Bundle.main.url(forResource: "askpass", withExtension: "sh"))
+        brew = HomebrewService()
         safety = SafetyGuard(exclusions: preferences.exclusions)
         cleaner = SafeCleanerService(trash: SystemTrash(), journal: journal)
         uninstaller = UninstallService(

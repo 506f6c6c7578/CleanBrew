@@ -66,6 +66,7 @@ Avant toute modification :
 - Utilise `SF Pro` pour l'interface et `SF Mono` pour les chemins de fichiers, identifiants UTI, hashes et sorties techniques.
 - Respecte le thème choisi dans les réglages (`AppTheme` : clair, sombre ou celui de macOS, par défaut) et vérifie chaque écran dans les deux apparences.
 - Le fond de la fenêtre principale devient flou derrière chaque feuille, alerte ou confirmation : `blursBehindModals()` s'en charge pour toute la fenêtre depuis `MainView`, barre de titre comprise, sans rien ajouter dans les vues.
+- Le résultat d'une suppression s'affiche dans un toast (`UI/Components/Toasts.swift`) : `AppState.clean` l'ajoute déjà, `AppState.showToast(for:)` sert aux autres cas. Réserve les alertes aux erreurs et aux décisions.
 - Maintiens la cohérence de la `NavigationSplitView` et de ses 6 groupes, des rubriques masquables, des badges dynamiques, de la recherche globale (`⌘K`) et de la barre d'état basse (espace libérable estimé et action principale).
 
 ### Progression des tâches longues
@@ -74,6 +75,9 @@ Avant toute modification :
 - Utilise `WorkProgress` : le service le reçoit en paramètre facultatif (`progress: WorkProgress? = nil`), `concurrentCompactMap(progress:)` le fait avancer, `Activity(title:progress:)` ou `WorkProgressView` l'affiche, et `Terminal.tracking` le montre dans le CLI.
 - Un pourcentage doit être honnête : sans total fiable, laisse la barre indéterminée et affiche seulement le nombre d'éléments traités.
 - Une analyse longue doit s'arrêter dès que sa tâche est annulée (`Task.isCancelled`).
+
+- Changer de page n'arrête jamais une tâche : garde son modèle dans l'environnement (`NucleusApp`), pas dans la vue, et déclare-la avec un `BackgroundWork` (`CleanupModel(page:)` s'en charge). La barre latérale montre alors celles qui continuent sur une autre page.
+- Les toasts et les tâches en cours s'empilent avec `CardStack` : une seule carte lisible, les suivantes attendent dessous, un clic déplie la pile, et le minuteur d'un toast démarre quand il passe devant.
 
 ### Journal des opérations
 
@@ -142,6 +146,7 @@ Nucleus manipule des fichiers système, des binaires, des services et des config
 - **Audit TCC, signatures et quarantaine** : reste strictement en lecture seule sur les bases/états TCC, la vérification `codesign` et la lecture `xattr` ; n'altère jamais silencieusement `com.apple.quarantine` ni les bases TCC sans action explicite, documentée et confirmée de l'utilisateur.
 - Valide et normalise tous les chemins (`URL`, résolution des liens symboliques, prévention des traversées de chemins et échappements hors des répertoires autorisés).
 - Évite toute injection de commande lors de l'exécution de processus externes (`Process` pour `brew`, `codesign`, `xattr`, `docker`, `xcrun`, `lsregister`, AppleScript) : passe toujours les arguments sous forme de tableau `[String]`, jamais via une chaîne shell interpolée.
+- Ne range jamais un fichier exécutable dans un dossier `.lproj` : macOS 27 refuse de le lancer (`Operation not permitted`). La demande de mot de passe de Homebrew est dans `Resources/askpass-{fr,en}.sh`, et `build-app.sh` vérifie cette règle.
 - Lance un shell interactif uniquement avec `SessionRunner` : avec `ProcessRunner`, macOS le suspend quand Nucleus tourne dans un terminal.
 - Respecte les autorisations macOS existantes (Accès complet au disque, Automatisation, Notifications) et gère proprement les refus ou absences d'autorisation (avec redirection claire vers les Réglages Système si nécessaire).
 - N'introduis aucune télémétrie, requête réseau non sollicitée ni collecte de données personnelles.

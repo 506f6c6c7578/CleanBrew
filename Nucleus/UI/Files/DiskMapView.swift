@@ -27,7 +27,10 @@ final class DiskMapModel {
         cancel()
         let progress = WorkProgress()
         self.progress = progress
+        let work = BackgroundWork(page: .section(.diskMap), progress: progress)
+        state.begin(work)
         task = Task {
+            defer { state.end(work) }
             do {
                 let scan = try await operation(progress)
                 guard !Task.isCancelled else { return }
@@ -70,7 +73,7 @@ final class DiskMapModel {
 
 struct DiskMapView: View {
     @Environment(AppState.self) private var state
-    @State private var model = DiskMapModel()
+    @Environment(DiskMapModel.self) private var model
     @State private var isChoosingFolder = false
 
     var body: some View {
@@ -88,7 +91,7 @@ struct DiskMapView: View {
         .fileImporter(isPresented: $isChoosingFolder, allowedContentTypes: [.folder]) { result in
             if case let .success(url) = result { model.scan(url, state) }
         }
-        .onDisappear(perform: model.close)
+        .onDisappear { if !model.isScanning { model.close() } }
     }
 
     @ViewBuilder

@@ -19,7 +19,7 @@ struct ExtensionsAndFontsView: View {
 
     @Environment(AppState.self) private var state
     @Environment(\.openURL) private var openURL
-    @State private var fonts = FontsModel()
+    @Environment(FontsModel.self) private var fonts
 
     var body: some View {
         @Bindable var state = state
@@ -37,7 +37,7 @@ struct ExtensionsAndFontsView: View {
             Group {
                 switch state.extensionsTab {
                 case .extensions: ExtensionsView()
-                case .fonts: FontsView(model: fonts)
+                case .fonts: FontsView()
                 }
             }
             .slides(along: .horizontal, position: state.extensionsTab.position)

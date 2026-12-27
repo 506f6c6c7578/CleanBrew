@@ -11,6 +11,11 @@ struct NucleusApp: App {
     @State private var developerCaches = DeveloperCachesModel()
     @State private var projects = ProjectArtifactsModel()
     @State private var largeFiles = LargeFilesModel()
+    @State private var toolchains = ToolchainsModel()
+    @State private var fonts = FontsModel()
+    @State private var duplicates = DuplicatesModel()
+    @State private var diskMap = DiskMapModel()
+    @State private var metadata = MetadataModel()
     @State private var launchItems = LaunchItemsModel()
 
     var body: some Scene {
@@ -26,6 +31,11 @@ struct NucleusApp: App {
                 .environment(developerCaches)
                 .environment(projects)
                 .environment(largeFiles)
+                .environment(toolchains)
+                .environment(fonts)
+                .environment(duplicates)
+                .environment(diskMap)
+                .environment(metadata)
                 .environment(launchItems)
                 .activatesState(state)
                 .background { LaunchVeil(delegate: delegate) }

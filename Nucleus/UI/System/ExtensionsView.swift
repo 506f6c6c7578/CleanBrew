@@ -107,10 +107,7 @@ struct ExtensionsView: View {
     }
 
     private func remove(_ plugin: PluginBundle) async {
-        let outcomes = await state.clean([plugin.file], origin: String(localized: "Plugins")) ?? []
-        if let problem = outcomes.compactMap(\.problem).first {
-            state.alert = AlertContent(title: "Suppression impossible", reason: problem)
-        }
+        await state.clean([plugin.file], origin: String(localized: "Plugins"))
         await load()
     }
 }

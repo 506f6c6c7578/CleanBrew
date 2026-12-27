@@ -41,6 +41,22 @@ import Testing
         #expect(runner.commands.first?.arguments == ["info", "--json=v2", "--installed"])
     }
 
+    @Test func findsPasswordPromptOutsideLocalizedFolders() throws {
+        let root = FileManager.default.temporaryDirectory.appending(path: "Nucleus-\(UUID().uuidString)/Test.app")
+        defer { try? FileManager.default.removeItem(at: root.deletingLastPathComponent()) }
+        let resources = root.appending(path: "Contents/Resources")
+        for language in ["fr", "en"] {
+            try FileManager.default.createDirectory(at: resources.appending(path: "\(language).lproj"), withIntermediateDirectories: true)
+            for folder in ["", "\(language).lproj/"] {
+                try Data().write(to: resources.appending(path: "\(folder)askpass-\(language).sh"))
+            }
+        }
+        let bundle = try #require(Bundle(url: root))
+        let script = try #require(HomebrewService.locateAskpass(in: bundle))
+        #expect(script.deletingLastPathComponent().lastPathComponent == "Resources")
+        #expect(HomebrewService.locateAskpass(in: Bundle(for: RecordingRunner.self)) == nil)
+    }
+
     @Test func rejectsUnreadableOutput() async {
         let runner = RecordingRunner { _ in CommandResult(output: Data("<html>".utf8)) }
         await #expect(throws: HomebrewError.unreadableOutput) { try await service(runner).inventory() }

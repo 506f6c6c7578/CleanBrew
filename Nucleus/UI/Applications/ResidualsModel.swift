@@ -20,8 +20,7 @@ final class ResidualsModel {
     var cask: BrewPackage? { state.inventory.cask(providing: app.identity) }
 
     func scan() async {
-        cleanup.outcomes = []
-        await cleanup.scan(preselecting: \.isSelectedByDefault) { progress in
+        await cleanup.scan(state, preselecting: \.isSelectedByDefault) { [state, app] progress in
             await state.artifactScanner.scan(app.identity, brew: state.inventory, index: state.catalog.index, progress: progress)
         }
     }
@@ -38,7 +37,7 @@ final class ResidualsModel {
         let applicationSize = state.applications.first { $0.id == app.id }?.size
         guard let outcomes = await state.uninstall(request) else { return }
         cleanup.apply(outcomes)
-        guard !isSimulation else { return }
+        guard !isSimulation else { return state.showToast(for: outcomes) }
         let removedPaths = outcomes.filter { $0.result == .trashed }.map(\.url.path)
         completion = UninstallCompletion(
             appName: app.identity.displayName,

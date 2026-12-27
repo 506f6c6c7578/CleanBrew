@@ -1,3 +1,5 @@
+import Foundation
+
 enum AppPage: Hashable {
     case section(AppSection)
     case storage(StorageTab)
@@ -25,6 +27,22 @@ enum AppPage: Hashable {
         case .settings: .settings
         case .help: .help
         }
+    }
+}
+
+extension AppPage {
+    var title: LocalizedStringResource {
+        switch self {
+        case .storage(.applications): "Caches"
+        case .storage(.development): "Caches de développement"
+        case let .storage(tab): tab.title
+        case let .extensions(tab): tab.title
+        default: section.title
+        }
+    }
+
+    var showsConsole: Bool {
+        self == .storage(.development) || AppSectionGroup.homebrew.sections.contains(section)
     }
 }
 

@@ -127,42 +127,19 @@ struct ListExplanation: View {
     }
 }
 
-struct OutcomeSummary: View {
-    let outcomes: [CleaningOutcome]
-    let onDismiss: () -> Void
-
-    var body: some View {
-        if !outcomes.isEmpty {
-            VStack(alignment: .leading, spacing: 8) {
-                HStack(spacing: 8) {
-                    Image(systemName: outcomes.problems.isEmpty ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
-                        .foregroundStyle(outcomes.problems.isEmpty ? .safe : .caution)
-                    Text(outcomes.summary).fontWeight(.medium)
-                    Spacer(minLength: 8)
-                    Button("Masquer", systemImage: "xmark", action: onDismiss)
-                        .labelStyle(.iconOnly)
-                        .buttonStyle(.borderless)
-                }
-                ProblemList(problems: outcomes.problems)
-            }
-            .padding(12)
-            .card()
-        }
-    }
-}
-
 struct ProblemList: View {
     private static let maximumHeight: CGFloat = 130
 
+    @State private var contentHeight: CGFloat = 0
     let problems: [CleaningOutcome]
 
     var body: some View {
         if !problems.isEmpty {
-            ViewThatFits(in: .vertical) {
-                rows
-                ScrollView { rows }
+            ScrollView {
+                rows.onGeometryChange(for: CGFloat.self, of: \.size.height) { contentHeight = $0 }
             }
-            .frame(maxHeight: Self.maximumHeight)
+            .scrollBounceBehavior(.basedOnSize)
+            .frame(height: min(contentHeight, Self.maximumHeight))
         }
     }
 

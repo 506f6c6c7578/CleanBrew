@@ -4,9 +4,16 @@ import SwiftUI
 struct SidebarStatus: View {
     @Environment(AppState.self) private var state
     @Environment(SettingsStore.self) private var settings
+    @State private var isExpanded = false
 
     var body: some View {
         VStack(spacing: 8) {
+            if !state.hiddenWork.isEmpty {
+                CardStack(items: state.hiddenWork, edge: .bottom, isExpanded: $isExpanded) { work, placement in
+                    BackgroundWorkCard(work: work, placement: placement, isExpanded: $isExpanded)
+                }
+                    .appears(from: .bottom)
+            }
             if let offer = state.updates.offer {
                 StatusCard(
                     title: offer.title,
@@ -39,6 +46,7 @@ struct SidebarStatus: View {
                     .appears(from: .bottom)
             }
         }
+        .animates(state.hiddenWork.isEmpty)
         .animates([state.updates.offer != nil, settings.isDryRun, state.needsFullDiskAccess])
         .padding(10)
     }

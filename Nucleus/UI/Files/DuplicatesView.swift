@@ -5,7 +5,7 @@ import SwiftUI
 @MainActor
 @Observable
 final class DuplicatesModel {
-    let cleanup = CleanupModel<DuplicateFile>()
+    let cleanup = CleanupModel<DuplicateFile>(page: .section(.duplicates))
     private(set) var folder: URL?
     private(set) var unreadableFolders: [String] = []
 
@@ -25,10 +25,9 @@ final class DuplicatesModel {
     }
 
     func scan(_ state: AppState) async {
-        cleanup.outcomes = []
         let finder = DuplicateFinder(safety: state.safety)
         let folders = folder.map { [$0] } ?? finder.defaultFolders
-        await cleanup.scan { await finder.scan(folders, progress: $0) }
+        await cleanup.scan(state) { await finder.scan(folders, progress: $0) }
         unreadableFolders = finder.unreadableFolders(among: folders)
     }
 
@@ -59,7 +58,7 @@ final class DuplicatesModel {
 
 struct DuplicatesView: View {
     @Environment(AppState.self) private var state
-    @State private var model = DuplicatesModel()
+    @Environment(DuplicatesModel.self) private var model
     @State private var isChoosingFolder = false
 
     var body: some View {

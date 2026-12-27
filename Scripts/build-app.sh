@@ -23,7 +23,7 @@ cp "$resources/Info.plist" "$app/Contents/Info.plist"
 for key in CFBundleShortVersionString CFBundleVersion; do
     plutil -replace "$key" -string "$version" "$app/Contents/Info.plist"
 done
-cp "$resources/AppIcon.icns" "$app/Contents/Resources/"
+cp "$resources/AppIcon.icns" "$resources/"askpass-*.sh "$app/Contents/Resources/"
 for language in fr en; do
     localization="$app/Contents/Resources/$language.lproj"
     ditto "$resources/$language.lproj" "$localization"
@@ -31,6 +31,10 @@ for language in fr en; do
 done
 sed -E 's/^("([^"\\]|\\.)*") = .*;$/\1 = \1;/' "$resources/en.lproj/Localizable.strings" \
     > "$app/Contents/Resources/fr.lproj/Localizable.strings"
+if [[ -n "$(find "$app/Contents/Resources/"*.lproj -type f -perm +111)" ]]; then
+    echo "macOS refuses to run executables stored in .lproj folders" >&2
+    exit 1
+fi
 cp "$root/.build/artifacts/sparkle/Sparkle/LICENSE" "$app/Contents/Resources/Sparkle-LICENSE.txt"
 cp "$root/LICENSE" "$app/Contents/Resources/LICENSE.txt"
 ditto "$products/Sparkle.framework" "$sparkle"

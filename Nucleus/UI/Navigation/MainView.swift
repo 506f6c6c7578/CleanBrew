@@ -28,6 +28,7 @@ struct MainView: View {
                 .animates(state.section.showsStorageBar)
             }
             .frame(minWidth: 760, minHeight: 600)
+            .overlay(alignment: .bottomTrailing) { ToastStack() }
             .toolbar { ToolbarItem(placement: .navigation) { HistoryButtons() } }
             .navigationTitle(Text(state.section.title))
             .toolbarBackground(.hidden, for: .windowToolbar)

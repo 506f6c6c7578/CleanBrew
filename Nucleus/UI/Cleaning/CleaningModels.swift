@@ -4,11 +4,10 @@ import Observation
 @MainActor
 @Observable
 final class OrphansModel {
-    let cleanup = CleanupModel<OrphanItem>()
+    let cleanup = CleanupModel<OrphanItem>(page: .section(.orphans))
 
     func scan(_ state: AppState) async {
-        cleanup.outcomes = []
-        await cleanup.scan { progress in
+        await cleanup.scan(state) { progress in
             await state.refresh()
             return await state.orphanDetector.scan(brew: state.inventory, index: state.catalog.index, progress: progress)
         }
@@ -30,11 +29,10 @@ final class OrphansModel {
 @MainActor
 @Observable
 final class CachesModel {
-    let cleanup = CleanupModel<CacheItem>()
+    let cleanup = CleanupModel<CacheItem>(page: .storage(.applications))
 
     func scan(_ state: AppState) async {
-        cleanup.outcomes = []
-        await cleanup.scan { progress in
+        await cleanup.scan(state) { progress in
             await state.refresh()
             return await CacheInventory(safety: state.safety).scan(brew: state.inventory, index: state.catalog.index, progress: progress)
         }
@@ -53,11 +51,10 @@ final class CachesModel {
 @MainActor
 @Observable
 final class DeveloperCachesModel {
-    let cleanup = CleanupModel<DeveloperCacheItem>()
+    let cleanup = CleanupModel<DeveloperCacheItem>(page: .storage(.development))
 
     func scan(_ state: AppState) async {
-        cleanup.outcomes = []
-        await cleanup.scan { await DeveloperCacheInventory(safety: state.safety).scan(progress: $0) }
+        await cleanup.scan(state) { await DeveloperCacheInventory(safety: state.safety).scan(progress: $0) }
     }
 
     func clean(_ state: AppState) async {
@@ -69,13 +66,12 @@ final class DeveloperCachesModel {
 @MainActor
 @Observable
 final class ProjectArtifactsModel {
-    let cleanup = CleanupModel<ProjectArtifactItem>()
+    let cleanup = CleanupModel<ProjectArtifactItem>(page: .storage(.projects))
     private(set) var unreadableFolders: [String] = []
 
     func scan(_ state: AppState) async {
-        cleanup.outcomes = []
         let inventory = ProjectArtifactInventory(safety: state.safety)
-        await cleanup.scan { await inventory.scan(progress: $0) }
+        await cleanup.scan(state) { await inventory.scan(progress: $0) }
         unreadableFolders = inventory.unreadableFolders()
     }
 
@@ -92,15 +88,14 @@ final class ProjectArtifactsModel {
 @MainActor
 @Observable
 final class LargeFilesModel {
-    let cleanup = CleanupModel<LargeFile>()
+    let cleanup = CleanupModel<LargeFile>(page: .storage(.largeFiles))
     private(set) var unreadableFolders: [String] = []
     var kind: LargeFile.Kind? { didSet { applyFilter() } }
     var minimumSize = LargeFileInventory.minimumSize { didSet { applyFilter() } }
 
     func scan(_ state: AppState) async {
-        cleanup.outcomes = []
         let inventory = LargeFileInventory(safety: state.safety)
-        await cleanup.scan { await inventory.scan(progress: $0) }
+        await cleanup.scan(state) { await inventory.scan(progress: $0) }
         unreadableFolders = inventory.unreadableFolders()
     }
 
@@ -119,11 +114,10 @@ final class LargeFilesModel {
 @MainActor
 @Observable
 final class FontsModel {
-    let cleanup = CleanupModel<FontItem>()
+    let cleanup = CleanupModel<FontItem>(page: .extensions(.fonts))
 
     func scan(_ state: AppState) async {
-        cleanup.outcomes = []
-        await cleanup.scan { await FontInventory(safety: state.safety).scan(progress: $0) }
+        await cleanup.scan(state) { await FontInventory(safety: state.safety).scan(progress: $0) }
     }
 
     func clean(_ state: AppState) async {
@@ -132,7 +126,6 @@ final class FontsModel {
             cleanup.apply(outcomes)
         } else {
             await scan(state)
-            cleanup.outcomes = outcomes
         }
     }
 }
@@ -140,11 +133,10 @@ final class FontsModel {
 @MainActor
 @Observable
 final class ToolchainsModel {
-    let cleanup = CleanupModel<ToolchainVersion>()
+    let cleanup = CleanupModel<ToolchainVersion>(page: .storage(.toolchains))
 
     func scan(_ state: AppState) async {
-        cleanup.outcomes = []
-        await cleanup.scan { await ToolchainInventory(safety: state.safety).scan(progress: $0) }
+        await cleanup.scan(state) { await ToolchainInventory(safety: state.safety).scan(progress: $0) }
     }
 
     func clean(_ state: AppState) async {
@@ -259,10 +251,7 @@ final class LaunchItemsModel {
         await perform(on: item, state) {
             let failures = state.settings.isDryRun ? [] : await state.launchItems.unload([item.file], layout: .system)
             let files = failures.isEmpty ? [item.file] : []
-            let outcomes = await state.clean(files, origin: item.ownerName ?? item.label, refused: failures) ?? []
-            if let problem = outcomes.compactMap(\.problem).first {
-                state.alert = AlertContent(title: "Suppression impossible", reason: problem)
-            }
+            await state.clean(files, origin: item.ownerName ?? item.label, refused: failures)
         }
     }
 

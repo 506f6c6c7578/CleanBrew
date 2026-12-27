@@ -5,9 +5,9 @@ struct FontsView: View {
     private static let sample: LocalizedStringResource = "Portez ce vieux whisky au juge blond"
 
     @Environment(AppState.self) private var state
+    @Environment(FontsModel.self) private var model
     @State private var search = ""
     @State private var showsDuplicatesOnly = false
-    let model: FontsModel
 
     var body: some View {
         CleanupList(
@@ -42,6 +42,7 @@ struct FontsView: View {
                     .help("N'afficher que les polices présentes dans plusieurs fichiers")
             }
         }
+        .onAppear(perform: applyFilter)
         .onChange(of: search, applyFilter)
         .onChange(of: showsDuplicatesOnly, applyFilter)
     }

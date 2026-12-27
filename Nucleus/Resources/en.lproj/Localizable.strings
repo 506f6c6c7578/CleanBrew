@@ -1,3 +1,4 @@
+"%@ : commande terminée" = "%@: command finished";
 "%@ a changé depuis l'analyse : relancez-la" = "%@ has changed since the scan: run it again";
 "%@ a été arrêté, mais %@ utilise maintenant ce port. Si un service le relance, désactivez-le dans Éléments de démarrage ou dans Services et dépôts." = "%@ was stopped, but %@ is now using this port. If a service restarts it, disable it in Startup Items or in Services and Taps.";
 "%@ a été supprimée" = "%@ was deleted";
@@ -228,6 +229,7 @@
 "Code source" = "Source code";
 "Commande %@" = "%@ command";
 "Commande du terminal" = "Terminal Command";
+"Commande en cours..." = "Command running...";
 "Commande lancée par un outil d'Apple, contenu non vérifié" = "Command run by an Apple tool, content not verified";
 "Commandes du terminal" = "Terminal Commands";
 "Comme macOS" = "Same as macOS";
@@ -327,6 +329,8 @@
 "En charge" = "Charging";
 "En cours" = "Running";
 "En cours d'utilisation" = "In use";
+"En cours, %@" = "In progress, %@";
+"En cours..." = "In progress...";
 "En double" = "Duplicate";
 "En erreur" = "Error";
 "Enregistrement de l'écran" = "Screen recording";
@@ -760,6 +764,7 @@
 "Retrait" = "Removal";
 "Retrouve ce qu'ont laissé des applications déjà supprimées." = "Finds what applications you already deleted have left behind.";
 "Retrouve les fichiers identiques et garde toujours un exemplaire." = "Finds identical files and always keeps one copy.";
+"Revenir à cette page" = "Go back to this page";
 "Revenir à la page précédente" = "Go back to the previous page";
 "Rien n'a été modifié." = "Nothing was changed.";
 "Rien n'a été supprimé" = "Nothing was deleted";
@@ -772,6 +777,7 @@
 "Rien à retirer" = "Nothing to remove";
 "Rien à supprimer." = "Nothing to delete.";
 "Rubriques" = "Sections";
+"Réduire" = "Collapse";
 "Réduit" = "Minimized";
 "Réglages" = "Settings";
 "Réglages Système..." = "System Settings...";
@@ -840,7 +846,6 @@
 "Suppression du simulateur..." = "Deleting the simulator...";
 "Suppression définitive prévue : %@." = "Would be permanently deleted: %@.";
 "Suppression en cours" = "Deleting";
-"Suppression impossible" = "Could Not Delete";
 "Suppressions" = "Deletions";
 "Suppressions, commandes, modifications et erreurs de l'application et du terminal, avec la sortie complète. Gardé %lld jours sur ce Mac." = "Deletions, commands, changes and errors of the application and the terminal, with the complete output. Kept for %lld days on this Mac.";
 "Supprime une application et les fichiers qu'elle laisse, classés par niveau de certitude." = "Removes an application and the files it leaves behind, ranked by confidence level.";
@@ -874,6 +879,7 @@
 "Time Machine n'occupe pas d'espace caché sur ce Mac." = "Time Machine does not use any hidden space on this Mac.";
 "Tous" = "All";
 "Tous vos dossiers personnels" = "All your personal folders";
+"Tout afficher" = "Show All";
 "Tout cocher ou tout décocher" = "Select or deselect all";
 "Tout est déjà propre." = "Everything is already clean.";
 "Tout est à jour" = "Everything is up to date";

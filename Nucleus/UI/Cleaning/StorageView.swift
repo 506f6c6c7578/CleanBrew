@@ -31,7 +31,7 @@ struct StorageView: View {
     @Environment(DeveloperCachesModel.self) private var developerCaches
     @Environment(ProjectArtifactsModel.self) private var projects
     @Environment(LargeFilesModel.self) private var largeFiles
-    @State private var toolchains = ToolchainsModel()
+    @Environment(ToolchainsModel.self) private var toolchains
     @State private var simulators = SimulatorsModel()
     @State private var snapshots = SnapshotsModel()
 
@@ -47,7 +47,7 @@ struct StorageView: View {
                 case .development: DeveloperCachesView()
                 case .projects: ProjectArtifactsView()
                 case .largeFiles: LargeFilesView()
-                case .toolchains: ToolchainsView(model: toolchains)
+                case .toolchains: ToolchainsView()
                 case .simulators: SimulatorsView(model: simulators)
                 case .snapshots: SnapshotsView(model: snapshots)
                 }
@@ -162,7 +162,7 @@ private struct ProjectArtifactsView: View {
 
 private struct ToolchainsView: View {
     @Environment(AppState.self) private var state
-    let model: ToolchainsModel
+    @Environment(ToolchainsModel.self) private var model
 
     var body: some View {
         CleanupList(

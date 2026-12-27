@@ -43,6 +43,8 @@ final class AppState {
     var isShowingAccessGuide = false
     var opensReleaseNotes = false
     var highlightedLaunchItem: LaunchItem.ID?
+    private(set) var toasts: [Toast] = []
+    private(set) var backgroundWork: [BackgroundWork] = []
     private(set) var history = NavigationHistory()
     private(set) var inventory = BrewInventory.empty
     private(set) var catalog = AppCatalog.empty
@@ -77,7 +79,7 @@ final class AppState {
     init(settings: SettingsStore = SettingsStore()) {
         self.settings = settings
         section = AppSection.allCases.first(where: settings.isVisible) ?? .settings
-        brew = HomebrewService(askpass: Bundle.main.url(forResource: "askpass", withExtension: "sh"))
+        brew = HomebrewService()
         journal = OperationJournal(fileURL: OperationJournal.defaultURL())
         cleaner = SafeCleanerService(trash: SystemTrash(), journal: journal)
         uninstaller = UninstallService(
@@ -311,16 +313,42 @@ final class AppState {
         if target?.app.id == app.id { target = nil }
     }
 
+    var hiddenWork: [BackgroundWork] { backgroundWork.filter { !$0.isVisible(on: page) } }
+
+    func begin(_ work: BackgroundWork) {
+        backgroundWork.append(work)
+    }
+
+    func end(_ work: BackgroundWork) {
+        backgroundWork.removeAll { $0.id == work.id }
+    }
+
+    func open(_ work: BackgroundWork) {
+        if work.command != nil { console.isExpanded = true }
+        show(work.page)
+    }
+
+    func showToast(for outcomes: [CleaningOutcome]) {
+        if !outcomes.isEmpty { show(Toast(outcomes: outcomes)) }
+    }
+
+    func dismiss(_ toast: Toast) {
+        toasts.removeAll { $0.id == toast.id }
+    }
+
+    @discardableResult
     func clean(_ files: [CleanableFile], origin: String, refused: [CleaningOutcome] = []) async -> [CleaningOutcome]? {
         let progress = WorkProgress()
         let isDryRun = settings.isDryRun
         let activity = Activity(title: isDryRun ? "Simulation en cours..." : "Mise à la Corbeille...", progress: progress)
-        return await perform(activity, .cleaning, origin, isSimulation: isDryRun) { log in
+        let outcomes = await perform(activity, .cleaning, origin, isSimulation: isDryRun) { log in
             await log.write(refused)
             return try await self.cleaner.clean(
                 files, origin: origin, safety: self.safety, dryRun: isDryRun, progress: progress, log: log
             ) + refused
         }
+        if let outcomes { showToast(for: outcomes) }
+        return outcomes
     }
 
     func uninstall(_ request: UninstallRequest) async -> [CleaningOutcome]? {
@@ -385,7 +413,7 @@ final class AppState {
 
     func prune(_ resource: ContainerResource, of service: ContainerService) {
         let dryRun = settings.isDryRun
-        startCommand(.containers, service.engine.name, isSimulation: dryRun) { onLine in
+        startCommand(service.engine.name, .containers, service.engine.name, isSimulation: dryRun) { onLine in
             try await service.prune(resource, dryRun: dryRun, onLine: onLine)
         }
     }
@@ -413,22 +441,39 @@ final class AppState {
 
     private nonisolated static func readBattery() async -> BatteryStatus? { .current() }
 
+    private func show(_ toast: Toast) {
+        toasts.append(toast)
+    }
+
     private func show(_ error: any Error, title: LocalizedStringResource) {
         alert = AlertContent(title: title, reason: error.localizedDescription)
     }
 
     private func startCommand(
-        _ category: LogCategory, _ subject: String, isSimulation: Bool,
+        _ name: String, _ category: LogCategory, _ subject: String, isSimulation: Bool,
         _ operation: @escaping @MainActor (@escaping @Sendable (String) async -> Void) async throws -> Void
     ) {
+        let work = BackgroundWork(page: page, command: name)
         console.start { [console, log] in
-            try await log.record(category, subject, isSimulation: isSimulation) { log in
-                try await operation { line in
-                    await log.write(line)
-                    await console.append(line)
+            self.begin(work)
+            defer { self.end(work) }
+            do {
+                try await log.record(category, subject, isSimulation: isSimulation) { log in
+                    try await operation { line in
+                        await log.write(line)
+                        await console.append(line)
+                    }
                 }
+                self.announceEnd(of: work, Toast(message: String(localized: "\(name) : commande terminée")))
+            } catch {
+                if !(error is CancellationError) { self.announceEnd(of: work, Toast(message: error.localizedDescription, isProblem: true)) }
+                throw error
             }
         }
+    }
+
+    private func announceEnd(of work: BackgroundWork, _ toast: Toast) {
+        if !work.isVisible(on: page) { show(toast) }
     }
 
     private func runHomebrew(
@@ -437,7 +482,7 @@ final class AppState {
         _ operation: @escaping @Sendable (HomebrewService, Bool, @escaping @Sendable (String) async -> Void) async throws -> Void
     ) {
         let dryRun = settings.isDryRun
-        startCommand(.homebrew, subject, isSimulation: dryRun) { [brew] onLine in
+        startCommand("Homebrew", .homebrew, subject, isSimulation: dryRun) { [brew] onLine in
             defer {
                 if managesServices { self.launchTracker.acknowledgeAll() }
                 Task { await self.refreshAfterChange() }

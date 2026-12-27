@@ -96,18 +96,15 @@ struct CleanupBar<Item: CleanupItem>: View {
     var body: some View {
         VStack(spacing: 0) {
             Divider()
-            VStack(alignment: .leading, spacing: 10) {
-                OutcomeSummary(outcomes: model.outcomes) { model.outcomes = [] }
-                HStack(spacing: 12) {
-                    SelectAllToggle(title: "Tout sélectionner", items: model.items, model: model)
-                    Spacer(minLength: 8)
-                    Text(summary).font(.callout).monospacedDigit().foregroundStyle(.secondary)
-                    Button(actionTitle, role: .destructive) { isConfirming = true }
-                        .prominent()
-                        .disabled(isDisabled)
-                }
-                .lineLimit(1)
+            HStack(spacing: 12) {
+                SelectAllToggle(title: "Tout sélectionner", items: model.items, model: model)
+                Spacer(minLength: 8)
+                Text(summary).font(.callout).monospacedDigit().foregroundStyle(.secondary)
+                Button(actionTitle, role: .destructive) { isConfirming = true }
+                    .prominent()
+                    .disabled(isDisabled)
             }
+            .lineLimit(1)
             .padding(.horizontal, 16)
             .padding(.vertical, 12)
         }
@@ -158,7 +155,7 @@ struct CleanupList<Item: CleanupItem, Rows: View>: View {
                 }
             }
             .loading(isScanning ? Activity(title: "Analyse en cours...", progress: model.progress ?? WorkProgress()) : nil)
-            if !model.items.isEmpty || !model.outcomes.isEmpty {
+            if !model.items.isEmpty {
                 CleanupBar(model: model, title: "Mettre à la Corbeille", confirmation: String(localized: confirmation), action: clean)
             }
         }

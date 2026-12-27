@@ -96,7 +96,7 @@ package actor HomebrewService {
     package init(
         executable: URL? = HomebrewService.locateExecutable(),
         runner: any CommandRunning = ProcessRunner(),
-        askpass: URL? = nil
+        askpass: URL? = HomebrewService.locateAskpass()
     ) {
         self.executable = executable
         self.runner = runner
@@ -105,6 +105,10 @@ package actor HomebrewService {
 
     package static func locateExecutable() -> URL? {
         knownExecutables.first(where: FileManager.default.isExecutableFile).map { URL(filePath: $0) }
+    }
+
+    package static func locateAskpass(in bundle: Bundle = .main) -> URL? {
+        bundle.preferredLocalizations.first.flatMap { bundle.url(forResource: "askpass-\($0)", withExtension: "sh") }
     }
 
     package func inventory() async throws -> BrewInventory {
