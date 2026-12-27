@@ -14,6 +14,7 @@ final class SettingsStore {
         static let theme = "theme"
         static let opensReducedAtLogin = "opensReducedAtLogin"
         static let hiddenSections = "hiddenSections"
+        static let collapsedGroups = "collapsedGroups"
     }
 
     var isDryRun: Bool { didSet { defaults.set(isDryRun, forKey: StoredPreferences.Key.dryRun) } }
@@ -31,6 +32,9 @@ final class SettingsStore {
     }
     private(set) var hiddenSections: Set<AppSection> {
         didSet { defaults.set(hiddenSections.map(\.rawValue).sorted(), forKey: Key.hiddenSections) }
+    }
+    private(set) var collapsedGroups: Set<AppSectionGroup> {
+        didSet { defaults.set(collapsedGroups.map(\.rawValue).sorted(), forKey: Key.collapsedGroups) }
     }
     var language: AppLanguage? {
         didSet {
@@ -60,6 +64,7 @@ final class SettingsStore {
         opensReducedAtLogin = defaults.bool(forKey: Key.opensReducedAtLogin)
         theme = defaults.string(forKey: Key.theme).flatMap(AppTheme.init) ?? .system
         hiddenSections = Set((defaults.stringArray(forKey: Key.hiddenSections) ?? []).compactMap(AppSection.init).filter(\.canBeHidden))
+        collapsedGroups = Set((defaults.stringArray(forKey: Key.collapsedGroups) ?? []).compactMap(AppSectionGroup.init))
         launchLanguage = AppLanguage.chosen(in: Bundle.main.bundleIdentifier.flatMap(defaults.persistentDomain))
         language = launchLanguage
         exclusions = StoredPreferences.exclusions(from: defaults.object(forKey: StoredPreferences.Key.exclusions))
@@ -79,6 +84,12 @@ final class SettingsStore {
     func setVisible(_ isVisible: Bool, _ section: AppSection) {
         guard section.canBeHidden else { return }
         if isVisible { hiddenSections.remove(section) } else { hiddenSections.insert(section) }
+    }
+
+    func isExpanded(_ group: AppSectionGroup) -> Bool { !collapsedGroups.contains(group) }
+
+    func setExpanded(_ isExpanded: Bool, _ group: AppSectionGroup) {
+        if isExpanded { collapsedGroups.remove(group) } else { collapsedGroups.insert(group) }
     }
 
     func addExclusion(_ value: String) -> Bool {

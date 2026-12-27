@@ -37,15 +37,10 @@ struct ServicesView: View {
     }
 
     private func row(for service: BrewServiceItem) -> some View {
-        HStack {
-            Image(systemName: "circle.fill")
-                .font(.caption2)
-                .foregroundStyle(service.isRunning ? .safe : .secondary)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(service.name).fontWeight(.medium)
-                Text(service.statusLabel).font(.caption).foregroundStyle(.secondary)
-            }
-            Spacer()
+        ItemRow(icon: .symbol("gearshape.2", service.isRunning ? .safe : .secondary), title: service.name) {
+        } detail: {
+            Text(service.statusLabel)
+        } trailing: {
             if service.isRunning {
                 Button("Redémarrer") { state.perform([.service(.restart, name: service.name)]) }
                 Button("Arrêter") { state.perform([.service(.stop, name: service.name)]) }
@@ -53,7 +48,6 @@ struct ServicesView: View {
                 Button("Démarrer") { state.perform([.service(.start, name: service.name)]) }
             }
         }
-        .padding(.vertical, 3)
         .disabled(state.isBusy)
     }
 

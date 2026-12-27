@@ -30,6 +30,7 @@ final class AppState {
     var packageSearch = ""
     var packageTab = PackageTab.casks
     var servicesTab = ServicesTab.services
+    var backupsTab = BackupsTab.snapshots
     var networkTab = NetworkTab.ports
     var extensionsTab = ExtensionsTab.extensions
     var settingsTab = SettingsTab.general
@@ -217,6 +218,7 @@ final class AppState {
     var page: AppPage {
         switch section {
         case .storage: .storage(settings.storageTab)
+        case .backups: .backups(backupsTab)
         case .network: .network(networkTab)
         case .extensions: .extensions(extensionsTab)
         case .packages: .packages(packageTab)
@@ -247,10 +249,11 @@ final class AppState {
 
     private func isReachable(_ page: AppPage) -> Bool { settings.isVisible(page.section) }
 
-    private func show(_ page: AppPage) {
+    func show(_ page: AppPage) {
         switch page {
         case .section: break
         case let .storage(tab): settings.storageTab = tab
+        case let .backups(tab): backupsTab = tab
         case let .network(tab): networkTab = tab
         case let .extensions(tab): extensionsTab = tab
         case let .packages(tab): packageTab = tab
@@ -262,6 +265,11 @@ final class AppState {
         case let .help(tab): helpTab = tab
         }
         section = page.section
+    }
+
+    func show(_ tab: BackupsTab) {
+        backupsTab = tab
+        section = .backups
     }
 
     func show(_ tab: NetworkTab) {

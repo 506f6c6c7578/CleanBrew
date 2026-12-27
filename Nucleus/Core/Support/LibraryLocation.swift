@@ -93,6 +93,10 @@ package struct FileSystemLayout: Sendable {
         home.appending(path: toolchain.versionsPath)
     }
 
+    package func url(of library: AIModelLibrary) -> URL {
+        home.appending(path: library.path)
+    }
+
     package func resolve(declaredPath: String) -> String? {
         if declaredPath.hasPrefix("~/") {
             return home.path + declaredPath.dropFirst()

@@ -7,8 +7,8 @@ enum StorageTab: String, CaseIterable, Identifiable {
     case projects
     case largeFiles
     case toolchains
+    case models
     case simulators
-    case snapshots
 
     var id: Self { self }
 
@@ -19,8 +19,8 @@ enum StorageTab: String, CaseIterable, Identifiable {
         case .projects: "Projets"
         case .largeFiles: "Gros fichiers"
         case .toolchains: "Node et Python"
+        case .models: "Modèles d'IA"
         case .simulators: "Simulateurs"
-        case .snapshots: "Time Machine"
         }
     }
 }
@@ -32,8 +32,8 @@ struct StorageView: View {
     @Environment(ProjectArtifactsModel.self) private var projects
     @Environment(LargeFilesModel.self) private var largeFiles
     @Environment(ToolchainsModel.self) private var toolchains
+    @Environment(AIModelsModel.self) private var models
     @State private var simulators = SimulatorsModel()
-    @State private var snapshots = SnapshotsModel()
 
     var body: some View {
         VStack(spacing: 0) {
@@ -48,8 +48,8 @@ struct StorageView: View {
                 case .projects: ProjectArtifactsView()
                 case .largeFiles: LargeFilesView()
                 case .toolchains: ToolchainsView()
+                case .models: AIModelsView()
                 case .simulators: SimulatorsView(model: simulators)
-                case .snapshots: SnapshotsView(model: snapshots)
                 }
             }
             .slides(along: .horizontal, position: tab.position)
@@ -62,7 +62,8 @@ struct StorageView: View {
 
     private var isScanning: Bool {
         caches.cleanup.isScanning || developerCaches.cleanup.isScanning || projects.cleanup.isScanning
-            || largeFiles.cleanup.isScanning || toolchains.cleanup.isScanning || simulators.isLoading || snapshots.isLoading
+            || largeFiles.cleanup.isScanning || toolchains.cleanup.isScanning || models.cleanup.isScanning
+            || simulators.isLoading
     }
 
     private func rescan() async {
@@ -72,8 +73,8 @@ struct StorageView: View {
         case .projects: await projects.scan(state)
         case .largeFiles: await largeFiles.scan(state)
         case .toolchains: await toolchains.scan(state)
+        case .models: await models.scan(state)
         case .simulators: await simulators.load(state)
-        case .snapshots: await snapshots.load(state)
         }
     }
 }
@@ -92,7 +93,7 @@ private struct CachesView: View {
             clean: { await model.clean(state) }
         ) {
             ForEach(model.cleanup.items) { item in
-                CleanupRow(item: item, model: model.cleanup) {
+                CleanupRow(item: item, model: model.cleanup, icon: item.users.first.map { .file($0.bundleURL) } ?? .symbol("shippingbox")) {
                     Text(item.users.isEmpty ? String(localized: "Outil ou application inconnue") : item.users.map(\.displayName).joined(separator: ", "))
                 }
             }
@@ -115,7 +116,7 @@ private struct DeveloperCachesView: View {
                 clean: { await model.clean(state) }
             ) {
                 ForEach(model.cleanup.items) { item in
-                    CleanupRow(item: item, model: model.cleanup, title: String(localized: item.cache.title)) {
+                    CleanupRow(item: item, model: model.cleanup, icon: .symbol("hammer"), title: String(localized: item.cache.title)) {
                         Text(verbatim: "~/\(item.cache.rawValue)").font(.technical)
                         Text(item.cache.consequence)
                     }
@@ -143,8 +144,8 @@ private struct ProjectArtifactsView: View {
                 clean: { await model.clean(state) }
             ) {
                 ForEach(model.cleanup.items) { item in
-                    CleanupRow(item: item, model: model.cleanup, title: item.projectName) {
-                        Text((item.file.url.path as NSString).abbreviatingWithTildeInPath)
+                    CleanupRow(item: item, model: model.cleanup, icon: .symbol(item.artifact.symbol), title: item.projectName) {
+                        Text(item.file.url.abbreviatedPath)
                             .font(.technical)
                             .truncationMode(.middle)
                         Text(detail(of: item))
@@ -175,7 +176,7 @@ private struct ToolchainsView: View {
             clean: { await model.clean(state) }
         ) {
             ForEach(model.cleanup.items) { item in
-                CleanupRow(item: item, model: model.cleanup, title: "\(item.toolchain.title) \(item.name)") {
+                CleanupRow(item: item, model: model.cleanup, icon: .symbol("terminal"), title: "\(item.toolchain.title) \(item.name)") {
                     HStack(spacing: 6) {
                         if let lock = item.lock { Badge(text: lock.label, color: .secondary) }
                         Text(item.toolchain.manager)
@@ -192,6 +193,17 @@ private extension ToolchainVersion.Lock {
         case .defaultVersion: "Version par défaut"
         case .holdsEnvironments: "Contient des environnements"
         case .inUse: "En cours d'utilisation"
+        }
+    }
+}
+
+extension ProjectArtifact {
+    var symbol: String {
+        switch self {
+        case .nodeModules: "shippingbox"
+        case .pythonEnvironment: "terminal"
+        case .cargoTarget: "gearshape.2"
+        case .swiftBuild: "swift"
         }
     }
 }

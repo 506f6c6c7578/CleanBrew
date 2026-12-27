@@ -65,26 +65,19 @@ struct LaunchItemsView: View {
     }
 
     private func row(for item: LaunchItem) -> some View {
-        HStack(spacing: 10) {
-            VStack(alignment: .leading, spacing: 3) {
-                HStack(spacing: 6) {
-                    Text(item.label).fontWeight(.medium)
-                    Badge(text: item.domain.label, color: item.domain == .daemon ? .brandSoft : .secondary)
-                    if state.newLaunchItems.contains(item.id) { Badge(text: "Nouveau", color: .brand) }
-                    if item.isProgramMissing { Badge(text: "Programme introuvable", color: .critical) }
-                    if item.hasUntrustedProgram, let trust = item.signature?.trust {
-                        Badge(text: trust.label, color: trust.color)
-                    }
-                }
-                Text([item.ownerName ?? String(localized: "Propriétaire inconnu"), item.publisher].compactMap { $0 }.joined(separator: " · "))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-                if let command = item.displayedCommand {
-                    Text(command).help(command).font(.technical).foregroundStyle(.tertiary).lineLimit(1).truncationMode(.middle)
-                }
+        ItemRow(icon: icon(of: item), title: item.label) {
+            Badge(text: item.domain.label, color: item.domain == .daemon ? .brandSoft : .secondary)
+            if state.newLaunchItems.contains(item.id) { Badge(text: "Nouveau", color: .brand) }
+            if item.isProgramMissing { Badge(text: "Programme introuvable", color: .critical) }
+            if item.hasUntrustedProgram, let trust = item.signature?.trust {
+                Badge(text: trust.label, color: trust.color)
             }
-            Spacer(minLength: 8)
+        } detail: {
+            Text([item.ownerName ?? String(localized: "Propriétaire inconnu"), item.publisher].compactMap { $0 }.joined(separator: " · "))
+            if let command = item.displayedCommand {
+                Text(command).help(command).font(.technical).foregroundStyle(.tertiary).truncationMode(.middle)
+            }
+        } trailing: {
             if model.pendingID == item.id { ProgressView().controlSize(.small) }
             Toggle("Actif", isOn: Binding { item.isEnabled } set: { isEnabled in
                 Task { await model.setEnabled(isEnabled, item, state) }
@@ -102,12 +95,13 @@ struct LaunchItemsView: View {
                 .buttonStyle(.borderless)
                 .disabled(isBusy)
         }
-        .padding(.vertical, 4)
-        .contextMenu {
-            Button("Afficher dans le Finder") {
-                NSWorkspace.shared.activateFileViewerSelecting([item.file.url])
-            }
-        }
+        .contextMenu { FinderButton(url: item.file.url) }
+    }
+
+    private func icon(of item: LaunchItem) -> RowIcon {
+        if let application = item.application { return .file(application) }
+        let owner = state.applications.first { $0.identity.displayName == item.ownerName }
+        return owner.map { .file($0.identity.bundleURL) } ?? .symbol("gearshape", .secondary)
     }
 
     private var isBusy: Bool { model.pendingID != nil || state.isCleaning }

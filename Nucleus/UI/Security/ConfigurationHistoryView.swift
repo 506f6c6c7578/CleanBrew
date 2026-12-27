@@ -36,21 +36,15 @@ struct ConfigurationHistoryView: View {
     }
 
     private func row(for change: ConfigurationChange) -> some View {
-        HStack(spacing: 10) {
-            VStack(alignment: .leading, spacing: 3) {
-                HStack(spacing: 6) {
-                    Text(change.target.title).fontWeight(.medium)
-                    if change.isUndone { Badge(text: "Annulée", color: .secondary) }
-                }
-                Text(change.detail).font(.caption).foregroundStyle(.secondary)
-                Text(change.path).font(.technical).foregroundStyle(.tertiary).truncationMode(.middle)
-            }
-            .lineLimit(1)
-            Spacer(minLength: 8)
+        ItemRow(icon: .symbol(change.target.symbol, change.isUndone ? .secondary : .brandSoft), title: String(localized: change.target.title)) {
+            if change.isUndone { Badge(text: "Annulée", color: .secondary) }
+        } detail: {
+            Text(change.detail)
+            Text(URL(filePath: change.path).abbreviatedPath).font(.technical).foregroundStyle(.tertiary).truncationMode(.middle)
+        } trailing: {
             Text(change.date.formatted(date: .abbreviated, time: .shortened)).font(.caption).foregroundStyle(.secondary)
             if !change.isUndone { Button("Annuler...") { pendingUndo = change }.disabled(state.isBusy) }
         }
-        .padding(.vertical, 3)
     }
 
     private func undo(_ change: ConfigurationChange) async {
@@ -72,6 +66,13 @@ private extension ConfigurationChange.Target {
         switch self {
         case .hosts: "Fichier hosts"
         case .launchAgent: "Agent de démarrage"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .hosts: "list.bullet.rectangle"
+        case .launchAgent: "power"
         }
     }
 }

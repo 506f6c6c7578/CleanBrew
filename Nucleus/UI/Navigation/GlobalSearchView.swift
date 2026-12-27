@@ -111,6 +111,7 @@ struct GlobalSearchView: View {
     private func tabs(of section: AppSection) -> [Match] {
         switch section {
         case .network: NetworkTab.allCases.map { tab in match(tab: tab.title, of: section) { state.show(tab) } }
+        case .backups: BackupsTab.allCases.map { tab in match(tab: tab.title, of: section) { state.show(tab) } }
         case .extensions: ExtensionsTab.allCases.map { tab in match(tab: tab.title, of: section) { state.show(tab) } }
         case .storage: state.storageTabs.map { tab in match(tab: tab.title, of: section) { state.show(tab) } }
         case .environment: EnvironmentTab.allCases.map { tab in match(tab: tab.title, of: section) { state.show(tab) } }

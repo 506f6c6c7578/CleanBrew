@@ -27,6 +27,10 @@ package struct LaunchItem: Identifiable, Hashable, Sendable {
     package var signature: AppSignature?
 
     package var id: String { file.url.path }
+    package var application: URL? {
+        guard !isProgramMissing, let program else { return nil }
+        return FileInspector.enclosingApplication(of: URL(filePath: program))
+    }
     package var delegatesToAppleTool: Bool { signature?.trust == .apple }
     package var hasUntrustedProgram: Bool { signature.map { $0.trust < .developerID } ?? false }
 }

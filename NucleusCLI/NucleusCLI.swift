@@ -40,6 +40,12 @@ struct NucleusCLI {
         switch invocation.command {
         case .help: print(usage)
         case .status: try await printStatus(context)
+        case .check: try await AuditCommands(context: context).review()
+        case .rosetta: try await AuditCommands(context: context).architectures()
+        case .protection: await AuditCommands(context: context).protections()
+        case .crashes: await AuditCommands(context: context).crashes()
+        case .repos: await AuditCommands(context: context).repositories()
+        case .models: await AuditCommands(context: context).models()
         case .clean: try await cleaning.clean()
         case .uninstall: try await cleaning.uninstall()
         case .apps: try await printApplications(context)

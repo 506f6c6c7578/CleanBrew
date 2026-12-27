@@ -1,16 +1,22 @@
 import Foundation
 
 package struct VolumeCapacity: Hashable, Sendable {
+    package let total: Int64
     package let available: Int64
     package let purgeable: Int64
 
+    package var availableFraction: Double { total > 0 ? Double(available) / Double(total) : 0 }
+
     package static func current(of url: URL = .homeDirectory) -> VolumeCapacity? {
-        let keys: Set<URLResourceKey> = [.volumeAvailableCapacityKey, .volumeAvailableCapacityForImportantUsageKey]
+        let keys: Set<URLResourceKey> = [
+            .volumeTotalCapacityKey, .volumeAvailableCapacityKey, .volumeAvailableCapacityForImportantUsageKey,
+        ]
         guard let values = try? url.resourceValues(forKeys: keys),
+              let total = values.volumeTotalCapacity,
               let free = values.volumeAvailableCapacity,
               let available = values.volumeAvailableCapacityForImportantUsage
         else { return nil }
-        return VolumeCapacity(available: available, purgeable: max(0, available - Int64(free)))
+        return VolumeCapacity(total: Int64(total), available: available, purgeable: max(0, available - Int64(free)))
     }
 
     static func itemCount(onVolumeOf path: String) -> Int64? {

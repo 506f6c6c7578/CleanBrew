@@ -34,22 +34,6 @@
             <string>%lld appareils</string>
         </dict>
     </dict>
-    <key>%lld apps à surveiller</key>
-    <dict>
-        <key>NSStringLocalizedFormatKey</key>
-        <string>%#@count@</string>
-        <key>count</key>
-        <dict>
-            <key>NSStringFormatSpecTypeKey</key>
-            <string>NSStringPluralRuleType</string>
-            <key>NSStringFormatValueTypeKey</key>
-            <string>lld</string>
-            <key>one</key>
-            <string>%lld app à surveiller</string>
-            <key>other</key>
-            <string>%lld apps à surveiller</string>
-        </dict>
-    </dict>
     <key>%lld attributs macOS</key>
     <dict>
         <key>NSStringLocalizedFormatKey</key>
@@ -96,6 +80,22 @@
             <string>%lld autre élément</string>
             <key>other</key>
             <string>%lld autres éléments</string>
+        </dict>
+    </dict>
+    <key>%lld commits non envoyés</key>
+    <dict>
+        <key>NSStringLocalizedFormatKey</key>
+        <string>%#@count@</string>
+        <key>count</key>
+        <dict>
+            <key>NSStringFormatSpecTypeKey</key>
+            <string>NSStringPluralRuleType</string>
+            <key>NSStringFormatValueTypeKey</key>
+            <string>lld</string>
+            <key>one</key>
+            <string>%lld commit non envoyé</string>
+            <key>other</key>
+            <string>%lld commits non envoyés</string>
         </dict>
     </dict>
     <key>%lld connexions</key>
@@ -226,6 +226,22 @@
             <string>%lld fichiers analysés</string>
         </dict>
     </dict>
+    <key>%lld fichiers modifiés</key>
+    <dict>
+        <key>NSStringLocalizedFormatKey</key>
+        <string>%#@count@</string>
+        <key>count</key>
+        <dict>
+            <key>NSStringFormatSpecTypeKey</key>
+            <string>NSStringPluralRuleType</string>
+            <key>NSStringFormatValueTypeKey</key>
+            <string>lld</string>
+            <key>one</key>
+            <string>%lld fichier modifié</string>
+            <key>other</key>
+            <string>%lld fichiers modifiés</string>
+        </dict>
+    </dict>
     <key>%lld instantanés</key>
     <dict>
         <key>NSStringLocalizedFormatKey</key>
@@ -240,6 +256,22 @@
             <string>%lld instantané</string>
             <key>other</key>
             <string>%lld instantanés</string>
+        </dict>
+    </dict>
+    <key>%lld nouveaux fichiers</key>
+    <dict>
+        <key>NSStringLocalizedFormatKey</key>
+        <string>%#@count@</string>
+        <key>count</key>
+        <dict>
+            <key>NSStringFormatSpecTypeKey</key>
+            <string>NSStringPluralRuleType</string>
+            <key>NSStringFormatValueTypeKey</key>
+            <string>lld</string>
+            <key>one</key>
+            <string>%lld nouveau fichier</string>
+            <key>other</key>
+            <string>%lld nouveaux fichiers</string>
         </dict>
     </dict>
     <key>%lld opérations</key>
@@ -272,6 +304,54 @@
             <string>%lld paquet</string>
             <key>other</key>
             <string>%lld paquets</string>
+        </dict>
+    </dict>
+    <key>%lld plantages</key>
+    <dict>
+        <key>NSStringLocalizedFormatKey</key>
+        <string>%#@count@</string>
+        <key>count</key>
+        <dict>
+            <key>NSStringFormatSpecTypeKey</key>
+            <string>NSStringPluralRuleType</string>
+            <key>NSStringFormatValueTypeKey</key>
+            <string>lld</string>
+            <key>one</key>
+            <string>%lld plantage</string>
+            <key>other</key>
+            <string>%lld plantages</string>
+        </dict>
+    </dict>
+    <key>%lld protections à vérifier</key>
+    <dict>
+        <key>NSStringLocalizedFormatKey</key>
+        <string>%#@count@</string>
+        <key>count</key>
+        <dict>
+            <key>NSStringFormatSpecTypeKey</key>
+            <string>NSStringPluralRuleType</string>
+            <key>NSStringFormatValueTypeKey</key>
+            <string>lld</string>
+            <key>one</key>
+            <string>%lld protection à vérifier</string>
+            <key>other</key>
+            <string>%lld protections à vérifier</string>
+        </dict>
+    </dict>
+    <key>%lld remises de côté</key>
+    <dict>
+        <key>NSStringLocalizedFormatKey</key>
+        <string>%#@count@</string>
+        <key>count</key>
+        <dict>
+            <key>NSStringFormatSpecTypeKey</key>
+            <string>NSStringPluralRuleType</string>
+            <key>NSStringFormatValueTypeKey</key>
+            <string>lld</string>
+            <key>one</key>
+            <string>%lld remise de côté</string>
+            <key>other</key>
+            <string>%lld remises de côté</string>
         </dict>
     </dict>
     <key>%lld éléments</key>

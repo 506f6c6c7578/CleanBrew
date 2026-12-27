@@ -10,6 +10,7 @@ package enum CleaningScope: String, Sendable {
     case font
     case duplicate
     case toolchain
+    case aiModel
 }
 
 package enum SafetyViolation: DescribedError, Hashable, Sendable {
@@ -124,6 +125,12 @@ package struct SafetyGuard: Sendable {
             && ProjectArtifact(rawValue: name) == nil
     }
 
+    var projectFolders: [URL] {
+        FileInspector.children(of: layout.home).filter {
+            Self.mayHoldProjects(homeFolder: $0.lastPathComponent) && FileInspector.kind(of: $0.path) == .directory
+        }
+    }
+
     package func cleanableFile(at url: URL, scope: CleaningScope) throws(SafetyViolation) -> CleanableFile {
         guard let fingerprint = FileInspector.fingerprint(of: url.path) else { throw .missing }
         let file = CleanableFile(url: url, fingerprint: fingerprint, scope: scope)
@@ -155,7 +162,7 @@ package struct SafetyGuard: Sendable {
             guard kind == .regularFile, !isInsidePackage(file.url),
                   !GitRepository.contains(file.url.deletingLastPathComponent(), home: layout.home)
             else { throw .protectedEntry }
-        case .toolchain:
+        case .toolchain, .aiModel:
             guard kind == .directory else { throw .protectedEntry }
         case .libraryEntry, .declaredPath, .developerCache:
             if isTopLevelHomeEntry(path), kind != .directory { throw .protectedEntry }
@@ -184,6 +191,7 @@ package struct SafetyGuard: Sendable {
         case .duplicate: try validatePersonalFile(path, folders: Self.duplicateFolders)
         case .font: try validateFont(path)
         case .toolchain: try validateToolchain(path)
+        case .aiModel: try validateAIModel(path)
         }
         guard !exclusions.contains(where: { $0.matches(path: path, home: layout.home.path) }) else {
             throw .excludedByUser
@@ -260,6 +268,12 @@ package struct SafetyGuard: Sendable {
         guard Toolchain.isVersion(url.lastPathComponent),
               Toolchain.allCases.contains(where: { layout.url(of: $0).path == url.deletingLastPathComponent().path })
         else { throw .outsideAllowedLocations }
+    }
+
+    private func validateAIModel(_ path: String) throws(SafetyViolation) {
+        guard AIModelLibrary.allCases.contains(where: { library in
+            relativeComponents(of: path, in: layout.url(of: library)).map(library.holdsModel) ?? false
+        }) else { throw .outsideAllowedLocations }
     }
 
     private func validatePersonalFile(_ path: String, folders: [String]) throws(SafetyViolation) {

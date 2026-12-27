@@ -35,10 +35,7 @@ package struct ProjectArtifactInventory: Sendable {
     }
 
     package func scan(progress: WorkProgress? = nil) async -> [ProjectArtifactItem] {
-        let folders = FileInspector.children(of: safety.layout.home).filter {
-            SafetyGuard.mayHoldProjects(homeFolder: $0.lastPathComponent) && FileInspector.kind(of: $0.path) == .directory
-        }
-        let findings = await folders.concurrentCompactMap { Self.survey($0, depth: 1).findings }.flatMap { $0 }
+        let findings = await safety.projectFolders.concurrentCompactMap { Self.survey($0, depth: 1).findings }.flatMap { $0 }
         return await findings.concurrentCompactMap(progress: progress) { finding in
             guard let file = try? safety.cleanableFile(at: finding.url, scope: .projectArtifact),
                   await !git.mayTrack(finding.url),

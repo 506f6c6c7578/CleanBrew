@@ -21,14 +21,7 @@ struct PrivacyView: View {
     @ViewBuilder
     private var content: some View {
         if let problem {
-            ContentUnavailableView {
-                Label("Autorisations illisibles", systemImage: "lock")
-            } description: {
-                Text(problem.localizedDescription)
-            } actions: {
-                if !state.hasFullDiskAccess { Button("Autoriser...") { state.isShowingAccessGuide = true } }
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            AccessProblemView(title: "Autorisations illisibles", message: problem.localizedDescription)
         } else {
             List {
                 ForEach(PrivacyPermission.allCases, id: \.self, content: section)

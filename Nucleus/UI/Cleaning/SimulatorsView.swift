@@ -61,6 +61,7 @@ struct SimulatorsView: View {
 
     private func row(for runtime: SimulatorRuntime) -> some View {
         row(
+            symbol: "square.stack.3d.up",
             name: runtime.name,
             detail: [String(localized: "\(runtime.deviceCount) appareils"), lastUse(runtime.lastUsed)],
             size: runtime.size,
@@ -71,6 +72,7 @@ struct SimulatorsView: View {
 
     private func row(for device: SimulatorDevice) -> some View {
         row(
+            symbol: device.symbol,
             name: device.name,
             detail: [device.runtimeName, lastUse(device.lastUsed)],
             size: device.size,
@@ -85,6 +87,7 @@ struct SimulatorsView: View {
     }
 
     private func row(
+        symbol: String,
         name: String,
         detail: [String?],
         size: Int64?,
@@ -92,23 +95,17 @@ struct SimulatorsView: View {
         badge: (text: LocalizedStringResource, color: Color)?,
         onDelete: @escaping () -> Void
     ) -> some View {
-        HStack(spacing: 10) {
-            VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: 6) {
-                    Text(name).fontWeight(.medium)
-                    if let badge { Badge(text: badge.text, color: badge.color) }
-                }
-                Text(detail.compactMap { $0 }.joined(separator: " · ")).font(.caption).foregroundStyle(.secondary)
-            }
-            .lineLimit(1)
-            Spacer(minLength: 8)
+        ItemRow(icon: .symbol(symbol), title: name) {
+            if let badge { Badge(text: badge.text, color: badge.color) }
+        } detail: {
+            Text(detail.compactMap { $0 }.joined(separator: " · "))
+        } trailing: {
             SizeText(size: size).font(.callout)
             Button("Supprimer", systemImage: "trash", action: onDelete)
                 .labelStyle(.iconOnly)
                 .buttonStyle(.borderless)
                 .disabled(!canDelete || state.isBusy)
         }
-        .padding(.vertical, 3)
     }
 
     private var title: LocalizedStringResource {
@@ -140,5 +137,12 @@ struct SimulatorsView: View {
         case let .runtime(runtime): await model.delete(runtime, state)
         case let .devices(devices): await model.delete(devices, state)
         }
+    }
+}
+
+private extension SimulatorDevice {
+    var symbol: String {
+        let families = [("iPad", "ipad"), ("Watch", "applewatch"), ("TV", "appletv"), ("Vision", "visionpro")]
+        return families.first { name.contains($0.0) }?.1 ?? "iphone"
     }
 }

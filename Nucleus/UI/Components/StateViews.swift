@@ -115,6 +115,23 @@ struct EmptyStateView: View {
     }
 }
 
+struct AccessProblemView: View {
+    @Environment(AppState.self) private var state
+    let title: LocalizedStringResource
+    let message: String
+
+    var body: some View {
+        ContentUnavailableView {
+            Label { Text(title) } icon: { Image(systemName: "lock") }
+        } description: {
+            Text(message)
+        } actions: {
+            if !state.hasFullDiskAccess { Button("Autoriser...") { state.isShowingAccessGuide = true } }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
+
 struct ListExplanation: View {
     let text: LocalizedStringResource
 

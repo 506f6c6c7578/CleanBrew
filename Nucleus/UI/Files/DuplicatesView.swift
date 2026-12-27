@@ -97,10 +97,10 @@ struct DuplicatesView: View {
         Section {
             ForEach(files) { file in
                 HStack(spacing: 10) {
-                    CleanupRow(item: file, model: model.cleanup) {
+                    CleanupRow(item: file, model: model.cleanup, icon: .file(file.file.url)) {
                         HStack(spacing: 6) {
                             if file.isOriginal { Badge(text: "Conservé", color: .safe) }
-                            Text((file.file.url.deletingLastPathComponent().path as NSString).abbreviatingWithTildeInPath)
+                            Text(file.file.url.deletingLastPathComponent().abbreviatedPath)
                                 .font(.technical)
                                 .truncationMode(.middle)
                         }

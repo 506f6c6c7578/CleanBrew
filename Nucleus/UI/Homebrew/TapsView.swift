@@ -53,20 +53,14 @@ struct TapsView: View {
     }
 
     private func row(for tap: BrewTap) -> some View {
-        HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: 6) {
-                    Text(tap.name).fontWeight(.medium)
-                    if tap.isOfficial { Badge(text: "Officiel", color: .safe) }
-                }
-                if let remote = tap.remote { Text(remote).font(.technical).foregroundStyle(.secondary).textSelection(.enabled) }
-            }
-            .lineLimit(1)
-            Spacer(minLength: 8)
+        ItemRow(icon: .symbol("tray.full"), title: tap.name) {
+            if tap.isOfficial { Badge(text: "Officiel", color: .safe) }
+        } detail: {
+            if let remote = tap.remote { Text(remote).font(.technical).textSelection(.enabled) }
+        } trailing: {
             Text("\(tap.formulae.count + tap.casks.count) paquets").font(.callout).foregroundStyle(.secondary)
             Button("Retirer...") { pendingRemoval = tap }.disabled(state.isBusy)
         }
-        .padding(.vertical, 3)
     }
 
     private func warning(for tap: BrewTap) -> LocalizedStringResource {

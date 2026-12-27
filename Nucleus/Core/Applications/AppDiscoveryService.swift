@@ -54,11 +54,14 @@ package actor AppDiscoveryService {
         let system = Self.systemApplications.flatMap {
             Self.applicationURLs(in: layout.root.appending(path: $0), depth: Self.maximumDepth - 1)
         }
-        let components = [layout.userLibrary, layout.sharedLibrary]
-            .flatMap { library in Self.componentDirectories.map { library.appending(path: $0) } }
+        return await (system + Self.componentURLs(in: layout)).concurrentCompactMap(BundleReader.identity)
+    }
+
+    static func componentURLs(in layout: FileSystemLayout) -> [URL] {
+        [layout.userLibrary, layout.sharedLibrary]
+            .flatMap { library in componentDirectories.map { library.appending(path: $0) } }
             .flatMap(FileInspector.children)
-            .filter { Self.bundleExtensions.contains($0.pathExtension.lowercased()) }
-        return await (system + components).concurrentCompactMap(BundleReader.identity)
+            .filter { bundleExtensions.contains($0.pathExtension.lowercased()) }
     }
 
     private static func applicationURLs(in directory: URL, depth: Int) -> [URL] {

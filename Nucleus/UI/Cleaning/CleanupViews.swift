@@ -27,6 +27,7 @@ struct SelectAllToggle<Item: CleanupItem>: View {
 struct CleanupRow<Item: CleanupItem, Detail: View>: View {
     let item: Item
     let model: CleanupModel<Item>
+    var icon: RowIcon?
     var title: String?
     @ViewBuilder let detail: Detail
 
@@ -37,6 +38,7 @@ struct CleanupRow<Item: CleanupItem, Detail: View>: View {
                 .tint(.brand)
                 .labelsHidden()
                 .disabled(item.isLocked)
+            if let icon { RowIconView(icon: icon) }
             VStack(alignment: .leading, spacing: 2) {
                 Text(title ?? item.file.url.lastPathComponent).truncationMode(.middle)
                 detail.font(.caption).foregroundStyle(.secondary)
@@ -50,15 +52,14 @@ struct CleanupRow<Item: CleanupItem, Detail: View>: View {
         .onTapGesture { model.setSelected(!model.selection.contains(item.id), item) }
         .help(item.file.url.path)
         .contextMenu {
-            Button("Afficher dans le Finder") {
-                NSWorkspace.shared.activateFileViewerSelecting([item.file.url])
-            }
+            FinderButton(url: item.file.url)
         }
     }
 }
 
 struct ScoredSections<Item: ScoredItem, Detail: View>: View {
     let model: CleanupModel<Item>
+    var showsIcons = false
     @ViewBuilder let detail: (Item) -> Detail
 
     var body: some View {
@@ -67,7 +68,7 @@ struct ScoredSections<Item: ScoredItem, Detail: View>: View {
             if !items.isEmpty {
                 Section {
                     ForEach(items) { item in
-                        CleanupRow(item: item, model: model) { detail(item) }
+                        CleanupRow(item: item, model: model, icon: showsIcons ? .file(item.file.url) : nil) { detail(item) }
                     }
                 } header: {
                     HStack(spacing: 8) {

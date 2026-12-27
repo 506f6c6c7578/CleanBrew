@@ -30,23 +30,16 @@ struct QuarantineView: View {
     }
 
     private func row(for item: Item) -> some View {
-        HStack(spacing: 10) {
-            AppIcon(url: item.app.identity.bundleURL, length: 28)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(item.app.identity.displayName).fontWeight(.medium)
-                Text(origin(of: item.record)).font(.caption).foregroundStyle(.secondary)
-            }
-            Spacer(minLength: 8)
+        ItemRow(icon: .file(item.app.identity.bundleURL), title: item.app.identity.displayName) {
+        } detail: {
+            Text(origin(of: item.record))
+        } trailing: {
             Badge(
                 text: item.record.isApproved ? "Ouverture approuvée" : "Pas encore approuvée",
                 color: item.record.isApproved ? .safe : .caution
             )
         }
-        .lineLimit(1)
-        .padding(.vertical, 3)
-        .contextMenu {
-            Button("Afficher dans le Finder") { NSWorkspace.shared.activateFileViewerSelecting([item.app.identity.bundleURL]) }
-        }
+        .contextMenu { FinderButton(url: item.app.identity.bundleURL) }
     }
 
     private func origin(of record: QuarantineRecord) -> String {

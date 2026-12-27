@@ -3,6 +3,7 @@ import Foundation
 enum AppPage: Hashable {
     case section(AppSection)
     case storage(StorageTab)
+    case backups(BackupsTab)
     case network(NetworkTab)
     case extensions(ExtensionsTab)
     case packages(PackageTab)
@@ -17,6 +18,7 @@ enum AppPage: Hashable {
         switch self {
         case let .section(section): section
         case .storage: .storage
+        case .backups: .backups
         case .network: .network
         case .extensions: .extensions
         case .packages: .packages
@@ -36,6 +38,7 @@ extension AppPage {
         case .storage(.applications): "Caches"
         case .storage(.development): "Caches de développement"
         case let .storage(tab): tab.title
+        case let .backups(tab): tab.title
         case let .extensions(tab): tab.title
         default: section.title
         }

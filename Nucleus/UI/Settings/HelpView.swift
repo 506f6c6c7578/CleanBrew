@@ -43,6 +43,7 @@ private struct FeaturesHelp: View {
     @Environment(SettingsStore.self) private var settings
 
     var body: some View {
+        Section { FeatureRow(section: .overview) }
         ForEach(AppSectionGroup.allCases) { group in
             let sections = group.sections.filter(settings.isVisible)
             if !sections.isEmpty {

@@ -152,6 +152,21 @@ final class ToolchainsModel {
 
 @MainActor
 @Observable
+final class AIModelsModel {
+    let cleanup = CleanupModel<AIModel>(page: .storage(.models))
+
+    func scan(_ state: AppState) async {
+        await cleanup.scan(state) { await AIModelInventory(safety: state.safety).scan(progress: $0) }
+    }
+
+    func clean(_ state: AppState) async {
+        guard let outcomes = await state.clean(cleanup.selectedFiles, origin: String(localized: "Modèles d'IA")) else { return }
+        cleanup.apply(outcomes)
+    }
+}
+
+@MainActor
+@Observable
 final class SimulatorsModel {
     private(set) var inventory = SimulatorInventory.empty
     private(set) var isLoading = false

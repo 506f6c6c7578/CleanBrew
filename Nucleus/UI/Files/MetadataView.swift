@@ -132,8 +132,8 @@ struct MetadataView: View {
     }
 
     private func row(for report: MetadataReport) -> some View {
-        HStack(spacing: 10) {
-            AppIcon(url: report.url, length: 28)
+        HStack(spacing: RowIconView.spacing) {
+            AppIcon(url: report.url, length: RowIconView.length)
             VStack(alignment: .leading, spacing: 3) {
                 Text(report.url.lastPathComponent).fontWeight(.medium)
                 HStack(spacing: 6) {
@@ -149,9 +149,10 @@ struct MetadataView: View {
             Spacer(minLength: 8)
             if let copy = model.copies[report.id] {
                 Label("Copie créée", systemImage: "checkmark.circle.fill").foregroundStyle(.safe)
-                Button("Afficher dans le Finder") { NSWorkspace.shared.activateFileViewerSelecting([copy]) }.controlSize(.small)
+                FinderButton(url: copy).controlSize(.small)
             }
         }
         .padding(.vertical, 4)
+        .alignmentGuide(.listRowSeparatorLeading) { _ in RowIconView.length + RowIconView.spacing }
     }
 }

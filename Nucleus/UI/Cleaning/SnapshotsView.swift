@@ -62,8 +62,8 @@ struct SnapshotsView: View {
     }
 
     private func row(for snapshot: TimeMachineSnapshot) -> some View {
-        HStack(spacing: 10) {
-            Image(systemName: "clock").foregroundStyle(.secondary).accessibilityHidden(true)
+        HStack(spacing: 12) {
+            SymbolTile(symbol: "clock")
             Text(snapshot.date.formatted(date: .complete, time: .shortened))
             Spacer(minLength: 8)
             Button("Supprimer", systemImage: "trash") { pendingDeletion = [snapshot] }

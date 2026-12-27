@@ -13,6 +13,7 @@ package enum LogCategory: String, CaseIterable, Codable, Identifiable, Sendable 
     case hosts
     case simulators
     case snapshots
+    case backups
     case spotlight
     case metadata
     case commandLine
@@ -111,6 +112,7 @@ extension LogCategory {
         case .hosts: "Fichier hosts"
         case .simulators: "Simulateurs"
         case .snapshots: "Instantanés Time Machine"
+        case .backups: "Exclusions Time Machine"
         case .spotlight: "Spotlight"
         case .metadata: "Métadonnées"
         case .commandLine: "Commande du terminal"

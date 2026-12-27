@@ -45,23 +45,17 @@ struct HistoryView: View {
     }
 
     private func row(for entry: JournalEntry) -> some View {
-        HStack(spacing: 10) {
-            VStack(alignment: .leading, spacing: 3) {
-                HStack(spacing: 6) {
-                    Text(entry.origin).fontWeight(.medium)
-                    Badge(text: entry.status.label, color: entry.status.color)
-                }
-                Text(entry.sourcePath)
-                    .font(.technical)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-                    .truncationMode(.middle)
-                    .help(entry.sourcePath)
-                if let detail = entry.detail {
-                    Text(detail).font(.caption).foregroundStyle(.tertiary).textSelection(.enabled)
-                }
+        ItemRow(icon: .symbol(entry.status.symbol, entry.status.color), title: entry.origin) {
+            Badge(text: entry.status.label, color: entry.status.color)
+        } detail: {
+            Text(URL(filePath: entry.sourcePath).abbreviatedPath)
+                .font(.technical)
+                .truncationMode(.middle)
+                .help(entry.sourcePath)
+            if let detail = entry.detail {
+                Text(detail).foregroundStyle(.tertiary).lineLimit(nil).textSelection(.enabled)
             }
-            Spacer(minLength: 8)
+        } trailing: {
             Text(entry.date.formatted(date: .abbreviated, time: .shortened))
                 .font(.caption)
                 .foregroundStyle(.secondary)
@@ -69,7 +63,6 @@ struct HistoryView: View {
                 Button("Restaurer") { Task { await restore(entry) } }.disabled(state.isCleaning)
             }
         }
-        .padding(.vertical, 3)
         .contextMenu {
             if let trashPath = entry.trashPath, entry.isRestorable {
                 Button("Afficher dans la Corbeille") {
@@ -109,6 +102,16 @@ private extension JournalEntry.Status {
         case .restored: "Restauré"
         case .uninstalledByHomebrew: "Désinstallé par Homebrew"
         case .failed: "Échec"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .trashed: "trash"
+        case .removedFromTrash: "trash.slash"
+        case .restored: "arrow.uturn.backward"
+        case .uninstalledByHomebrew: "shippingbox"
+        case .failed: "exclamationmark.triangle"
         }
     }
 

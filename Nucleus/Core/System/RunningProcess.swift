@@ -30,12 +30,7 @@ package struct RunningProcess: Hashable, Sendable {
         return commandName.isEmpty || fileName.hasPrefix(commandName) ? fileName : commandName
     }
 
-    package var application: URL? {
-        guard let executable,
-              let index = executable.pathComponents.firstIndex(where: { $0.lowercased().hasSuffix(".app") })
-        else { return nil }
-        return URL(filePath: NSString.path(withComponents: Array(executable.pathComponents[...index])))
-    }
+    package var application: URL? { executable.flatMap(FileInspector.enclosingApplication) }
 
     package var ownerName: String {
         application?.deletingPathExtension().lastPathComponent ?? name

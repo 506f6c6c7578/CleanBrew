@@ -8,21 +8,15 @@ struct StorageStatusBar: View {
     @State private var availableCapacity: Int64?
 
     var body: some View {
+        let space = ReclaimableSpace(caches: caches, developerCaches: developerCaches)
         VStack(spacing: 0) {
             Divider()
             HStack(spacing: 12) {
                 Image(systemName: "internaldrive").foregroundStyle(.brandSoft).accessibilityHidden(true)
-                Text(summary).font(.callout).monospacedDigit().foregroundStyle(.secondary)
+                Text(summary(reclaimable: space.size)).font(.callout).monospacedDigit().foregroundStyle(.secondary)
                 Spacer(minLength: 8)
-                if caches.cleanup.isScanning || developerCaches.cleanup.isScanning {
-                    MeasureProgressBar(caches: caches, developerCaches: developerCaches).frame(width: 160)
-                } else if reclaimableSize == nil {
-                    Button("Estimer l'espace libérable") { Task { await measure() } }.disabled(state.isLoading)
-                } else {
-                    Button("Libérer de l'espace...") { state.section = .storage }
-                }
+                ReclaimButton(space: space)
             }
-            .prominent()
             .lineLimit(1)
             .padding(.horizontal, 16)
             .padding(.vertical, 10)
@@ -31,25 +25,51 @@ struct StorageStatusBar: View {
         .task(id: state.isCleaning) { availableCapacity = await Self.readAvailableCapacity() }
     }
 
-    private var reclaimableSize: Int64? {
+    private func summary(reclaimable: Int64?) -> String {
+        let reclaimable = reclaimable.map { String(localized: "\($0.formatted(.byteCount(style: .file))) de caches libérables") }
+        let available = availableCapacity.map { String(localized: "\($0.formatted(.byteCount(style: .file))) disponibles sur le disque") }
+        return [reclaimable, available].compactMap { $0 }.joined(separator: " · ")
+    }
+
+    private nonisolated static func readAvailableCapacity() async -> Int64? {
+        VolumeCapacity.current()?.available
+    }
+}
+
+@MainActor
+struct ReclaimableSpace {
+    let caches: CachesModel
+    let developerCaches: DeveloperCachesModel
+
+    var isMeasuring: Bool { caches.cleanup.isScanning || developerCaches.cleanup.isScanning }
+
+    var size: Int64? {
         guard caches.cleanup.hasScanned, developerCaches.cleanup.hasScanned else { return nil }
         let sizes = caches.cleanup.items.map { ($0.id, $0.size) } + developerCaches.cleanup.items.map { ($0.id, $0.size) }
         return Dictionary(sizes) { first, _ in first }.values.reduce(0, +)
     }
 
-    private var summary: String {
-        let reclaimable = reclaimableSize.map { String(localized: "\($0.formatted(.byteCount(style: .file))) de caches libérables") }
-        let available = availableCapacity.map { String(localized: "\($0.formatted(.byteCount(style: .file))) disponibles sur le disque") }
-        return [reclaimable, available].compactMap { $0 }.joined(separator: " · ")
-    }
-
-    private func measure() async {
+    func measure(_ state: AppState) async {
         await caches.scan(state)
         await developerCaches.scan(state)
     }
+}
 
-    private nonisolated static func readAvailableCapacity() async -> Int64? {
-        VolumeCapacity.current()?.available
+struct ReclaimButton: View {
+    @Environment(AppState.self) private var state
+    let space: ReclaimableSpace
+
+    var body: some View {
+        Group {
+            if space.isMeasuring {
+                MeasureProgressBar(caches: space.caches, developerCaches: space.developerCaches).frame(width: 160)
+            } else if space.size == nil {
+                Button("Estimer l'espace libérable") { Task { await space.measure(state) } }.disabled(state.isLoading)
+            } else {
+                Button("Libérer de l'espace...") { state.section = .storage }
+            }
+        }
+        .prominent()
     }
 }
 

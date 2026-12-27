@@ -38,8 +38,8 @@ struct LargeFilesView: View {
                 clean: { await model.clean(state) }
             ) {
                 ForEach(model.cleanup.items) { item in
-                    CleanupRow(item: item, model: model.cleanup) {
-                        Text((item.file.url.deletingLastPathComponent().path as NSString).abbreviatingWithTildeInPath)
+                    CleanupRow(item: item, model: model.cleanup, icon: .file(item.file.url)) {
+                        Text(item.file.url.deletingLastPathComponent().abbreviatedPath)
                             .font(.technical)
                             .truncationMode(.middle)
                         Text(detail(of: item))

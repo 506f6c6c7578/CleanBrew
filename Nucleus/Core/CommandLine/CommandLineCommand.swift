@@ -18,7 +18,8 @@ package enum CommandLineCommand: String, CaseIterable, Identifiable, Sendable {
         }
     }
 
-    case status, apps, scan, orphans, projects, launch, processes, ports, battery, disk, env, keys, brew, log, help
+    case status, check, apps, scan, orphans, rosetta, projects, models, launch, processes, crashes, ports, battery, disk
+    case env, keys, repos, protection, brew, log, help
     case clean, uninstall, duplicates
     case stop, hosts, sanitize
 
@@ -31,7 +32,8 @@ package enum CommandLineCommand: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .clean, .uninstall, .duplicates: .cleaning
         case .stop, .hosts, .sanitize: .action
-        case .status, .apps, .scan, .orphans, .projects, .launch, .processes, .ports, .battery, .disk, .env, .keys, .brew, .log, .help: .analysis
+        case .status, .check, .apps, .scan, .orphans, .rosetta, .projects, .models, .launch, .processes, .crashes, .ports, .battery, .disk,
+             .env, .keys, .repos, .protection, .brew, .log, .help: .analysis
         }
     }
 
@@ -45,13 +47,20 @@ package enum CommandLineCommand: String, CaseIterable, Identifiable, Sendable {
         case .stop: "\(rawValue) <PID>"
         case .hosts: "\(rawValue) [enable|disable <\(String(localized: "nom"))>]"
         case .sanitize: "\(rawValue) <\(String(localized: "fichier"))>..."
-        case .status, .apps, .orphans, .projects, .processes, .ports, .battery, .env, .keys, .brew, .help, .clean: rawValue
+        case .status, .check, .apps, .orphans, .rosetta, .projects, .models, .processes, .crashes, .ports, .battery, .env, .keys, .repos,
+             .protection, .brew, .help, .clean: rawValue
         }
     }
 
     package var summary: LocalizedStringResource {
         switch self {
         case .status: "Résume l'espace disque, les caches et Homebrew"
+        case .check: "Passe votre Mac en revue et liste ce qui mérite votre attention"
+        case .rosetta: "Liste les logiciels conçus pour les Mac Intel"
+        case .models: "Liste les modèles d'IA enregistrés sur ce Mac"
+        case .crashes: "Liste les applications qui ont planté"
+        case .repos: "Liste les dépôts Git et ce qui n'est pas encore envoyé"
+        case .protection: "Vérifie les protections de macOS"
         case .apps: "Liste les applications et leur source"
         case .scan: "Analyse les résidus d'une application"
         case .orphans: "Liste les dossiers orphelins"

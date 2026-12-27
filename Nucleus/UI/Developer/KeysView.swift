@@ -55,29 +55,19 @@ struct KeysView: View {
     }
 
     private func row(for key: SSHKey) -> some View {
-        HStack(spacing: 10) {
-            Image(systemName: key.hasPrivateKey ? "key.fill" : "key").foregroundStyle(.brandSoft).frame(width: 24).accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 3) {
-                HStack(spacing: 6) {
-                    Text(key.url.lastPathComponent).fontWeight(.medium)
-                    Badge(verbatim: "\(key.type) \(key.bits)", color: .secondary)
-                    if key.isInAgent { Badge(text: "Dans l'agent SSH", color: .safe) }
-                    if !key.hasPrivateKey { Badge(text: "Clé publique seule", color: .secondary) }
-                    ForEach(key.concerns, id: \.self) { Badge(text: $0.label, color: .critical) }
-                }
-                Text(key.fingerprint).font(.technical).foregroundStyle(.secondary).textSelection(.enabled)
-                if !key.comment.isEmpty { Text(key.comment).font(.caption).foregroundStyle(.tertiary) }
-            }
-            .lineLimit(1)
-            .truncationMode(.middle)
-            Spacer(minLength: 8)
+        ItemRow(icon: .symbol(key.hasPrivateKey ? "key.fill" : "key"), title: key.url.lastPathComponent) {
+            Badge(verbatim: "\(key.type) \(key.bits)", color: .secondary)
+            if key.isInAgent { Badge(text: "Dans l'agent SSH", color: .safe) }
+            if !key.hasPrivateKey { Badge(text: "Clé publique seule", color: .secondary) }
+            ForEach(key.concerns, id: \.self) { Badge(text: $0.label, color: .critical) }
+        } detail: {
+            Text(key.fingerprint).font(.technical).truncationMode(.middle).textSelection(.enabled)
+            if !key.comment.isEmpty { Text(key.comment).foregroundStyle(.tertiary).truncationMode(.middle) }
+        } trailing: {
             if let date = key.creationDate { Text(date.formatted(date: .abbreviated, time: .omitted)).font(.caption).foregroundStyle(.secondary) }
             CopyButton(title: "Copier l'empreinte", text: key.fingerprint)
         }
-        .padding(.vertical, 4)
-        .contextMenu {
-            Button("Afficher dans le Finder") { NSWorkspace.shared.activateFileViewerSelecting([key.url]) }
-        }
+        .contextMenu { FinderButton(url: key.url) }
     }
 
     @ViewBuilder
@@ -88,17 +78,13 @@ struct KeysView: View {
             List {
                 ListExplanation(text: "Certificats de votre Trousseau, du plus proche de l'expiration au plus éloigné. Nucleus les lit sans les modifier : gérez-les dans Trousseaux d'accès.")
                 ForEach(certificates) { certificate in
-                    HStack(spacing: 10) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(certificate.name).fontWeight(.medium)
-                            if let issuer = certificate.issuer { Text("Émis par \(issuer)").font(.caption).foregroundStyle(.secondary) }
-                        }
-                        .lineLimit(1)
-                        Spacer(minLength: 8)
+                    ItemRow(icon: .symbol("checkmark.seal", certificate.validity().color), title: certificate.name) {
+                    } detail: {
+                        if let issuer = certificate.issuer { Text("Émis par \(issuer)") }
+                    } trailing: {
                         Text(certificate.expirationDate.formatted(date: .abbreviated, time: .omitted)).font(.caption).foregroundStyle(.secondary)
                         Badge(text: certificate.validity().label, color: certificate.validity().color)
                     }
-                    .padding(.vertical, 3)
                 }
             }
             .listStyle(.inset)

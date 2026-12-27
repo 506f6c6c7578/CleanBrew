@@ -47,6 +47,11 @@ extension ToolchainVersion: CleanupItem {
     var isLocked: Bool { lock != nil }
 }
 
+extension AIModel: CleanupItem {
+    var measuredSize: Int64? { size }
+    var isLocked: Bool { isManagedByOllama }
+}
+
 extension DuplicateFile: CleanupItem {
     var measuredSize: Int64? { size }
     var isLocked: Bool { isOriginal }

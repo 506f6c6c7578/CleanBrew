@@ -17,6 +17,14 @@ struct NucleusApp: App {
     @State private var diskMap = DiskMapModel()
     @State private var metadata = MetadataModel()
     @State private var launchItems = LaunchItemsModel()
+    @State private var aiModels = AIModelsModel()
+    @State private var review = ScanModel<Review>(page: .section(.overview))
+    @State private var architectures = ScanModel<[SoftwareArchitecture]>(page: .section(.compatibility))
+    @State private var protections = ScanModel<[ProtectionCheck]>(page: .section(.protection))
+    @State private var crashes = ScanModel<[CrashingProgram]>(page: .section(.crashes))
+    @State private var repositories = ScanModel<[Repository]>(page: .section(.repositories))
+    @State private var backupFolders = ScanModel<[BackupFolder]>(page: .backups(.exclusions))
+    @State private var deviceBackups = ScanModel<[DeviceBackup]>(page: .backups(.devices))
 
     var body: some Scene {
         let state = delegate.state
@@ -37,6 +45,14 @@ struct NucleusApp: App {
                 .environment(diskMap)
                 .environment(metadata)
                 .environment(launchItems)
+                .environment(aiModels)
+                .environment(review)
+                .environment(architectures)
+                .environment(protections)
+                .environment(crashes)
+                .environment(repositories)
+                .environment(backupFolders)
+                .environment(deviceBackups)
                 .activatesState(state)
                 .background { LaunchVeil(delegate: delegate) }
         }

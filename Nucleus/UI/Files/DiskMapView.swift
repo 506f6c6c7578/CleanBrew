@@ -260,7 +260,7 @@ private struct DiskNodeMenu: View {
         if case .remainder = node.kind {
             EmptyView()
         } else {
-            Button("Afficher dans le Finder") { NSWorkspace.shared.activateFileViewerSelecting([node.url]) }
+            FinderButton(url: node.url)
         }
     }
 }

@@ -57,6 +57,12 @@ package enum FileInspector {
         status(of: path) != nil
     }
 
+    package static func enclosingApplication(of url: URL) -> URL? {
+        let components = url.pathComponents
+        guard let bundle = components.firstIndex(where: { $0.lowercased().hasSuffix(".app") }) else { return nil }
+        return URL(filePath: NSString.path(withComponents: Array(components[...bundle])))
+    }
+
     package static func isUnreadableDirectory(_ path: String) -> Bool {
         kind(of: path) == .directory && (try? FileManager.default.contentsOfDirectory(atPath: path)) == nil
     }

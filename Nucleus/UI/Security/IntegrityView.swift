@@ -9,6 +9,22 @@ struct IntegrityView: View {
         var id: InstalledApp.ID { app.id }
     }
 
+    private enum Filter: Int {
+        case all
+        case watched
+        case notarized
+        case store
+
+        func matches(_ report: Report) -> Bool {
+            switch self {
+            case .all: true
+            case .watched: report.signature.trust < .notarized
+            case .notarized: report.signature.trust == .notarized
+            case .store: report.signature.trust > .notarized
+            }
+        }
+    }
+
     private enum Verification: Equatable {
         case running
         case intact
@@ -18,16 +34,19 @@ struct IntegrityView: View {
     @Environment(AppState.self) private var state
     @State private var reports: [Report] = []
     @State private var verifications: [InstalledApp.ID: Verification] = [:]
+    @State private var filter = Filter.all.rawValue
     @State private var search = ""
     @State private var progress = WorkProgress()
     @State private var isLoading = true
 
     var body: some View {
         VStack(spacing: 0) {
-            SectionHeader(explanation: "La signature prouve qui a publié l'app. « Vérifier » relit aussi tous ses fichiers pour détecter une modification.") {
-                Text(summary).font(.callout).foregroundStyle(.secondary)
+            SectionHeader(explanation: "La signature prouve qui a publié l'app. « Vérifier » relit aussi tous ses fichiers pour détecter une modification.") {}
+            VStack(spacing: 0) {
+                FilterTiles(tiles: tiles, selection: $filter)
+                content
             }
-            content.loading(isLoading ? Activity(title: "Lecture des signatures...", progress: progress) : nil)
+            .loading(isLoading ? Activity(title: "Lecture des signatures...", progress: progress) : nil)
         }
         .searchable(text: $search, prompt: "Nom, éditeur ou identifiant")
         .task(id: state.catalog.applications) { await load() }
@@ -37,47 +56,47 @@ struct IntegrityView: View {
     private var content: some View {
         if rows.isEmpty, !search.isEmpty {
             EmptySearchView(search: $search)
+        } else if rows.isEmpty, !isLoading {
+            EmptyStateView(title: "Aucune application dans cette liste", symbol: "checkmark.circle")
         } else {
             List(rows, rowContent: row).listStyle(.inset)
         }
     }
 
-    private var rows: [Report] {
-        guard !search.isEmpty else { return reports }
-        return reports.filter { report in
-            [report.app.identity.displayName, report.app.identity.bundleIdentifier, report.signature.authority ?? ""]
-                .contains { $0.localizedCaseInsensitiveContains(search) }
-        }
+    private var tiles: [FilterTile] {
+        func count(_ filter: Filter) -> Int { reports.count(where: filter.matches) }
+        return [
+            FilterTile(id: Filter.all.rawValue, title: "Toutes", count: reports.count, symbol: "square.grid.2x2"),
+            FilterTile(id: Filter.watched.rawValue, title: "À surveiller", count: count(.watched), symbol: "exclamationmark.triangle", color: count(.watched) > 0 ? .caution : .safe),
+            FilterTile(id: Filter.notarized.rawValue, title: "Notariées", count: count(.notarized), symbol: "checkmark.seal", color: .safe),
+            FilterTile(id: Filter.store.rawValue, title: "App Store et Apple", count: count(.store), symbol: "bag", color: .safe),
+        ]
     }
 
-    private var summary: LocalizedStringResource {
-        let count = reports.count { $0.signature.trust < .notarized }
-        return count == 0 ? "Aucune app à surveiller" : "\(count) apps à surveiller"
+    private var rows: [Report] {
+        let filter = Filter(rawValue: filter) ?? .all
+        return reports.filter { report in
+            filter.matches(report) && (search.isEmpty || [report.app.identity.displayName, report.app.identity.bundleIdentifier, report.signature.authority ?? ""]
+                .contains { $0.localizedCaseInsensitiveContains(search) })
+        }
     }
 
     private func row(for report: Report) -> some View {
-        HStack(spacing: 10) {
-            AppIcon(url: report.app.identity.bundleURL, length: 28)
-            VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: 6) {
-                    Text(report.app.identity.displayName).fontWeight(.medium)
-                    Badge(text: report.signature.trust.label, color: report.signature.trust.color)
-                    if !report.signature.hasHardenedRuntime, report.signature.trust > .unsigned {
-                        Badge(text: "Sans protection renforcée", color: .secondary)
-                            .help("Cette app n'active pas le « hardened runtime », qui limite l'injection de code")
-                    }
-                }
-                Text(report.signature.authority ?? String(localized: report.signature.trust.explanation))
-                    .font(.technical)
-                    .foregroundStyle(.secondary)
-                    .textSelection(.enabled)
+        ItemRow(icon: .file(report.app.identity.bundleURL), title: report.app.identity.displayName) {
+            Badge(text: report.signature.trust.label, color: report.signature.trust.color)
+                .help(Text(report.signature.trust.explanation))
+            if !report.signature.hasHardenedRuntime, report.signature.trust > .unsigned {
+                Badge(text: "Sans protection renforcée", color: .secondary)
+                    .help("Cette app n'active pas le « hardened runtime », qui limite l'injection de code")
             }
-            .lineLimit(1)
-            .help(Text(report.signature.trust.explanation))
-            Spacer(minLength: 8)
+        } detail: {
+            Text(report.signature.authority ?? String(localized: report.signature.trust.explanation))
+                .font(.technical)
+                .textSelection(.enabled)
+        } trailing: {
             verification(of: report.app)
         }
-        .padding(.vertical, 3)
+        .contextMenu { FinderButton(url: report.app.identity.bundleURL) }
     }
 
     @ViewBuilder

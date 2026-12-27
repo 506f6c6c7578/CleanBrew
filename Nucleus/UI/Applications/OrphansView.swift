@@ -23,7 +23,7 @@ struct OrphansView: View {
             scan: { await model.scan(state) },
             clean: { await model.clean(state) }
         ) {
-            ScoredSections(model: model.cleanup) { item in
+            ScoredSections(model: model.cleanup, showsIcons: true) { item in
                 Text([item.locationName, item.doubt.map { String(localized: $0.explanation) }].compactMap { $0 }.joined(separator: " · "))
             }
         }

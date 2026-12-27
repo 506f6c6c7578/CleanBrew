@@ -33,22 +33,14 @@ struct SpotlightView: View {
     }
 
     private func row(for volume: SpotlightVolume) -> some View {
-        HStack(spacing: 10) {
-            Image(systemName: volume.isStartupVolume ? "internaldrive" : "externaldrive")
-                .foregroundStyle(.brandSoft)
-                .frame(width: 24)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(volume.name).fontWeight(.medium)
-                Text(volume.path).font(.technical).foregroundStyle(.secondary).truncationMode(.middle)
-            }
-            .lineLimit(1)
-            Spacer(minLength: 8)
+        ItemRow(icon: .symbol(volume.isStartupVolume ? "internaldrive" : "externaldrive"), title: volume.name) {
             Badge(text: volume.indexing.label, color: volume.indexing.color)
+        } detail: {
+            Text(volume.path).font(.technical).truncationMode(.middle)
+        } trailing: {
             Button("Reconstruire...") { pendingVolume = volume }
                 .disabled(volume.indexing != .enabled || state.isBusy)
         }
-        .padding(.vertical, 4)
     }
 
     private func load() async {

@@ -20,7 +20,7 @@ struct FontsView: View {
             clean: { await model.clean(state) }
         ) {
             ForEach(model.cleanup.items) { item in
-                CleanupRow(item: item, model: model.cleanup, title: title(of: item)) {
+                CleanupRow(item: item, model: model.cleanup, icon: .symbol("textformat"), title: title(of: item)) {
                     Text(Self.sample).font(.custom(item.postScriptNames[0], size: 15)).foregroundStyle(.primary)
                     HStack(spacing: 6) {
                         if !item.duplicates.isEmpty {
@@ -28,7 +28,7 @@ struct FontsView: View {
                                 .help("Aussi présente dans :\n\(item.duplicates.map(\.path).joined(separator: "\n"))")
                         }
                         if let version = item.version { Text("version \(version)") }
-                        Text((item.file.url.path as NSString).abbreviatingWithTildeInPath)
+                        Text(item.file.url.abbreviatedPath)
                             .font(.technical)
                             .truncationMode(.middle)
                     }

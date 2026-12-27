@@ -170,20 +170,13 @@ private struct PackageRow: View {
     let onRemove: () -> Void
 
     var body: some View {
-        HStack(spacing: 12) {
-            icon
-            VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: 6) {
-                    Text(package.name).fontWeight(.medium)
-                    if package.isPinned { Badge(text: "Épinglé", color: .brandSoft) }
-                    if package.isDeprecated { Badge(text: "Obsolète", color: .critical) }
-                    if !package.isInstalledOnRequest { Badge(text: "Dépendance", color: .secondary) }
-                }
-                if let summary = package.summary {
-                    Text(summary).font(.caption).foregroundStyle(.secondary).lineLimit(1)
-                }
-            }
-            Spacer(minLength: 8)
+        ItemRow(icon: icon, title: package.name) {
+            if package.isPinned { Badge(text: "Épinglé", color: .brandSoft) }
+            if package.isDeprecated { Badge(text: "Obsolète", color: .critical) }
+            if !package.isInstalledOnRequest { Badge(text: "Dépendance", color: .secondary) }
+        } detail: {
+            if let summary = package.summary { Text(summary) }
+        } trailing: {
             Text(package.isOutdated ? "\(package.installedVersion) → \(package.latestVersion)" : package.installedVersion)
                 .font(.callout.monospacedDigit())
                 .foregroundStyle(package.isOutdated ? AnyShapeStyle(.caution) : AnyShapeStyle(.secondary))
@@ -200,19 +193,10 @@ private struct PackageRow: View {
             .menuIndicator(.hidden)
             .fixedSize()
         }
-        .padding(.vertical, 3)
     }
 
-    @ViewBuilder
-    private var icon: some View {
-        if let path = package.applicationPaths.first, FileInspector.exists(path) {
-            AppIcon(url: URL(filePath: path), length: 28)
-        } else {
-            Image(systemName: package.kind == .cask ? "shippingbox" : "terminal")
-                .foregroundStyle(.secondary)
-                .frame(width: 28, height: 28)
-                .background(.quaternary.opacity(0.5), in: .rect(cornerRadius: 7))
-                .accessibilityHidden(true)
-        }
+    private var icon: RowIcon {
+        let application = package.applicationPaths.first(where: FileInspector.exists)
+        return application.map { .file(URL(filePath: $0)) } ?? .symbol(package.kind == .cask ? "shippingbox" : "terminal")
     }
 }

@@ -50,13 +50,13 @@ private struct BatteryTiles: View {
     let status: BatteryStatus
 
     var body: some View {
-        LazyVGrid(columns: [GridItem(.adaptive(minimum: 170), spacing: 12)], spacing: 12) {
-            BatteryTile(title: "Charge", value: status.chargeLabel, detail: chargeDetail, symbol: status.isCharging ? "bolt.fill" : "battery.75percent")
-            BatteryTile(title: "Capacité restante", value: status.healthLabel, detail: status.capacityLabel, symbol: "heart", color: healthColor)
-            BatteryTile(title: "Cycles", value: status.cycleCount.formatted(), detail: cyclesDetail, symbol: "arrow.triangle.2.circlepath")
-            BatteryTile(title: "Puissance", value: status.powerLabel, detail: powerDetail, symbol: "powerplug")
+        TileGrid {
+            StatTile(title: "Charge", value: status.chargeLabel, detail: chargeDetail, symbol: status.isCharging ? "bolt.fill" : "battery.75percent")
+            StatTile(title: "Capacité restante", value: status.healthLabel, detail: status.capacityLabel, symbol: "heart", color: healthColor)
+            StatTile(title: "Cycles", value: status.cycleCount.formatted(), detail: cyclesDetail, symbol: "arrow.triangle.2.circlepath")
+            StatTile(title: "Puissance", value: status.powerLabel, detail: powerDetail, symbol: "powerplug")
             if let temperature = status.temperatureLabel {
-                BatteryTile(title: "Température", value: temperature, detail: nil, symbol: "thermometer.medium")
+                StatTile(title: "Température", value: temperature, symbol: "thermometer.medium")
             }
         }
     }
@@ -74,28 +74,6 @@ private struct BatteryTiles: View {
 
     private var powerDetail: String? {
         status.adapterPower.map { String(localized: "Adaptateur de \($0.formatted()) W") }
-    }
-}
-
-private struct BatteryTile: View {
-    let title: LocalizedStringResource
-    let value: String
-    let detail: String?
-    let symbol: String
-    var color = Color.brandSoft
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Label { Text(title) } icon: { Image(systemName: symbol).foregroundStyle(color) }
-                .font(.callout)
-                .foregroundStyle(.secondary)
-            Text(value).font(.title.weight(.semibold))
-            Text(detail ?? " ").font(.caption).foregroundStyle(.secondary).lineLimit(1)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(14)
-        .card()
-        .accessibilityElement(children: .combine)
     }
 }
 

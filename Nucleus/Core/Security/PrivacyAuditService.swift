@@ -150,8 +150,7 @@ package struct PrivacyAuditService: Sendable {
     private func location(of client: String, isPath: Bool) -> URL? {
         guard isPath else { return runtime.installedLocations(ofIdentifier: client).first }
         guard FileInspector.exists(client) else { return nil }
-        let components = client.split(separator: "/")
-        guard let bundle = components.firstIndex(where: { $0.hasSuffix(".app") }) else { return URL(filePath: client) }
-        return URL(filePath: "/" + components[...bundle].joined(separator: "/"))
+        let program = URL(filePath: client)
+        return FileInspector.enclosingApplication(of: program) ?? program
     }
 }

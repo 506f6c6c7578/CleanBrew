@@ -90,3 +90,125 @@ extension MetadataReport.Finding {
         }
     }
 }
+
+extension ProtectionCheck.Kind {
+    package var title: LocalizedStringResource {
+        switch self {
+        case .diskEncryption: "Chiffrement du disque"
+        case .systemIntegrity: "Intégrité du système"
+        case .applicationControl: "Contrôle des applications"
+        case .malwareProtection: "Protection contre les logiciels malveillants"
+        case .firewall: "Coupe-feu"
+        case .screenLock: "Verrouillage de l'écran"
+        case .automaticLogin: "Ouverture de session"
+        case .systemUpdates: "Mises à jour de macOS"
+        case .securityFixes: "Correctifs de sécurité"
+        case .remoteAccess: "Partage et accès à distance"
+        case .backup: "Sauvegarde Time Machine"
+        }
+    }
+
+    package var settingsURL: URL? {
+        let pane = switch self {
+        case .diskEncryption: "com.apple.settings.PrivacySecurity.extension?FileVault"
+        case .applicationControl: "com.apple.settings.PrivacySecurity.extension?Security"
+        case .firewall: "com.apple.Network-Settings.extension?Firewall"
+        case .screenLock: "com.apple.Lock-Screen-Settings.extension"
+        case .automaticLogin: "com.apple.Users-Groups-Settings.extension"
+        case .systemUpdates, .securityFixes: "com.apple.Software-Update-Settings.extension"
+        case .remoteAccess: "com.apple.Sharing-Settings.extension"
+        case .backup: "com.apple.Time-Machine-Settings.extension"
+        case .systemIntegrity, .malwareProtection: ""
+        }
+        return pane.isEmpty ? nil : URL(string: "x-apple.systempreferences:" + pane)
+    }
+}
+
+extension ProtectionCheck.Level {
+    package var label: LocalizedStringResource {
+        switch self {
+        case .critical: "À corriger"
+        case .attention: "À surveiller"
+        case .unknown: "État inconnu"
+        case .information: "Pour information"
+        case .safe: "Protégé"
+        }
+    }
+}
+
+extension SoftwareArchitecture.Kind {
+    package var label: LocalizedStringResource {
+        switch self {
+        case .application: "Application"
+        case .plugin: "Plugin"
+        case .command: "Commande"
+        case .helper: "Programme d'arrière-plan"
+        }
+    }
+}
+
+extension SoftwareArchitecture.Support {
+    package var label: LocalizedStringResource {
+        switch self {
+        case .obsolete: "Ne s'ouvre plus"
+        case .intel: "Intel, avec Rosetta"
+        case .universal: "Universelle"
+        case .native: "Apple Silicon"
+        }
+    }
+}
+
+extension CrashReport.Cause {
+    package var label: LocalizedStringResource {
+        switch self {
+        case .memoryAccess: "Accès mémoire interdit"
+        case .internalError: "Erreur interne"
+        case .resourceLimit: "Trop de ressources utilisées"
+        case .missingLibrary: "Composant manquant"
+        case .invalidSignature: "Signature refusée par macOS"
+        case .stopped: "Arrêt après une erreur"
+        case .unknown: "Cause inconnue"
+        }
+    }
+}
+
+extension BackupFolder.Status {
+    package var label: LocalizedStringResource {
+        switch self {
+        case .included: "Sauvegardé"
+        case .excluded: "Exclu"
+        case .excludedByMacOS: "Déjà exclu par macOS"
+        }
+    }
+}
+
+extension Repository {
+    package var details: [String] {
+        if let problem { return [String(localized: problem.label)] }
+        return [
+            changedFiles > 0 ? String(localized: "\(changedFiles) fichiers modifiés") : nil,
+            untrackedFiles > 0 ? String(localized: "\(untrackedFiles) nouveaux fichiers") : nil,
+            unpushedCommits > 0 ? String(localized: "\(unpushedCommits) commits non envoyés") : nil,
+            stashes > 0 ? String(localized: "\(stashes) remises de côté") : nil,
+        ].compactMap { $0 }
+    }
+}
+
+extension Repository.Problem {
+    package var label: LocalizedStringResource {
+        switch self {
+        case .customCommands: "Non analysé : ce dépôt lance ses propres commandes"
+        case .unreadable: "Git n'a pas pu lire ce dépôt"
+        }
+    }
+}
+
+extension ReviewFinding.Severity {
+    package var label: LocalizedStringResource {
+        switch self {
+        case .critical: "À corriger"
+        case .attention: "À surveiller"
+        case .information: "Pour information"
+        }
+    }
+}

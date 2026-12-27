@@ -72,14 +72,18 @@ struct MainView: View {
     @ViewBuilder
     private var content: some View {
         switch state.section {
+        case .overview: OverviewView()
         case .uninstaller: ApplicationsView()
         case .orphans: OrphansView()
+        case .compatibility: CompatibilityView()
         case .associations: AssociationsView()
         case .storage: StorageView()
         case .diskMap: DiskMapView()
         case .duplicates: DuplicatesView()
+        case .backups: BackupsView()
         case .launchItems: LaunchItemsView()
         case .processes: ProcessesView()
+        case .crashes: CrashesView()
         case .network: NetworkView()
         case .battery: BatteryView()
         case .extensions: ExtensionsAndFontsView()
@@ -88,9 +92,11 @@ struct MainView: View {
         case .dependencies: HomebrewContainer { DependenciesView() }
         case .services: HomebrewContainer { ServicesAndTapsView() }
         case .profiles: HomebrewContainer { ProfilesView() }
+        case .repositories: RepositoriesView()
         case .environment: EnvironmentView()
         case .hosts: HostsView()
         case .keys: KeysView()
+        case .protection: ProtectionView()
         case .privacy: PrivacyView()
         case .integrity: IntegrityView()
         case .metadata: MetadataView()
@@ -123,15 +129,17 @@ private struct Sidebar: View {
     @Environment(SettingsStore.self) private var settings
     @Environment(OrphansModel.self) private var orphans
     @Environment(LaunchItemsModel.self) private var launchItems
+    @Environment(ScanModel<Review>.self) private var review
     @State private var clickedSection: AppSection?
 
     var body: some View {
         ScrollViewReader { proxy in
             List(selection: Binding(get: { state.section }, set: select)) {
+                Section { row(for: .overview) }
                 ForEach(AppSectionGroup.allCases) { group in
                     let sections = group.sections.filter(settings.isVisible)
                     if !sections.isEmpty {
-                        Section {
+                        Section(isExpanded: Binding { settings.isExpanded(group) } set: { settings.setExpanded($0, group) }) {
                             ForEach(sections, content: row)
                         } header: {
                             Text(group.title).font(.caption.weight(.semibold)).textCase(.uppercase)
@@ -145,7 +153,10 @@ private struct Sidebar: View {
                 }
             }
             .mask { ScrollEdgeFade() }
-            .onChange(of: state.section) {
+            .onChange(of: state.section, initial: true) {
+                if let group = AppSectionGroup.allCases.first(where: { $0.sections.contains(state.section) }), !settings.isExpanded(group) {
+                    settings.setExpanded(true, group)
+                }
                 if clickedSection != state.section { reveal(state.section, proxy) }
                 clickedSection = nil
             }
@@ -176,6 +187,7 @@ private struct Sidebar: View {
 
     private func badge(for section: AppSection) -> Int {
         switch section {
+        case .overview: review.value?.findings.count { settings.isVisible($0.subject.page.section) } ?? 0
         case .uninstaller: state.removedApplications.count
         case .orphans: orphans.cleanup.items.count
         case .launchItems: launchItems.items.count

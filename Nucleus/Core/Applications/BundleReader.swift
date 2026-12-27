@@ -47,6 +47,13 @@ package enum BundleReader {
         infoDictionary(at: url)?["CFBundleIdentifier"] as? String
     }
 
+    static func executable(at url: URL) -> URL? {
+        guard let name = infoDictionary(at: url)?["CFBundleExecutable"] as? String, !name.isEmpty, !name.contains("/") else { return nil }
+        return ["Contents/MacOS", "WrappedBundle", "Versions/Current", ""].lazy
+            .map { url.appending(path: $0).appending(path: name) }
+            .first { FileManager.default.fileExists(atPath: $0.path) }
+    }
+
     package static func propertyList(at url: URL) -> [String: Any]? {
         guard let data = try? Data(contentsOf: url) else { return nil }
         return try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any]
