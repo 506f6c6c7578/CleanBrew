@@ -31,6 +31,16 @@ package struct SystemProcessControl: ProcessControlling {
         guard kill(pid, signal) == 0 else { throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EPERM) }
     }
 
+    static func identifiers() -> [pid_t] {
+        var pids = [pid_t](repeating: 0, count: Int(proc_listallpids(nil, 0)) + 64)
+        let count = Int(proc_listallpids(&pids, Int32(pids.count * MemoryLayout<pid_t>.stride)))
+        return Array(pids.prefix(max(0, count)))
+    }
+
+    @Sendable static func runningExecutables() -> [String] {
+        identifiers().compactMap { executable(of: $0)?.path }
+    }
+
     private static func executable(of pid: pid_t) -> URL? {
         var path = [UInt8](repeating: 0, count: maximumPathLength)
         guard proc_pidpath(pid, &path, UInt32(path.count)) > 0 else { return nil }

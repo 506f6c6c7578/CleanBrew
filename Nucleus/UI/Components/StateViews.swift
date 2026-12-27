@@ -1,9 +1,10 @@
 import NucleusCore
 import SwiftUI
 
-struct Activity: Equatable {
+struct Activity {
     let title: LocalizedStringResource
     var detail: String?
+    var progress: WorkProgress?
 }
 
 extension View {
@@ -37,7 +38,7 @@ private struct LoadingCard: View {
 
     var body: some View {
         VStack(spacing: 14) {
-            ProgressView().controlSize(.large)
+            if activity.progress == nil { ProgressView().controlSize(.large) }
             VStack(spacing: 4) {
                 Text(activity.title).font(.headline)
                 if let detail = activity.detail {
@@ -45,6 +46,7 @@ private struct LoadingCard: View {
                 }
             }
             .multilineTextAlignment(.center)
+            if let progress = activity.progress { WorkProgressView(progress: progress).frame(width: 260) }
         }
         .frame(minWidth: 190, maxWidth: 300)
         .fixedSize(horizontal: true, vertical: false)
@@ -55,6 +57,31 @@ private struct LoadingCard: View {
         .shadow(color: .black.opacity(0.18), radius: 24, y: 8)
         .padding(20)
         .accessibilityElement(children: .combine)
+    }
+}
+
+struct WorkProgressView: View {
+    static let refreshInterval: TimeInterval = 0.1
+
+    let progress: WorkProgress
+
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: Self.refreshInterval)) { _ in
+            let snapshot = progress.snapshot
+            VStack(spacing: 6) {
+                ProgressView(value: snapshot.fraction).progressViewStyle(.linear)
+                HStack {
+                    Text(snapshot.detail)
+                    Spacer(minLength: 8)
+                    if let fraction = snapshot.fraction { Text(fraction.formatted(.percent.precision(.fractionLength(0)))) }
+                }
+                .font(.caption)
+                .monospacedDigit()
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+            }
+        }
+        .tint(.brand)
     }
 }
 

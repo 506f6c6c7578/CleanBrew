@@ -40,12 +40,17 @@ struct HelpView: View {
 }
 
 private struct FeaturesHelp: View {
+    @Environment(SettingsStore.self) private var settings
+
     var body: some View {
         ForEach(AppSectionGroup.allCases) { group in
-            Section {
-                ForEach(group.sections, content: FeatureRow.init)
-            } header: {
-                Text(group.title)
+            let sections = group.sections.filter(settings.isVisible)
+            if !sections.isEmpty {
+                Section {
+                    ForEach(sections, content: FeatureRow.init)
+                } header: {
+                    Text(group.title)
+                }
             }
         }
         Section("Nucleus") {

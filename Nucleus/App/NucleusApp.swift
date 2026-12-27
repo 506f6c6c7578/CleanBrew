@@ -1,5 +1,6 @@
 import AppKit
 import NucleusCore
+import ServiceManagement
 import SwiftUI
 
 @main
@@ -101,11 +102,16 @@ private struct UpdateCommand: View {
 private final class AppDelegate: NSObject, NSApplicationDelegate {
     let state: AppState
     private(set) var isLaunching = true
+    private var startsReduced = false
 
     override init() {
         PreferencesMigration.fromCleanBrew.run()
         state = AppState()
         super.init()
+    }
+
+    func applicationWillFinishLaunching(_ notification: Notification) {
+        state.settings.theme.apply()
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -115,14 +121,15 @@ private final class AppDelegate: NSObject, NSApplicationDelegate {
             name: NSWindow.willCloseNotification,
             object: nil
         )
-        isLaunching = false
         let resumesInMenuBar = state.updates.takeMenuBarResumption()
-        let startsInMenuBar = state.settings.watchesRemovals && (isOpenedAtLogin || resumesInMenuBar)
-        for window in NSApplication.shared.windows where window.isMainApplicationWindow {
-            if startsInMenuBar { window.close() }
-            window.alphaValue = 1
+        startsReduced = resumesInMenuBar || state.settings.opensReducedAtLogin && isOpenedAtLogin
+        let windows = NSApplication.shared.windows.filter(\.isMainApplicationWindow)
+        if windows.isEmpty {
+            if startsReduced, state.settings.watchesRemovals { finishLaunching(with: nil) } else { requestMainWindow() }
+        } else {
+            windows.forEach(finishLaunching)
         }
-        if !startsInMenuBar { state.showUnseenReleaseNotes() }
+        if !startsReduced { state.showUnseenReleaseNotes() }
         state.startUpdates()
     }
 
@@ -131,9 +138,13 @@ private final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
+        if let window = sender.windows.first(where: { $0.isMainApplicationWindow && $0.isMiniaturized }) {
+            window.deminiaturize(nil)
+            return false
+        }
         let isMainWindowVisible = sender.windows.contains { $0.isMainApplicationWindow && $0.isVisible }
         if !isMainWindowVisible { state.openMainWindow() }
-        return isMainWindowVisible
+        return isMainWindowVisible || !state.canOpenMainWindow
     }
 
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
@@ -147,8 +158,33 @@ private final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private var isOpenedAtLogin: Bool {
-        guard let event = NSAppleEventManager.shared().currentAppleEvent, event.eventID == kAEOpenApplication else { return false }
-        return event.paramDescriptor(forKeyword: keyAEPropData)?.enumCodeValue == keyAELaunchedAsLogInItem
+        if let event = NSAppleEventManager.shared().currentAppleEvent, event.eventID == kAEOpenApplication,
+           event.paramDescriptor(forKeyword: keyAEPropData)?.enumCodeValue == keyAELaunchedAsLogInItem { return true }
+        return SMAppService.mainApp.status == .enabled && LoginSession.hasJustStarted()
+    }
+
+    func finishLaunching(with window: NSWindow?) {
+        isLaunching = false
+        if startsReduced {
+            if state.settings.watchesRemovals {
+                window?.close()
+                NSApplication.shared.setActivationPolicy(.accessory)
+            } else {
+                window?.miniaturize(nil)
+            }
+        }
+        window?.alphaValue = 1
+    }
+
+    private func requestMainWindow() {
+        let event = NSAppleEventDescriptor(
+            eventClass: AEEventClass(kCoreEventClass),
+            eventID: AEEventID(kAEReopenApplication),
+            targetDescriptor: .currentProcess(),
+            returnID: AEReturnID(kAutoGenerateReturnID),
+            transactionID: AETransactionID(kAnyTransactionID)
+        )
+        _ = try? event.sendEvent(options: .noReply, timeout: TimeInterval(kAEDefaultTimeout))
     }
 
     @objc private func windowWillClose(_ notification: Notification) {
@@ -164,6 +200,14 @@ private struct LaunchVeil: NSViewRepresentable {
         override func viewWillMove(toWindow window: NSWindow?) {
             super.viewWillMove(toWindow: window)
             if delegate?.isLaunching == true { window?.alphaValue = 0 }
+        }
+
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            guard let window else { return }
+            Task { [weak delegate] in
+                if delegate?.isLaunching == true { delegate?.finishLaunching(with: window) }
+            }
         }
     }
 

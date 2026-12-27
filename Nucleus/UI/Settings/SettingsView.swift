@@ -4,6 +4,7 @@ import SwiftUI
 
 enum SettingsTab: String, CaseIterable, Identifiable {
     case general
+    case sections
     case exclusions
 
     var id: Self { self }
@@ -11,6 +12,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
     var title: LocalizedStringResource {
         switch self {
         case .general: "Général"
+        case .sections: "Rubriques"
         case .exclusions: "Exclusions"
         }
     }
@@ -25,6 +27,7 @@ struct SettingsView: View {
             Group {
                 switch tab {
                 case .general: GeneralSettingsView()
+                case .sections: VisibleSectionsView()
                 case .exclusions: ExclusionsView()
                 }
             }
@@ -43,6 +46,11 @@ private struct GeneralSettingsView: View {
         @Bindable var settings = settings
 
         Form {
+            Section("Apparence") {
+                Picker("Thème", selection: $settings.theme) {
+                    ForEach(AppTheme.allCases) { Text($0.title).tag($0) }
+                }
+            }
             Section("Langue") {
                 Picker("Langue de Nucleus", selection: $settings.language) {
                     Text("Langue du Mac").tag(AppLanguage?.none)
@@ -78,8 +86,17 @@ private struct GeneralSettingsView: View {
                 .disabled(!settings.watchesRemovals)
                 Toggle(isOn: Binding { opensAtLogin } set: { setOpensAtLogin($0) }) {
                     Text("Ouvrir Nucleus à la connexion")
-                    if settings.watchesRemovals { Text("Démarre dans la barre des menus, sans ouvrir de fenêtre.") }
                 }
+                Picker(selection: $settings.opensReducedAtLogin) {
+                    Text("Réduit").tag(true)
+                    Text("Avec sa fenêtre").tag(false)
+                } label: {
+                    Text("Au démarrage du Mac, ouvrir Nucleus")
+                    if settings.opensReducedAtLogin {
+                        Text(settings.watchesRemovals ? "Nucleus reste dans la barre des menus, sans ouvrir de fenêtre." : "La fenêtre de Nucleus est réduite dans le Dock.")
+                    }
+                }
+                .disabled(!opensAtLogin)
             }
             .tint(.brand)
             Section("Autorisations") {
@@ -124,6 +141,39 @@ private struct GeneralSettingsView: View {
             state.report(error)
         }
         opensAtLogin = SMAppService.mainApp.status == .enabled
+    }
+}
+
+private struct VisibleSectionsView: View {
+    @Environment(SettingsStore.self) private var settings
+
+    var body: some View {
+        Form {
+            Section {
+                EmptyView()
+            } footer: {
+                Text("Masquez ce qui ne vous sert pas. Les rubriques masquées disparaissent de la barre latérale, de l'aide et de la recherche.")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+            }
+            ForEach(AppSectionGroup.allCases) { group in
+                Section {
+                    ForEach(group.sections) { section in
+                        Toggle(isOn: binding(for: section)) {
+                            Label { Text(section.title) } icon: { Image(systemName: section.symbol).foregroundStyle(.brandSoft) }
+                        }
+                    }
+                } header: {
+                    Toggle(sources: group.sections.map(binding), isOn: \.self) { Text(group.title) }.toggleStyle(.checkbox)
+                }
+            }
+            .tint(.brand)
+        }
+        .formStyle(.grouped)
+    }
+
+    private func binding(for section: AppSection) -> Binding<Bool> {
+        Binding { settings.isVisible(section) } set: { settings.setVisible($0, section) }
     }
 }
 

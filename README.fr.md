@@ -4,7 +4,7 @@
 
 # Nucleus
 
-**Désinstallez proprement vos applications, libérez de l'espace, gérez Homebrew et contrôlez la sécurité de votre Mac.**
+**Désinstallez proprement vos applications, libérez de l'espace, gérez Homebrew et gardez un œil sur votre Mac.**
 
 [![Dernière version](https://img.shields.io/github/v/release/506f6c6c7578/Nucleus?label=version&color=6d28d9)](https://github.com/506f6c6c7578/Nucleus/releases/latest)
 ![macOS 14 ou plus récent](https://img.shields.io/badge/macOS-14%2B-555?logo=apple)
@@ -24,7 +24,7 @@
 
 Mettre une application à la Corbeille laisse souvent des caches, des réglages et des programmes de démarrage. Nucleus les
 retrouve, explique pourquoi chaque fichier est concerné et vous laisse décider. Il réunit aussi, dans une seule application
-native, l'entretien du disque, Homebrew et le contrôle des autorisations.
+native, l'entretien du disque, le suivi du système, Homebrew, des outils de développement et le contrôle des autorisations.
 
 ## Fonctionnalités
 
@@ -36,24 +36,33 @@ native, l'entretien du disque, Homebrew et le contrôle des autorisations.
 | **Fichiers orphelins** | Retrouve ce qu'ont laissé des applications déjà supprimées |
 | **Associations** | Choisit l'application qui ouvre chaque type de fichier et répare le menu « Ouvrir avec » |
 
-### Système et démarrage
+### Stockage
 
 | Section | Ce qu'elle fait |
 | --- | --- |
-| **Éléments de démarrage** | Montre qui a publié ce qui se lance en arrière-plan, signale les ajouts et permet de les désactiver |
-| **Extensions et polices** | Liste les modules ajoutés au Finder, à Safari, à Coup d'œil ou au système, et les polices que vous avez ajoutées, doublons compris |
-| **Espace disque** | Nettoie les caches des applications, de Xcode, npm, pnpm, pip, Cargo, Go ou Gradle, ceux de Docker et les dépendances de vos projets. Retrouve aussi les gros fichiers, les simulateurs Xcode et les instantanés Time Machine |
-| **Réseau** | Montre quel programme occupe un port, permet de l'arrêter et liste les serveurs auxquels vos applications sont connectées |
-| **Spotlight** | Montre si vos disques sont indexés et reconstruit l'index quand la recherche oublie des fichiers |
+| **Espace disque** | Nettoie les caches des applications, de Xcode, npm, pnpm, pip, Cargo, Go ou Gradle, ceux de Docker et de Podman, et les dépendances de vos projets. Retrouve aussi les gros fichiers, les versions de Node et Python installées par nvm et pyenv, les simulateurs Xcode et les instantanés Time Machine |
+| **Carte du disque** | Dessine ce qui prend de la place dans un dossier ou sur tout le disque. Cliquez sur un dossier pour y entrer |
+| **Doublons** | Retrouve les fichiers identiques, quel que soit leur nom, et garde toujours un exemplaire |
 
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/fr/storage-dark.png">
-  <img src="docs/images/fr/storage-light.png" width="860" alt="Caches des outils de développement et espace utilisé par Docker">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/fr/map-dark.png">
+  <img src="docs/images/fr/map-light.png" width="860" alt="Carte du disque : la taille de chaque dossier, dessinée en rectangles">
 </picture>
 
 </div>
+
+### Système et démarrage
+
+| Section | Ce qu'elle fait |
+| --- | --- |
+| **Éléments de démarrage** | Montre qui a publié ce qui se lance en arrière-plan, signale les ajouts et permet de les désactiver. Explique quand chacun se lance et permet de modifier vos propres agents |
+| **Processus actifs** | Montre ce qui sollicite le processeur, la mémoire et le disque, et permet d'arrêter un programme |
+| **Réseau** | Montre quel programme occupe un port, permet de l'arrêter et liste les serveurs auxquels vos applications sont connectées |
+| **Batterie et veille** | Montre l'usure, les cycles et la température de la batterie, et les applications qui empêchent la mise en veille |
+| **Extensions et polices** | Liste les modules ajoutés au Finder, à Safari, à Coup d'œil ou au système, et les polices que vous avez ajoutées, doublons compris |
+| **Spotlight** | Montre si vos disques sont indexés et reconstruit l'index quand la recherche oublie des fichiers |
 
 <div align="center">
 
@@ -82,20 +91,42 @@ native, l'entretien du disque, Homebrew et le contrôle des autorisations.
 
 </div>
 
+### Développement
+
+| Section | Ce qu'elle fait |
+| --- | --- |
+| **Environnement** | Vérifie le `PATH` de votre terminal et montre quel fichier définit chaque variable |
+| **Fichier hosts** | Active ou désactive des lignes de `/etc/hosts`, une par une ou par profil |
+| **Clés et certificats** | Liste vos clés SSH et les certificats qui expirent bientôt |
+
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/fr/environment-dark.png">
+  <img src="docs/images/fr/environment-light.png" width="860" alt="Dossiers du PATH, avec ceux qui sont introuvables ou en double">
+</picture>
+
+</div>
+
 ### Sécurité et audit
 
 | Section | Ce qu'elle fait |
 | --- | --- |
 | **Confidentialité** | Montre quelles applications ont accès au disque, à l'écran ou au clavier |
 | **Signatures** | Identifie l'éditeur de chaque application et vérifie que ses fichiers n'ont pas été modifiés |
-| **Historique et quarantaine** | Restaure ce que Nucleus a mis à la Corbeille et montre l'origine des fichiers téléchargés |
+| **Métadonnées** | Crée des copies de vos photos et fichiers sans position GPS, appareil ni auteur, avant un partage |
+| **Historique et quarantaine** | Restaure ce que Nucleus a mis à la Corbeille, annule ses modifications système et montre l'origine des fichiers téléchargés |
 
-Avec `⌘K`, vous trouvez une section, une application ou un paquet. Avec `⌘?`, l'aide présente chaque fonctionnalité. Depuis
-la barre des menus, Nucleus propose un nettoyage quand vous supprimez une application dans le Finder. Il peut aussi vous
-rappeler, une fois par semaine au plus, les projets inactifs dont les dépendances occupent de la place.
+### Au quotidien
 
-Nucleus est disponible en français et en anglais. Il suit la langue de votre Mac, ou celle que vous choisissez dans
-**Réglages > Langue**.
+Avec `⌘K`, vous trouvez une section, une application ou un paquet. Avec `⌘?`, l'aide présente chaque fonctionnalité. Pendant
+une longue analyse, une barre de progression montre où elle en est.
+
+Depuis la barre des menus, Nucleus propose un nettoyage quand vous supprimez une application dans le Finder. Il peut aussi
+vous rappeler, une fois par semaine au plus, les projets inactifs dont les dépendances occupent de la place.
+
+Nucleus est disponible en français et en anglais, et suit la langue et le thème de votre Mac. Dans les réglages, vous pouvez
+en choisir d'autres, masquer les rubriques qui ne vous servent pas et décider si Nucleus s'ouvre réduit au démarrage du Mac.
 
 ### Dans le terminal
 
@@ -106,13 +137,17 @@ déjà ses commandes, sans toucher à votre configuration.
 nucleus status
 nucleus clean --dry-run
 nucleus uninstall "Nom de l'application"
+nucleus duplicates ~/Downloads --dry-run
+nucleus hosts
 ```
 
-Elle suit les exclusions et le mode simulation de l'application, et demande une confirmation avant de supprimer. Dans un
-script, il faut préciser `--dry-run` ou `--yes`. Les autres commandes sont dans la section **Aide** et dans `nucleus help`.
+Elle suit les exclusions et le mode simulation de l'application, et demande une confirmation avant de supprimer ou de
+modifier quoi que ce soit. Dans un script, il faut préciser `--dry-run` ou `--yes`. Les autres commandes sont dans la section
+**Aide** et dans `nucleus help`.
 
 macOS accorde l'accès complet au disque à chaque application : celui de Nucleus ne s'étend pas à votre terminal. La commande
-fonctionne sans, mais ses analyses peuvent être incomplètes. L'accorder au terminal le donne aussi à tout ce que vous y lancez.
+fonctionne sans, mais ses analyses peuvent être incomplètes. L'accorder au terminal le donne aussi à tout ce que vous y
+lancez.
 
 ## Installation
 
@@ -123,7 +158,7 @@ Nucleus demande macOS 14 ou plus récent et un Mac Apple Silicon.
 3. Ouvrez Nucleus. macOS bloque ce premier lancement, car l'application n'est pas notariée par Apple.
 4. Allez dans **Réglages Système > Confidentialité et sécurité**, puis cliquez sur **Ouvrir quand même**.
 
-Homebrew et Docker sont facultatifs. Sans eux, seules leurs fonctions sont indisponibles.
+Homebrew, Docker et Podman sont facultatifs. Sans eux, seules leurs fonctions sont indisponibles.
 
 ### Autorisations
 
@@ -134,9 +169,10 @@ Elles sont toutes facultatives.
 | Accès complet au disque | Nettoyer les conteneurs d'applications et lire les autorisations accordées |
 | Automatisation | Laisser Homebrew fermer une application pendant sa désinstallation |
 | Notifications | Signaler une application supprimée depuis le Finder, des projets inactifs ou une mise à jour de Nucleus |
-| Bureau, Documents, Téléchargements | Y chercher les gros fichiers et les dépendances de vos projets |
+| Bureau, Documents, Téléchargements | Y chercher les gros fichiers, les doublons et les dépendances de vos projets |
 
-Le mot de passe administrateur n'est demandé que pour les actions qui l'exigent, comme reconstruire l'index Spotlight.
+Le mot de passe administrateur n'est demandé que pour les actions qui l'exigent, comme reconstruire l'index Spotlight ou
+modifier le fichier hosts.
 
 ## Sécurité
 
@@ -150,19 +186,31 @@ Nucleus supprime des fichiers : la prudence passe avant l'exhaustivité.
 - Le nettoyage des outils de développement se limite à une liste fixe de caches.
 - Dans vos projets, seuls `node_modules`, `.venv`, `target` et `.build` peuvent être proposés, jamais cochés d'avance. Il
   faut un fichier de verrouillage pour les recréer, et Git ne doit pas les suivre.
-- Les gros fichiers et les polices ne sont jamais cochés d'avance. Les polices de macOS ne sont pas proposées.
+- Les gros fichiers, les polices et les doublons ne sont jamais cochés d'avance. Les polices de macOS ne sont pas proposées.
+- Dans un groupe de doublons, un exemplaire est toujours verrouillé. Nucleus vérifie qu'il est intact juste avant de
+  supprimer les autres.
+- Une version de Node ou Python en cours d'utilisation, par défaut ou contenant des environnements pyenv est verrouillée.
 
 **Pendant une suppression**
 
 - Vos fichiers vont dans la Corbeille et peuvent être restaurés tant qu'elle n'est pas vidée.
-- Homebrew et Docker suppriment définitivement ce que vous leur demandez de nettoyer. Les volumes Docker sont affichés,
+- Homebrew, Docker et Podman suppriment définitivement ce que vous leur demandez de nettoyer. Les volumes sont affichés,
   jamais supprimés.
 - Les simulateurs et les instantanés Time Machine sont aussi supprimés définitivement, après un avertissement. Un simulateur
   ouvert est protégé.
 
+**Quand un fichier système change**
+
+- Seuls le fichier hosts et vos propres agents de démarrage peuvent être modifiés. Nucleus en garde une copie avant chaque
+  changement, que vous pouvez annuler depuis l'historique.
+- Si le fichier a changé entre-temps, Nucleus s'arrête sans rien écrire.
+
 **Le reste du temps**
 
-- Les autorisations, les signatures, la quarantaine et les connexions sont lues, jamais modifiées.
+- Les autorisations, les signatures, la quarantaine, les connexions, les clés SSH et les certificats sont lus, jamais modifiés.
+  Le contenu d'une clé privée n'est jamais affiché.
+- Les métadonnées sont retirées d'une copie : l'original reste intact. Les programmes, les archives et les installateurs sont
+  refusés, pour que cet outil ne serve pas à contourner les contrôles de macOS.
 - Un processus de macOS ou d'un autre utilisateur ne peut pas être arrêté depuis Nucleus.
 - Un `Brewfile` peut contenir du code. Nucleus refuse toute ligne qui n'est pas une simple déclaration de paquet.
 - Les mises à jour sont signées. Une version modifiée est refusée avant même d'être ouverte.
@@ -194,4 +242,4 @@ Les idées, rapports de bugs et contributions sont les bienvenus dans les
 ## Licence
 
 Nucleus est distribué sous [licence MIT](LICENSE). Les mises à jour utilisent [Sparkle](https://sparkle-project.org), dont
-la licence est incluse dans l'application. Nucleus n'est affilié ni à Homebrew, ni à Docker, ni à Apple.
+la licence est incluse dans l'application. Nucleus n'est affilié ni à Homebrew, ni à Docker, ni à Podman, ni à Apple.

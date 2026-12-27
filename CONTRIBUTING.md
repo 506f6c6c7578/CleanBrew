@@ -37,21 +37,44 @@ Scripts/check-localization.sh
 
 Without Xcode, add `SDKROOT=/Library/Developer/CommandLineTools/SDKs/MacOSX26.sdk` before `swift test`.
 
-`swift run nucleus-cli help` lists the terminal commands. Only `clean` and `uninstall` delete files: add `--dry-run` while
-testing.
+`swift run nucleus-cli help` lists the terminal commands. `clean`, `uninstall`, `duplicates`, `stop`, `hosts` and
+`sanitize` act on your Mac: add `--dry-run` while testing.
 
 ## Organization
 
 | Folder | Contents |
 | --- | --- |
 | `Nucleus/Core` | Detection, safety, deletion and Homebrew, without any interface |
-| `Nucleus/App` | Application state, notifications and updates |
+| `Nucleus/App` | Application state, sections, settings, notifications and updates |
 | `Nucleus/UI` | SwiftUI views |
 | `Nucleus/Resources` | Icon, permissions and texts in each language |
 | `NucleusCLI` | `nucleus` command, shipped in the application as `nucleus-cli` |
 | `Tests` | Tests of `Nucleus/Core` |
+| `ReleaseNotes` | What is new in each version, in each language |
+| `docs/images` | Pictures of the READMEs, in each language, light and dark |
+| `Scripts` | Build, translation check, publication and uninstallation |
 
-Every deletion must go through `SafetyGuard`. A new detection rule must come with a test.
+`Core`, `UI` and `Tests` share the same subfolders, one per domain:
+
+| Subfolder | Domain |
+| --- | --- |
+| `Applications` | Installed applications, leftover files, orphaned files and associations |
+| `Cleaning` | Caches, projects, large files, simulators, Trash and history of deletions |
+| `System` | Startup items, processes, battery, extensions, fonts and Spotlight |
+| `Network` | Ports and connections |
+| `Files` | Disk map, duplicates and metadata |
+| `Developer` | Hosts file, environment, SSH keys and certificates |
+| `Homebrew` | Packages, services, taps and profiles |
+| `Security` | `SafetyGuard`, permissions, signatures and quarantine |
+
+`Core/Support` and `UI/Components` contain what several domains use, `UI/DesignSystem` the colors and animations.
+
+Every deletion must go through `SafetyGuard`, and every change to a system file through `ConfigurationService`, which keeps a copy
+to undo it. A new detection rule must come with a test.
+
+A task that can last more than a few seconds must show its progress. Pass a `WorkProgress` to the service, to
+`Activity(title:progress:)` in the application and to `Terminal.tracking` in the command. Without a known total, the bar stays
+indeterminate and only the count is shown.
 
 Nucleus was called CleanBrew until version 1.1.1, and its identifier was `com.pollux.CleanBrew` until version 2.0.0.
 `PreferencesMigration` takes over the settings of the old identifier, and `Scripts/publish.sh` announces it in the update feed:
@@ -81,8 +104,12 @@ Keep a copy of the private key outside this Mac and never add it to the reposito
 update.
 
 To publish, describe what is new in `ReleaseNotes/en/<version>.md` and `ReleaseNotes/fr/<version>.md`, for example
-`ReleaseNotes/en/1.3.0.md`. The version number of the application comes from the name of this file. Push your commits to
-`main`, then run from your Mac:
+`ReleaseNotes/en/1.3.0.md`. The version number of the application comes from the name of this file. Both files have the same
+content, grouped by theme: `##` headings, then one `-` item per change that says what it does for the user and where to find it.
+Fixes come last.
+
+Before publishing, update the READMEs and their pictures when a feature or a screen changes. The pictures only show fictional
+applications and files. Push your commits to `main`, then run from your Mac:
 
 ```sh
 CODESIGN_IDENTITY="Nucleus" Scripts/publish.sh

@@ -1,32 +1,37 @@
 import SwiftUI
 
-struct ActivityView: View {
-    private enum Tab: String, CaseIterable, Identifiable {
-        case history
-        case quarantine
+enum ActivityTab: String, CaseIterable, Identifiable {
+    case history
+    case configuration
+    case quarantine
 
-        var id: Self { self }
+    var id: Self { self }
 
-        var title: LocalizedStringResource {
-            switch self {
-            case .history: "Historique"
-            case .quarantine: "Quarantaine"
-            }
+    var title: LocalizedStringResource {
+        switch self {
+        case .history: "Suppressions"
+        case .configuration: "Modifications système"
+        case .quarantine: "Quarantaine"
         }
     }
+}
 
-    @State private var tab = Tab.history
+struct ActivityView: View {
+    @Environment(AppState.self) private var state
 
     var body: some View {
+        @Bindable var state = state
+
         VStack(spacing: 0) {
-            SectionBar(tabs: Tab.allCases, selection: $tab, title: \.title) { EmptyView() }
+            SectionBar(tabs: ActivityTab.allCases, selection: $state.activityTab, title: \.title) { EmptyView() }
             Group {
-                switch tab {
+                switch state.activityTab {
                 case .history: HistoryView()
+                case .configuration: ConfigurationHistoryView()
                 case .quarantine: QuarantineView()
                 }
             }
-            .slides(along: .horizontal, position: tab.position)
+            .slides(along: .horizontal, position: state.activityTab.position)
         }
     }
 }

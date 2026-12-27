@@ -50,6 +50,54 @@
             <string>%lld apps to review</string>
         </dict>
     </dict>
+    <key>%lld attributs macOS</key>
+    <dict>
+        <key>NSStringLocalizedFormatKey</key>
+        <string>%#@count@</string>
+        <key>count</key>
+        <dict>
+            <key>NSStringFormatSpecTypeKey</key>
+            <string>NSStringPluralRuleType</string>
+            <key>NSStringFormatValueTypeKey</key>
+            <string>lld</string>
+            <key>one</key>
+            <string>%lld macOS attribute</string>
+            <key>other</key>
+            <string>%lld macOS attributes</string>
+        </dict>
+    </dict>
+    <key>%lld autres lignes. Utilisez la recherche pour les trouver.</key>
+    <dict>
+        <key>NSStringLocalizedFormatKey</key>
+        <string>%#@count@</string>
+        <key>count</key>
+        <dict>
+            <key>NSStringFormatSpecTypeKey</key>
+            <string>NSStringPluralRuleType</string>
+            <key>NSStringFormatValueTypeKey</key>
+            <string>lld</string>
+            <key>one</key>
+            <string>%lld other line. Use search to find it.</string>
+            <key>other</key>
+            <string>%lld other lines. Use search to find them.</string>
+        </dict>
+    </dict>
+    <key>%lld autres éléments</key>
+    <dict>
+        <key>NSStringLocalizedFormatKey</key>
+        <string>%#@count@</string>
+        <key>count</key>
+        <dict>
+            <key>NSStringFormatSpecTypeKey</key>
+            <string>NSStringPluralRuleType</string>
+            <key>NSStringFormatValueTypeKey</key>
+            <string>lld</string>
+            <key>one</key>
+            <string>%lld other item</string>
+            <key>other</key>
+            <string>%lld other items</string>
+        </dict>
+    </dict>
     <key>%lld connexions</key>
     <dict>
         <key>NSStringLocalizedFormatKey</key>
@@ -80,6 +128,70 @@
             <string>%lld kept</string>
             <key>other</key>
             <string>%lld kept</string>
+        </dict>
+    </dict>
+    <key>%lld copies seraient créées. Rien n'a été modifié.</key>
+    <dict>
+        <key>NSStringLocalizedFormatKey</key>
+        <string>%#@count@</string>
+        <key>count</key>
+        <dict>
+            <key>NSStringFormatSpecTypeKey</key>
+            <string>NSStringPluralRuleType</string>
+            <key>NSStringFormatValueTypeKey</key>
+            <string>lld</string>
+            <key>one</key>
+            <string>%lld copy would be made. Nothing was changed.</string>
+            <key>other</key>
+            <string>%lld copies would be made. Nothing was changed.</string>
+        </dict>
+    </dict>
+    <key>%lld dossiers n'ont pas pu être lus.</key>
+    <dict>
+        <key>NSStringLocalizedFormatKey</key>
+        <string>%#@count@</string>
+        <key>count</key>
+        <dict>
+            <key>NSStringFormatSpecTypeKey</key>
+            <string>NSStringPluralRuleType</string>
+            <key>NSStringFormatValueTypeKey</key>
+            <string>lld</string>
+            <key>one</key>
+            <string>%lld folder could not be read.</string>
+            <key>other</key>
+            <string>%lld folders could not be read.</string>
+        </dict>
+    </dict>
+    <key>%lld exemplaires, %@ chacun</key>
+    <dict>
+        <key>NSStringLocalizedFormatKey</key>
+        <string>%1$#@count@, %2$@ each</string>
+        <key>count</key>
+        <dict>
+            <key>NSStringFormatSpecTypeKey</key>
+            <string>NSStringPluralRuleType</string>
+            <key>NSStringFormatValueTypeKey</key>
+            <string>lld</string>
+            <key>one</key>
+            <string>%lld copy</string>
+            <key>other</key>
+            <string>%lld copies</string>
+        </dict>
+    </dict>
+    <key>%lld fichiers analysés</key>
+    <dict>
+        <key>NSStringLocalizedFormatKey</key>
+        <string>%#@count@</string>
+        <key>count</key>
+        <dict>
+            <key>NSStringFormatSpecTypeKey</key>
+            <string>NSStringPluralRuleType</string>
+            <key>NSStringFormatValueTypeKey</key>
+            <string>lld</string>
+            <key>one</key>
+            <string>%lld file checked</string>
+            <key>other</key>
+            <string>%lld files checked</string>
         </dict>
     </dict>
     <key>%lld instantanés</key>

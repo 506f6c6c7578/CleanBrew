@@ -4,7 +4,7 @@
 
 # Nucleus
 
-**Cleanly uninstall your applications, free up space, manage Homebrew and check your Mac's security.**
+**Cleanly uninstall your applications, free up space, manage Homebrew and keep an eye on your Mac.**
 
 [![Latest version](https://img.shields.io/github/v/release/506f6c6c7578/Nucleus?label=version&color=6d28d9)](https://github.com/506f6c6c7578/Nucleus/releases/latest)
 ![macOS 14 or later](https://img.shields.io/badge/macOS-14%2B-555?logo=apple)
@@ -23,8 +23,8 @@
 </div>
 
 Moving an application to the Trash often leaves caches, settings and startup programs behind. Nucleus finds them, explains
-why each file is listed and lets you decide. It also brings disk maintenance, Homebrew and permission checks together in a
-single native application.
+why each file is listed and lets you decide. It also brings disk maintenance, system monitoring, Homebrew, development tools
+and permission checks together in a single native application.
 
 ## Features
 
@@ -36,24 +36,33 @@ single native application.
 | **Orphaned Files** | Finds what applications you already deleted have left behind |
 | **Associations** | Chooses which application opens each file type and repairs the "Open With" menu |
 
-### System and Startup
+### Storage
 
 | Section | What it does |
 | --- | --- |
-| **Startup Items** | Shows who published what launches in the background, reports additions and lets you disable them |
-| **Extensions and Fonts** | Lists the modules added to Finder, Safari, Quick Look or the system, and the fonts you have added, including duplicates |
-| **Disk Space** | Cleans the caches of applications, Xcode, npm, pnpm, pip, Cargo, Go or Gradle, those of Docker and your project dependencies. Also finds large files, Xcode simulators and Time Machine snapshots |
-| **Network** | Shows which program is using a port, lets you stop it and lists the servers your applications are connected to |
-| **Spotlight** | Shows whether your disks are indexed and rebuilds the index when search misses files |
+| **Disk Space** | Cleans the caches of applications, Xcode, npm, pnpm, pip, Cargo, Go or Gradle, those of Docker and Podman, and your project dependencies. Also finds large files, Node and Python versions installed by nvm and pyenv, Xcode simulators and Time Machine snapshots |
+| **Disk Map** | Draws what takes up space in a folder or on the whole disk. Click a folder to open it |
+| **Duplicates** | Finds identical files, whatever their names, and always keeps one copy |
 
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/en/storage-dark.png">
-  <img src="docs/images/en/storage-light.png" width="860" alt="Development tool caches and space used by Docker">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/en/map-dark.png">
+  <img src="docs/images/en/map-light.png" width="860" alt="Disk map: the size of each folder, drawn as rectangles">
 </picture>
 
 </div>
+
+### System and Startup
+
+| Section | What it does |
+| --- | --- |
+| **Startup Items** | Shows who published what launches in the background, reports additions and lets you disable them. Explains when each one runs and lets you change your own agents |
+| **Active Processes** | Shows what uses the processor, memory and disk, and lets you stop a program |
+| **Network** | Shows which program is using a port, lets you stop it and lists the servers your applications are connected to |
+| **Battery and Sleep** | Shows battery wear, cycles and temperature, and which applications keep your Mac from sleeping |
+| **Extensions and Fonts** | Lists the modules added to Finder, Safari, Quick Look or the system, and the fonts you have added, including duplicates |
+| **Spotlight** | Shows whether your disks are indexed and rebuilds the index when search misses files |
 
 <div align="center">
 
@@ -82,20 +91,42 @@ single native application.
 
 </div>
 
+### Development
+
+| Section | What it does |
+| --- | --- |
+| **Environment** | Checks the `PATH` of your terminal and shows which file defines each variable |
+| **Hosts File** | Turns lines of `/etc/hosts` on or off, one by one or by profile |
+| **Keys and Certificates** | Lists your SSH keys and the certificates about to expire |
+
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/en/environment-dark.png">
+  <img src="docs/images/en/environment-light.png" width="860" alt="PATH folders, with those that are missing or duplicated">
+</picture>
+
+</div>
+
 ### Security and Audit
 
 | Section | What it does |
 | --- | --- |
 | **Privacy** | Shows which applications can access the disk, the screen or the keyboard |
 | **Signatures** | Identifies the developer of each application and checks that its files have not been modified |
-| **History and Quarantine** | Restores what Nucleus moved to the Trash and shows where downloaded files came from |
+| **Metadata** | Makes copies of your photos and files without GPS location, device or author, before you share them |
+| **History and Quarantine** | Restores what Nucleus moved to the Trash, undoes its system changes and shows where downloaded files came from |
 
-With `⌘K`, you find a section, an application or a package. With `⌘?`, the help presents each feature. From the menu bar,
-Nucleus offers a cleanup when you delete an application in Finder. It can also remind you, once a week at most, of inactive
-projects whose dependencies take up space.
+### Every day
 
-Nucleus is available in English and French. It follows the language of your Mac, or the one you choose in
-**Settings > Language**.
+With `⌘K`, you find a section, an application or a package. With `⌘?`, the help presents each feature. During a long scan, a
+progress bar shows how far it has got.
+
+From the menu bar, Nucleus offers a cleanup when you delete an application in Finder. It can also remind you, once a week at
+most, of inactive projects whose dependencies take up space.
+
+Nucleus is available in English and French, and follows the language and the theme of your Mac. In the settings, you can choose
+others, hide the sections you do not use and decide whether Nucleus opens minimized when the Mac starts.
 
 ### In the terminal
 
@@ -106,13 +137,17 @@ for its commands, without touching your configuration.
 nucleus status
 nucleus clean --dry-run
 nucleus uninstall "Application name"
+nucleus duplicates ~/Downloads --dry-run
+nucleus hosts
 ```
 
-It follows the exclusions and the simulation mode of the application, and asks for confirmation before deleting. In a script,
-you have to add `--dry-run` or `--yes`. The other commands are in the **Help** section and in `nucleus help`.
+It follows the exclusions and the simulation mode of the application, and asks for confirmation before deleting or changing
+anything. In a script, you have to add `--dry-run` or `--yes`. The other commands are in the **Help** section and in `nucleus
+help`.
 
 macOS grants Full Disk Access to each application separately: the one given to Nucleus does not extend to your terminal. The
-command works without it, but its scans may be incomplete. Granting it to the terminal also gives it to everything you run there.
+command works without it, but its scans may be incomplete. Granting it to the terminal also gives it to everything you run
+there.
 
 ## Installation
 
@@ -123,7 +158,7 @@ Nucleus requires macOS 14 or later and an Apple Silicon Mac.
 3. Open Nucleus. macOS blocks this first launch, because the application is not notarized by Apple.
 4. Go to **System Settings > Privacy & Security**, then click **Open Anyway**.
 
-Homebrew and Docker are optional. Without them, only their features are unavailable.
+Homebrew, Docker and Podman are optional. Without them, only their features are unavailable.
 
 ### Permissions
 
@@ -134,9 +169,10 @@ They are all optional.
 | Full Disk Access | Clean application containers and read the permissions you have granted |
 | Automation | Let Homebrew quit an application while uninstalling it |
 | Notifications | Report an application deleted from Finder, inactive projects or a Nucleus update |
-| Desktop, Documents, Downloads | Look for large files and your project dependencies there |
+| Desktop, Documents, Downloads | Look for large files, duplicates and your project dependencies there |
 
-The administrator password is only requested for the actions that need it, such as rebuilding the Spotlight index.
+The administrator password is only requested for the actions that need it, such as rebuilding the Spotlight index or changing
+the hosts file.
 
 ## Safety
 
@@ -150,17 +186,28 @@ Nucleus deletes files: caution comes before completeness.
 - The cleanup of development tools is limited to a fixed list of caches.
 - In your projects, only `node_modules`, `.venv`, `target` and `.build` can be listed, never selected in advance. There must
   be a lockfile to recreate them, and Git must not track them.
-- Large files and fonts are never selected in advance. The fonts of macOS are not listed.
+- Large files, fonts and duplicates are never selected in advance. The fonts of macOS are not listed.
+- In a group of duplicates, one copy is always locked. Nucleus checks that it is intact right before deleting the others.
+- A Node or Python version that is in use, is the default or contains pyenv environments is locked.
 
 **During a deletion**
 
 - Your files go to the Trash and can be restored until it is emptied.
-- Homebrew and Docker permanently delete what you ask them to clean up. Docker volumes are shown, never deleted.
+- Homebrew, Docker and Podman permanently delete what you ask them to clean up. Volumes are shown, never deleted.
 - Simulators and Time Machine snapshots are also permanently deleted, after a warning. An open simulator is protected.
+
+**When a system file changes**
+
+- Only the hosts file and your own launch agents can be changed. Nucleus keeps a copy before each change, and you can undo it
+  from the history.
+- If the file changed in the meantime, Nucleus stops without writing anything.
 
 **The rest of the time**
 
-- Permissions, signatures, quarantine and connections are read, never changed.
+- Permissions, signatures, quarantine, connections, SSH keys and certificates are read, never changed. The content of a private
+  key is never displayed.
+- Metadata is removed from a copy: the original stays intact. Programs, archives and installers are refused, so that this tool
+  cannot be used to bypass the checks of macOS.
 - A process that belongs to macOS or to another user cannot be stopped from Nucleus.
 - A `Brewfile` can contain code. Nucleus rejects any line that is not a simple package declaration.
 - Updates are signed. A modified version is rejected before it is even opened.
@@ -191,4 +238,4 @@ Ideas, bug reports and contributions are welcome in the
 ## License
 
 Nucleus is distributed under the [MIT license](LICENSE). Updates use [Sparkle](https://sparkle-project.org), whose license is
-included in the application. Nucleus is not affiliated with Homebrew, Docker or Apple.
+included in the application. Nucleus is not affiliated with Homebrew, Docker, Podman or Apple.

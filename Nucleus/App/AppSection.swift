@@ -4,17 +4,25 @@ enum AppSection: String, CaseIterable, Identifiable {
     case uninstaller
     case orphans
     case associations
-    case launchItems
-    case extensions
     case storage
+    case diskMap
+    case duplicates
+    case launchItems
+    case processes
     case network
+    case battery
+    case extensions
     case spotlight
     case packages
     case dependencies
     case services
     case profiles
+    case environment
+    case hosts
+    case keys
     case privacy
     case integrity
+    case metadata
     case activity
     case settings
     case help
@@ -27,17 +35,25 @@ enum AppSection: String, CaseIterable, Identifiable {
         case .uninstaller: "Désinstalleur"
         case .orphans: "Fichiers orphelins"
         case .associations: "Associations"
-        case .launchItems: "Éléments de démarrage"
-        case .extensions: "Extensions et polices"
         case .storage: "Espace disque"
+        case .diskMap: "Carte du disque"
+        case .duplicates: "Doublons"
+        case .launchItems: "Éléments de démarrage"
+        case .processes: "Processus actifs"
         case .network: "Réseau"
+        case .battery: "Batterie et veille"
+        case .extensions: "Extensions et polices"
         case .spotlight: "Spotlight"
         case .packages: "Paquets et casks"
         case .dependencies: "Dépendances"
         case .services: "Services et dépôts"
         case .profiles: "Profils"
+        case .environment: "Environnement"
+        case .hosts: "Fichier hosts"
+        case .keys: "Clés et certificats"
         case .privacy: "Confidentialité"
         case .integrity: "Signatures"
+        case .metadata: "Métadonnées"
         case .activity: "Historique et quarantaine"
         case .settings: "Réglages"
         case .help: "Aide"
@@ -50,17 +66,25 @@ enum AppSection: String, CaseIterable, Identifiable {
         case .uninstaller: "square.grid.2x2"
         case .orphans: "questionmark.folder"
         case .associations: "doc.badge.gearshape"
-        case .launchItems: "power"
-        case .extensions: "puzzlepiece.extension"
         case .storage: "internaldrive"
+        case .diskMap: "square.grid.3x3.square"
+        case .duplicates: "square.on.square"
+        case .launchItems: "power"
+        case .processes: "cpu"
         case .network: "network"
+        case .battery: "battery.75percent"
+        case .extensions: "puzzlepiece.extension"
         case .spotlight: "sparkle.magnifyingglass"
         case .packages: "shippingbox"
         case .dependencies: "point.3.connected.trianglepath.dotted"
         case .services: "gearshape.2"
         case .profiles: "doc.text"
+        case .environment: "terminal"
+        case .hosts: "list.bullet.rectangle"
+        case .keys: "key"
         case .privacy: "hand.raised"
         case .integrity: "checkmark.seal"
+        case .metadata: "photo.badge.checkmark"
         case .activity: "clock.arrow.circlepath"
         case .settings: "gearshape"
         case .help: "questionmark.circle"
@@ -73,33 +97,45 @@ enum AppSection: String, CaseIterable, Identifiable {
         case .uninstaller: "Supprime une application et les fichiers qu'elle laisse, classés par niveau de certitude."
         case .orphans: "Retrouve ce qu'ont laissé des applications déjà supprimées."
         case .associations: "Choisit l'application qui ouvre chaque type de fichier et répare le menu Ouvrir avec."
+        case .storage: "Libère de la place : caches, projets, Docker, Podman, gros fichiers, versions de Node et Python, simulateurs et instantanés Time Machine."
+        case .diskMap: "Dessine ce qui prend de la place dans un dossier ou sur tout le disque."
+        case .duplicates: "Retrouve les fichiers identiques et garde toujours un exemplaire."
         case .launchItems: "Montre ce qui se lance en arrière-plan et permet de le désactiver."
-        case .extensions: "Liste les modules ajoutés au Finder, à Safari ou au système, et les polices que vous avez ajoutées."
-        case .storage: "Libère de la place : caches, projets, Docker, gros fichiers, simulateurs Xcode et instantanés Time Machine."
+        case .processes: "Montre ce qui sollicite le processeur, la mémoire et le disque, et permet d'arrêter un programme."
         case .network: "Montre quel programme occupe un port, permet de l'arrêter et liste les connexions de vos applications."
+        case .battery: "Affiche l'usure et la charge de la batterie, et ce qui empêche votre Mac de se mettre en veille."
+        case .extensions: "Liste les modules ajoutés au Finder, à Safari ou au système, et les polices que vous avez ajoutées."
         case .spotlight: "Reconstruit l'index d'un disque quand la recherche de macOS oublie des fichiers."
         case .packages: "Installe, met à jour et désinstalle les paquets Homebrew."
         case .dependencies: "Montre pourquoi un paquet est installé et ce qui en a besoin."
         case .services: "Démarre et arrête les services Homebrew, ajoute et retire des dépôts tiers."
         case .profiles: "Exporte et importe un Brewfile pour retrouver vos logiciels sur un autre Mac."
+        case .environment: "Vérifie le PATH de votre terminal, ses dossiers introuvables ou en double, et l'origine de chaque variable."
+        case .hosts: "Active ou désactive des noms et des profils du fichier /etc/hosts, avec sauvegarde et annulation."
+        case .keys: "Liste vos clés SSH et les certificats expirés de votre Trousseau."
         case .privacy: "Montre quelles applications ont accès au disque, à l'écran ou au clavier."
         case .integrity: "Identifie l'éditeur de chaque application et vérifie que ses fichiers n'ont pas été modifiés."
-        case .activity: "Restaure ce que Nucleus a mis à la Corbeille et montre l'origine des fichiers téléchargés."
-        case .settings: "Mode simulation, exclusions, surveillance depuis la barre des menus et commande du terminal."
+        case .metadata: "Crée des copies de vos photos et fichiers sans position GPS ni autres informations cachées, avant un partage."
+        case .activity: "Restaure ce que Nucleus a mis à la Corbeille, annule ses modifications système et montre l'origine des fichiers téléchargés."
+        case .settings: "Apparence, langue, rubriques affichées, mode simulation, exclusions, surveillance et commande du terminal."
         case .help: "Présente les fonctionnalités, les commandes du terminal et les raccourcis."
         case .about: "Version, mises à jour et nouveautés de Nucleus."
         }
     }
 
     var showsStorageBar: Bool {
-        ![.orphans, .storage, .packages, .dependencies, .services, .profiles, .network, .spotlight, .settings, .help, .about].contains(self)
+        [.uninstaller, .associations, .launchItems, .extensions, .privacy, .integrity, .activity].contains(self)
     }
+
+    var canBeHidden: Bool { ![.settings, .help, .about].contains(self) }
 }
 
 enum AppSectionGroup: String, CaseIterable, Identifiable {
     case applications
+    case storage
     case system
     case homebrew
+    case developer
     case security
 
     var id: Self { self }
@@ -107,8 +143,10 @@ enum AppSectionGroup: String, CaseIterable, Identifiable {
     var title: LocalizedStringResource {
         switch self {
         case .applications: "Applications"
+        case .storage: "Stockage"
         case .system: "Système et démarrage"
         case .homebrew: "Homebrew"
+        case .developer: "Développement"
         case .security: "Sécurité et audit"
         }
     }
@@ -116,9 +154,11 @@ enum AppSectionGroup: String, CaseIterable, Identifiable {
     var sections: [AppSection] {
         switch self {
         case .applications: [.uninstaller, .orphans, .associations]
-        case .system: [.launchItems, .extensions, .storage, .network, .spotlight]
+        case .storage: [.storage, .diskMap, .duplicates]
+        case .system: [.launchItems, .processes, .network, .battery, .extensions, .spotlight]
         case .homebrew: [.packages, .dependencies, .services, .profiles]
-        case .security: [.privacy, .integrity, .activity]
+        case .developer: [.environment, .hosts, .keys]
+        case .security: [.privacy, .integrity, .metadata, .activity]
         }
     }
 }

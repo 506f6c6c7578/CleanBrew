@@ -8,6 +8,8 @@ package enum CleaningScope: String, Sendable {
     case projectArtifact
     case personalFile
     case font
+    case duplicate
+    case toolchain
 }
 
 package enum SafetyViolation: DescribedError, Hashable, Sendable {
@@ -75,6 +77,7 @@ package struct ExclusionRule: Codable, Hashable, Sendable, Identifiable {
 package struct SafetyGuard: Sendable {
     package static let minimumIdentifierLength = 4
     static let personalFileFolders = ["Desktop", "Downloads", "Movies"]
+    package static let duplicateFolders = ["Desktop", "Documents", "Downloads", "Movies", "Music", "Pictures"]
     static let fontExtensions: Set<String> = ["ttf", "otf", "ttc", "otc", "dfont"]
 
     package let layout: FileSystemLayout
@@ -148,6 +151,12 @@ package struct SafetyGuard: Sendable {
             else { throw .notRegenerable }
         case .personalFile, .font:
             guard kind == .regularFile, !isInsidePackage(file.url) else { throw .protectedEntry }
+        case .duplicate:
+            guard kind == .regularFile, !isInsidePackage(file.url),
+                  !GitRepository.contains(file.url.deletingLastPathComponent(), home: layout.home)
+            else { throw .protectedEntry }
+        case .toolchain:
+            guard kind == .directory else { throw .protectedEntry }
         case .libraryEntry, .declaredPath, .developerCache:
             if isTopLevelHomeEntry(path), kind != .directory { throw .protectedEntry }
         }
@@ -171,8 +180,10 @@ package struct SafetyGuard: Sendable {
         case .declaredPath: try validateDeclaredPath(path)
         case .developerCache: try validateDeveloperCache(path)
         case .projectArtifact: try validateProjectArtifact(path)
-        case .personalFile: try validatePersonalFile(path)
+        case .personalFile: try validatePersonalFile(path, folders: Self.personalFileFolders)
+        case .duplicate: try validatePersonalFile(path, folders: Self.duplicateFolders)
         case .font: try validateFont(path)
+        case .toolchain: try validateToolchain(path)
         }
         guard !exclusions.contains(where: { $0.matches(path: path, home: layout.home.path) }) else {
             throw .excludedByUser
@@ -244,9 +255,16 @@ package struct SafetyGuard: Sendable {
         else { throw .outsideAllowedLocations }
     }
 
-    private func validatePersonalFile(_ path: String) throws(SafetyViolation) {
+    private func validateToolchain(_ path: String) throws(SafetyViolation) {
+        let url = URL(filePath: path)
+        guard Toolchain.isVersion(url.lastPathComponent),
+              Toolchain.allCases.contains(where: { layout.url(of: $0).path == url.deletingLastPathComponent().path })
+        else { throw .outsideAllowedLocations }
+    }
+
+    private func validatePersonalFile(_ path: String, folders: [String]) throws(SafetyViolation) {
         guard let relative = relativeComponents(of: path, in: layout.home), relative.count >= 2,
-              Self.personalFileFolders.contains(relative[0]), !relative.contains(where: { $0.hasPrefix(".") })
+              folders.contains(relative[0]), !relative.contains(where: { $0.hasPrefix(".") })
         else { throw .outsideAllowedLocations }
     }
 

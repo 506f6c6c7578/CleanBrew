@@ -21,11 +21,11 @@
 	<key>NSAppleEventsUsageDescription</key>
 	<string>Homebrew may ask an application to quit while uninstalling it.</string>
 	<key>NSDesktopFolderUsageDescription</key>
-	<string>Nucleus looks for large files and for project dependencies your tools can recreate.</string>
+	<string>Nucleus looks for large files, duplicates and project dependencies your tools can recreate.</string>
 	<key>NSDocumentsFolderUsageDescription</key>
-	<string>Nucleus looks for project dependencies your tools can recreate.</string>
+	<string>Nucleus looks for duplicates and project dependencies your tools can recreate.</string>
 	<key>NSDownloadsFolderUsageDescription</key>
-	<string>Nucleus looks for large files and for project dependencies your tools can recreate.</string>
+	<string>Nucleus looks for large files, duplicates and project dependencies your tools can recreate.</string>
 	<key>NSHighResolutionCapable</key>
 	<true/>
 	<key>NSHumanReadableCopyright</key>

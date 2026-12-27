@@ -1,11 +1,42 @@
 import Foundation
 
+struct FileStatus: Sendable {
+    let kind: FileInspector.Kind
+    let fingerprint: FileFingerprint
+    let size: Int64
+    let allocatedSize: Int64
+    let creation: Date
+    let modification: Date
+    let isDataless: Bool
+
+    var stamp: DuplicateFile.Stamp { DuplicateFile.Stamp(fingerprint: fingerprint, size: size, modification: modification) }
+
+    init(_ status: stat) {
+        kind = FileInspector.Kind(mode: status.st_mode)
+        fingerprint = FileFingerprint(device: status.st_dev, inode: status.st_ino)
+        size = status.st_size
+        allocatedSize = Int64(status.st_blocks) * 512
+        creation = Date(status.st_birthtimespec)
+        modification = Date(status.st_mtimespec)
+        isDataless = status.st_flags & UInt32(SF_DATALESS) != 0
+    }
+}
+
 package enum FileInspector {
     package enum Kind: Sendable {
         case directory
         case regularFile
         case symbolicLink
         case other
+
+        init(mode: mode_t) {
+            self = switch mode & S_IFMT {
+            case S_IFDIR: .directory
+            case S_IFREG: .regularFile
+            case S_IFLNK: .symbolicLink
+            default: .other
+            }
+        }
     }
 
     package static func canonicalPath(_ path: String) -> String? {
@@ -15,13 +46,11 @@ package enum FileInspector {
     }
 
     package static func kind(of path: String) -> Kind? {
-        guard let status = status(of: path) else { return nil }
-        return switch status.st_mode & S_IFMT {
-        case S_IFDIR: .directory
-        case S_IFREG: .regularFile
-        case S_IFLNK: .symbolicLink
-        default: .other
-        }
+        status(of: path).map { Kind(mode: $0.st_mode) }
+    }
+
+    static func fileStatus(of path: String) -> FileStatus? {
+        status(of: path).map(FileStatus.init)
     }
 
     package static func exists(_ path: String) -> Bool {
@@ -85,5 +114,11 @@ package enum FileInspector {
     private static func status(of path: String) -> stat? {
         var status = stat()
         return lstat(path, &status) == 0 ? status : nil
+    }
+}
+
+private extension Date {
+    init(_ time: timespec) {
+        self.init(timeIntervalSince1970: TimeInterval(time.tv_sec) + TimeInterval(time.tv_nsec) / 1_000_000_000)
     }
 }

@@ -4,16 +4,17 @@ import NucleusCore
 @main
 struct NucleusCLI {
     private static var usage: String {
+        let width = CommandLineCommand.allCases.map(\.signature.count).max().map { $0 + 2 } ?? 0
         let commands = CommandLineCommand.Purpose.allCases.map { purpose in
-            block(purpose.title, purpose.commands.map { ($0.signature, $0.summary) })
+            block(purpose.title, purpose.commands.map { ($0.signature, $0.summary) }, width: width)
         }
-        let options = block(CommandLineOption.title, CommandLineOption.allCases.map { ($0.rawValue, $0.summary) })
+        let options = block(CommandLineOption.title, CommandLineOption.allCases.map { ($0.rawValue, $0.summary) }, width: width)
         return ([String(localized: "Usage : \(CommandLineCommand.program) <commande>")] + commands + [options, String(localized: CommandLineOption.note)])
             .joined(separator: "\n\n")
     }
 
-    private static func block(_ title: LocalizedStringResource, _ entries: [(name: String, summary: LocalizedStringResource)]) -> String {
-        ([String(localized: title)] + entries.map { "  " + $0.name.padding(toLength: 19, withPad: " ", startingAt: 0) + String(localized: $0.summary) })
+    private static func block(_ title: LocalizedStringResource, _ entries: [(name: String, summary: LocalizedStringResource)], width: Int) -> String {
+        ([String(localized: title)] + entries.map { "  " + $0.name.padding(toLength: width, withPad: " ", startingAt: 0) + String(localized: $0.summary) })
             .joined(separator: "\n")
     }
 
@@ -32,6 +33,7 @@ struct NucleusCLI {
     private static func run(_ invocation: Invocation) async throws {
         let context = Context()
         let cleaning = CleaningCommands(context: context, invocation: invocation)
+        let tools = ToolCommands(context: context, invocation: invocation)
         switch invocation.command {
         case .help: print(usage)
         case .status: try await printStatus(context)
@@ -41,7 +43,16 @@ struct NucleusCLI {
         case .scan: try await printArtifacts(of: invocation.name, context)
         case .orphans: try await printOrphans(context)
         case .brew: printInventory(try await context.inventory())
-        case .launch: try await printLaunchItems(context)
+        case .duplicates: try await cleaning.duplicates()
+        case .launch: try await tools.launchItems()
+        case .processes: try await tools.processes()
+        case .battery: tools.battery()
+        case .disk: try await tools.disk()
+        case .env: try await tools.environment()
+        case .keys: try await tools.keys()
+        case .stop: try await tools.stop()
+        case .hosts: try await tools.hosts()
+        case .sanitize: try tools.sanitize()
         case .projects: await printProjects(context)
         case .ports: try await printPorts()
         }
@@ -50,9 +61,8 @@ struct NucleusCLI {
     private static func printStatus(_ context: Context) async throws {
         let inventory = try await context.inventory()
         let catalog = await context.catalog(inventory)
-        async let applicationCaches = CacheInventory(safety: context.safety).scan(brew: inventory, index: catalog.index)
-        async let developerCaches = DeveloperCacheInventory(safety: context.safety).scan()
-        let sizes = await Dictionary(
+        let (applicationCaches, developerCaches) = await context.caches(inventory, catalog)
+        let sizes = Dictionary(
             applicationCaches.map { ($0.id, $0.size) } + developerCaches.map { ($0.id, $0.size) }
         ) { first, _ in first }
         if let capacity = VolumeCapacity.current() {
@@ -82,7 +92,11 @@ struct NucleusCLI {
         let inventory = try await context.inventory()
         let catalog = await context.catalog(inventory)
         let app = try catalog.application(named: name)
-        for item in await context.scanner.scan(app.identity, brew: inventory, index: catalog.index) {
+        let progress = WorkProgress()
+        let artifacts = await Terminal.tracking(progress) {
+            await context.scanner.scan(app.identity, brew: inventory, index: catalog.index, progress: progress)
+        }
+        for item in artifacts {
             let sharing = item.isLocked ? " [\(String(localized: "partagé avec \(item.sharedWith.joined(separator: ", "))"))]" : ""
             Terminal.printColumns(item.confidence.percentage, item.url.path, String(localized: item.evidence.explanation) + sharing)
         }
@@ -91,25 +105,21 @@ struct NucleusCLI {
     private static func printOrphans(_ context: Context) async throws {
         let inventory = try await context.inventory()
         let catalog = await context.catalog(inventory)
-        for item in await context.orphanDetector.scan(brew: inventory, index: catalog.index) {
+        let progress = WorkProgress()
+        let orphans = await Terminal.tracking(progress) {
+            await context.orphanDetector.scan(brew: inventory, index: catalog.index, progress: progress)
+        }
+        for item in orphans {
             Terminal.printColumns(item.confidence.percentage, item.file.url.path, item.doubt.map { "\($0)" } ?? "")
         }
     }
 
-    private static func printLaunchItems(_ context: Context) async throws {
-        let catalog = await context.catalog(try await context.inventory())
-        for item in await LaunchItemService().items(safety: context.safety, index: catalog.index) {
-            let state = switch (item.isProgramMissing, item.isEnabled) {
-            case (true, _): String(localized: "cassé")
-            case (false, true): String(localized: "actif")
-            case (false, false): String(localized: "désactivé")
-            }
-            Terminal.printColumns(state, item.label, item.ownerName ?? String(localized: "propriétaire inconnu"), item.signature?.authority ?? "")
-        }
-    }
-
     private static func printProjects(_ context: Context) async {
-        for item in await ProjectArtifactInventory(safety: context.safety).scan() {
+        let progress = WorkProgress()
+        let artifacts = await Terminal.tracking(progress) {
+            await ProjectArtifactInventory(safety: context.safety).scan(progress: progress)
+        }
+        for item in artifacts {
             let activity = item.lastActivity?.formatted(.iso8601.year().month().day()) ?? ""
             Terminal.printColumns(Terminal.size(item.size), activity, item.file.url.path)
         }

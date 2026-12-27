@@ -1,0 +1,93 @@
+import Foundation
+import NucleusCore
+import Observation
+
+@MainActor
+@Observable
+final class SettingsStore {
+    private enum Key {
+        static let usesHomebrewZap = "usesHomebrewZap"
+        static let watchesRemovals = "watchesRemovals"
+        static let remindsProjects = "remindsProjects"
+        static let lastProjectReminder = "lastProjectReminder"
+        static let storageTab = "storageTab"
+        static let theme = "theme"
+        static let opensReducedAtLogin = "opensReducedAtLogin"
+        static let hiddenSections = "hiddenSections"
+    }
+
+    var isDryRun: Bool { didSet { defaults.set(isDryRun, forKey: StoredPreferences.Key.dryRun) } }
+    var usesHomebrewZap: Bool { didSet { defaults.set(usesHomebrewZap, forKey: Key.usesHomebrewZap) } }
+    var watchesRemovals: Bool { didSet { defaults.set(watchesRemovals, forKey: Key.watchesRemovals) } }
+    var remindsProjects: Bool { didSet { defaults.set(remindsProjects, forKey: Key.remindsProjects) } }
+    var lastProjectReminder: Date? { didSet { defaults.set(lastProjectReminder, forKey: Key.lastProjectReminder) } }
+    var storageTab: StorageTab { didSet { defaults.set(storageTab.rawValue, forKey: Key.storageTab) } }
+    var opensReducedAtLogin: Bool { didSet { defaults.set(opensReducedAtLogin, forKey: Key.opensReducedAtLogin) } }
+    var theme: AppTheme {
+        didSet {
+            defaults.set(theme.rawValue, forKey: Key.theme)
+            theme.apply()
+        }
+    }
+    private(set) var hiddenSections: Set<AppSection> {
+        didSet { defaults.set(hiddenSections.map(\.rawValue).sorted(), forKey: Key.hiddenSections) }
+    }
+    var language: AppLanguage? {
+        didSet {
+            if let language {
+                defaults.set([language.rawValue], forKey: AppLanguage.preferenceKey)
+            } else {
+                defaults.removeObject(forKey: AppLanguage.preferenceKey)
+            }
+        }
+    }
+    private(set) var exclusions: [ExclusionRule] {
+        didSet { defaults.set(exclusions.map(\.value), forKey: StoredPreferences.Key.exclusions) }
+    }
+
+    @ObservationIgnored private let defaults: UserDefaults
+    @ObservationIgnored private let launchLanguage: AppLanguage?
+
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+        defaults.register(defaults: [Key.watchesRemovals: true, Key.opensReducedAtLogin: true])
+        isDryRun = defaults.bool(forKey: StoredPreferences.Key.dryRun)
+        usesHomebrewZap = defaults.bool(forKey: Key.usesHomebrewZap)
+        watchesRemovals = defaults.bool(forKey: Key.watchesRemovals)
+        remindsProjects = defaults.bool(forKey: Key.remindsProjects)
+        lastProjectReminder = defaults.object(forKey: Key.lastProjectReminder) as? Date
+        storageTab = defaults.string(forKey: Key.storageTab).flatMap(StorageTab.init) ?? .applications
+        opensReducedAtLogin = defaults.bool(forKey: Key.opensReducedAtLogin)
+        theme = defaults.string(forKey: Key.theme).flatMap(AppTheme.init) ?? .system
+        hiddenSections = Set((defaults.stringArray(forKey: Key.hiddenSections) ?? []).compactMap(AppSection.init).filter(\.canBeHidden))
+        launchLanguage = AppLanguage.chosen(in: Bundle.main.bundleIdentifier.flatMap(defaults.persistentDomain))
+        language = launchLanguage
+        exclusions = StoredPreferences.exclusions(from: defaults.object(forKey: StoredPreferences.Key.exclusions))
+    }
+
+    var cleaningOptions: CleaningOptions {
+        CleaningOptions(dryRun: isDryRun, usesHomebrewZap: usesHomebrewZap)
+    }
+
+    var needsRelaunchForLanguage: Bool {
+        guard let language else { return launchLanguage != nil }
+        return language != AppLanguage.displayed
+    }
+
+    func isVisible(_ section: AppSection) -> Bool { !hiddenSections.contains(section) }
+
+    func setVisible(_ isVisible: Bool, _ section: AppSection) {
+        guard section.canBeHidden else { return }
+        if isVisible { hiddenSections.remove(section) } else { hiddenSections.insert(section) }
+    }
+
+    func addExclusion(_ value: String) -> Bool {
+        guard let rule = ExclusionRule(value) else { return false }
+        if !exclusions.contains(rule) { exclusions.append(rule) }
+        return true
+    }
+
+    func removeExclusion(_ rule: ExclusionRule) {
+        exclusions.removeAll { $0 == rule }
+    }
+}

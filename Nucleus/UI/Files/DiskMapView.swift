@@ -1,0 +1,255 @@
+import AppKit
+import NucleusCore
+import Observation
+import SwiftUI
+
+@MainActor
+@Observable
+final class DiskMapModel {
+    private(set) var trail: [DiskNode] = []
+    private(set) var unreadableCount = 0
+    private(set) var progress: WorkProgress?
+    @ObservationIgnored private var task: Task<Void, Never>?
+
+    var current: DiskNode? { trail.last }
+    var isScanning: Bool { progress != nil }
+
+    func scan(_ folder: URL, _ state: AppState) {
+        cancel()
+        let progress = WorkProgress()
+        self.progress = progress
+        task = Task {
+            do {
+                let scan = try await DiskScanner().scan(folder, progress: progress)
+                guard !Task.isCancelled else { return }
+                trail = [scan.root]
+                unreadableCount = scan.unreadableCount
+                self.progress = nil
+            } catch {
+                guard !Task.isCancelled else { return }
+                self.progress = nil
+                state.report(error, title: "Analyse impossible")
+            }
+        }
+    }
+
+    func cancel() {
+        task?.cancel()
+        progress = nil
+    }
+
+    func open(_ node: DiskNode) {
+        if !node.children.isEmpty { trail.append(node) }
+    }
+
+    func goBack(to node: DiskNode) {
+        if let index = trail.firstIndex(where: { $0.id == node.id }) { trail.removeSubrange((index + 1)...) }
+    }
+
+    func close() {
+        cancel()
+        trail = []
+    }
+}
+
+struct DiskMapView: View {
+    @Environment(AppState.self) private var state
+    @State private var model = DiskMapModel()
+    @State private var isChoosingFolder = false
+
+    var body: some View {
+        VStack(spacing: 0) {
+            SectionHeader(explanation: "Chaque rectangle occupe une surface proportionnelle à sa taille. Cliquez sur un dossier pour y entrer. Rien n'est modifié.") {
+                if model.isScanning {
+                    Button("Interrompre", action: model.cancel)
+                } else {
+                    Menu("Analyser") { choices }.fixedSize()
+                }
+            }
+            if model.unreadableCount > 0, model.current != nil, !model.isScanning { unreadableNotice }
+            content
+        }
+        .fileImporter(isPresented: $isChoosingFolder, allowedContentTypes: [.folder]) { result in
+            if case let .success(url) = result { model.scan(url, state) }
+        }
+        .onDisappear(perform: model.close)
+    }
+
+    @ViewBuilder
+    private var choices: some View {
+        Button("Dossier personnel") { model.scan(FileSystemLayout.system.home, state) }
+        Button("Tout le disque") { model.scan(FileSystemLayout.system.root, state) }
+        Button("Choisir un dossier...") { isChoosingFolder = true }
+    }
+
+    private var unreadableNotice: some View {
+        SectionHeader(explanation: "\(model.unreadableCount) dossiers n'ont pas pu être lus.") {
+            if !state.hasFullDiskAccess { Button("Autoriser...") { state.isShowingAccessGuide = true } }
+        }
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        if let progress = model.progress {
+            VStack(spacing: 14) {
+                Text("Mesure des dossiers...").font(.headline)
+                WorkProgressView(progress: progress).frame(width: 340)
+                Text("Vous pouvez interrompre la mesure à tout moment.").font(.caption).foregroundStyle(.secondary)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        } else if let current = model.current {
+            VStack(spacing: 0) {
+                DiskTrail(model: model)
+                HStack(spacing: 0) {
+                    Treemap(node: current, open: model.open).padding(12)
+                    Divider()
+                    DiskNodeList(node: current, open: model.open).frame(width: 270)
+                }
+            }
+        } else {
+            ContentUnavailableView {
+                Label("Que voulez-vous analyser ?", systemImage: AppSection.diskMap.symbol)
+            } description: {
+                Text("La mesure dure de quelques secondes à une minute selon le nombre de fichiers.")
+            } actions: {
+                HStack { choices }.fixedSize()
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+    }
+}
+
+private struct DiskTrail: View {
+    let model: DiskMapModel
+
+    var body: some View {
+        HStack(spacing: 6) {
+            ForEach(model.trail) { node in
+                if node.id != model.trail.first?.id {
+                    Image(systemName: "chevron.right").font(.caption2).foregroundStyle(.tertiary).accessibilityHidden(true)
+                }
+                Button(node.displayName) { model.goBack(to: node) }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(node.id == model.current?.id ? .primary : .secondary)
+            }
+            Spacer(minLength: 8)
+            SizeText(size: model.current?.size)
+        }
+        .font(.callout)
+        .lineLimit(1)
+        .truncationMode(.middle)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 8)
+        Divider()
+    }
+}
+
+private struct Treemap: View {
+    let node: DiskNode
+    let open: (DiskNode) -> Void
+
+    var body: some View {
+        GeometryReader { geometry in
+            let rectangles = TreemapLayout.rectangles(for: node.children.map { Double($0.size) }, in: CGRect(origin: .zero, size: geometry.size))
+            ZStack(alignment: .topLeading) {
+                ForEach(Array(zip(node.children, rectangles)), id: \.0.id) { child, rectangle in
+                    TreemapCell(node: child, total: node.size, size: rectangle.size, open: open)
+                        .offset(x: rectangle.minX, y: rectangle.minY)
+                }
+            }
+        }
+    }
+}
+
+private struct TreemapCell: View {
+    private static let gap: CGFloat = 2
+    private static let labelSize = CGSize(width: 64, height: 34)
+
+    @State private var isHovered = false
+    let node: DiskNode
+    let total: Int64
+    let size: CGSize
+    let open: (DiskNode) -> Void
+
+    var body: some View {
+        Button { open(node) } label: {
+            RoundedRectangle(cornerRadius: min(4, size.width / 4, size.height / 4))
+                .fill(node.fill(isHovered: isHovered))
+                .overlay(alignment: .topLeading) { if showsLabel { label } }
+        }
+        .buttonStyle(.plain)
+        .frame(width: max(0, size.width - Self.gap), height: max(0, size.height - Self.gap))
+        .onHover { isHovered = $0 }
+        .help([node.displayName, node.size.formatted(.byteCount(style: .file)), share].joined(separator: "\n"))
+        .accessibilityLabel("\(node.displayName), \(node.size.formatted(.byteCount(style: .file)))")
+        .contextMenu { DiskNodeMenu(node: node) }
+    }
+
+    private var showsLabel: Bool { size.width >= Self.labelSize.width && size.height >= Self.labelSize.height }
+
+    private var share: String { (Double(node.size) / Double(max(1, total))).formatted(.percent.precision(.fractionLength(1))) }
+
+    private var label: some View {
+        VStack(alignment: .leading, spacing: 1) {
+            Text(node.displayName).font(.caption.weight(.medium))
+            Text(node.size.formatted(.byteCount(style: .file))).font(.caption2).foregroundStyle(.secondary)
+        }
+        .lineLimit(1)
+        .truncationMode(.middle)
+        .padding(6)
+    }
+}
+
+private struct DiskNodeList: View {
+    let node: DiskNode
+    let open: (DiskNode) -> Void
+
+    var body: some View {
+        List(node.children) { child in
+            Button { open(child) } label: {
+                HStack(spacing: 8) {
+                    Image(systemName: child.symbol).foregroundStyle(.brandSoft).frame(width: 18).accessibilityHidden(true)
+                    Text(child.displayName).lineLimit(1).truncationMode(.middle)
+                    Spacer(minLength: 6)
+                    SizeText(size: child.size).font(.callout)
+                }
+                .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .help(child.displayName)
+            .contextMenu { DiskNodeMenu(node: child) }
+        }
+        .listStyle(.inset)
+    }
+}
+
+private struct DiskNodeMenu: View {
+    let node: DiskNode
+
+    var body: some View {
+        if case .remainder = node.kind {
+            EmptyView()
+        } else {
+            Button("Afficher dans le Finder") { NSWorkspace.shared.activateFileViewerSelecting([node.url]) }
+        }
+    }
+}
+
+private extension DiskNode {
+    var symbol: String {
+        switch kind {
+        case .folder: "folder"
+        case .file: "doc"
+        case .remainder: "ellipsis"
+        }
+    }
+
+    func fill(isHovered: Bool) -> Color {
+        let opacity = switch kind {
+        case .folder: 0.34
+        case .file: 0.18
+        case .remainder: 0.08
+        }
+        return .brandSoft.opacity(isHovered ? opacity + 0.14 : opacity)
+    }
+}

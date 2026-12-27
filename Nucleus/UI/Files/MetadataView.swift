@@ -1,0 +1,146 @@
+import AppKit
+import NucleusCore
+import Observation
+import SwiftUI
+
+@MainActor
+@Observable
+final class MetadataModel {
+    private(set) var reports: [MetadataReport] = []
+    private(set) var copies: [MetadataReport.ID: URL] = [:]
+    private(set) var problems: [CleaningOutcome] = []
+    private(set) var progress: WorkProgress?
+
+    private let cleaner = MetadataCleaner()
+
+    var isWorking: Bool { progress != nil }
+    var pending: [MetadataReport] { reports.filter { copies[$0.id] == nil } }
+
+    func add(_ urls: [URL]) async {
+        await work { [known = Set(reports.map(\.id))] progress in
+            let results = await Self.map(urls.filter { !known.contains($0.path) }, progress, cleaner.inspect)
+            reports += results.compactMap { try? $0.result.get() }
+            problems = Self.problems(in: results)
+        }
+    }
+
+    func makeCopies(_ state: AppState) async {
+        guard !state.settings.isDryRun else {
+            state.alert = AlertContent(title: "Simulation", message: "\(pending.count) copies seraient créées. Rien n'a été modifié.")
+            return
+        }
+        await work { progress in
+            let results = await Self.map(pending.map(\.url), progress, cleaner.makeCleanCopy)
+            for (url, result) in results { copies[url.path] = try? result.get() }
+            problems = Self.problems(in: results)
+        }
+    }
+
+    func clear() {
+        reports = []
+        copies = [:]
+        problems = []
+    }
+
+    private func work(_ operation: (WorkProgress) async -> Void) async {
+        guard !isWorking else { return }
+        let progress = WorkProgress()
+        self.progress = progress
+        defer { self.progress = nil }
+        await operation(progress)
+    }
+
+    private nonisolated static func map<Output: Sendable>(
+        _ urls: [URL], _ progress: WorkProgress, _ transform: @escaping @Sendable (URL) throws -> Output
+    ) async -> [(url: URL, result: Result<Output, any Error>)] {
+        await urls.concurrentCompactMap(progress: progress) { url in (url: url, result: Result { try transform(url) }) }
+    }
+
+    private static func problems<Output>(in results: [(url: URL, result: Result<Output, any Error>)]) -> [CleaningOutcome] {
+        results.compactMap { url, result in
+            guard case let .failure(error) = result else { return nil }
+            return CleaningOutcome(url: url, result: .failed(error.localizedDescription))
+        }
+    }
+}
+
+struct MetadataView: View {
+    @Environment(AppState.self) private var state
+    @State private var model = MetadataModel()
+    @State private var isChoosingFiles = false
+    @State private var isTargeted = false
+
+    var body: some View {
+        VStack(spacing: 0) {
+            SectionHeader(explanation: "Prépare des fichiers à partager. Vos originaux ne changent pas : Nucleus crée une copie à côté de chacun.") {
+                if !model.reports.isEmpty { Button("Vider la liste", action: model.clear).disabled(model.isWorking) }
+                Button("Ajouter des fichiers...", systemImage: "plus") { isChoosingFiles = true }.disabled(model.isWorking)
+            }
+            content
+                .overlay { if isTargeted { RoundedRectangle(cornerRadius: 10).strokeBorder(.brand, lineWidth: 2).padding(6) } }
+                .dropDestination(for: URL.self) { urls, _ in
+                    Task { await model.add(urls) }
+                    return !urls.isEmpty
+                } isTargeted: { isTargeted = $0 }
+            if !model.problems.isEmpty { ProblemList(problems: model.problems).padding(16) }
+            if !model.reports.isEmpty { actionBar }
+        }
+        .loading(model.progress.map { Activity(title: "Traitement des fichiers...", progress: $0) })
+        .fileImporter(isPresented: $isChoosingFiles, allowedContentTypes: [.image, .audiovisualContent, .pdf, .plainText], allowsMultipleSelection: true) { result in
+            if case let .success(urls) = result { Task { await model.add(urls) } }
+        }
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        if model.reports.isEmpty {
+            EmptyStateView(
+                title: "Glissez des fichiers ici",
+                symbol: AppSection.metadata.symbol,
+                message: "Photos JPEG, PNG, HEIC et TIFF : position GPS, dates, appareil et auteur. Vidéos, sons, PDF et textes : seulement les attributs ajoutés par macOS, comme l'adresse de téléchargement."
+            )
+        } else {
+            List(model.reports, rowContent: row).listStyle(.inset)
+        }
+    }
+
+    private var actionBar: some View {
+        VStack(spacing: 0) {
+            Divider()
+            HStack {
+                Text("Les photos HEIC sont réencodées en haute qualité, sans la vidéo Live Photo ni la profondeur.").font(.callout).foregroundStyle(.secondary)
+                Spacer(minLength: 8)
+                Button(state.settings.isDryRun ? "Simuler" : "Créer les copies") { Task { await model.makeCopies(state) } }
+                    .prominent()
+                    .disabled(model.pending.isEmpty || model.isWorking)
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
+        }
+        .background(.bar)
+    }
+
+    private func row(for report: MetadataReport) -> some View {
+        HStack(spacing: 10) {
+            AppIcon(url: report.url, length: 28)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(report.url.lastPathComponent).fontWeight(.medium)
+                HStack(spacing: 6) {
+                    ForEach(report.findings, id: \.self) { Badge(text: $0.label, color: $0 == .location ? .critical : .caution) }
+                    if !report.attributes.isEmpty {
+                        Badge(text: "\(report.attributes.count) attributs macOS", color: .secondary).help(report.attributes.joined(separator: "\n"))
+                    }
+                    if report.isClean { Badge(text: "Rien à retirer", color: .safe) }
+                    if !report.isImage { Text("Contenu non modifié").font(.caption).foregroundStyle(.secondary) }
+                }
+            }
+            .lineLimit(1)
+            Spacer(minLength: 8)
+            if let copy = model.copies[report.id] {
+                Label("Copie créée", systemImage: "checkmark.circle.fill").foregroundStyle(.safe)
+                Button("Afficher dans le Finder") { NSWorkspace.shared.activateFileViewerSelecting([copy]) }.controlSize(.small)
+            }
+        }
+        .padding(.vertical, 4)
+    }
+}

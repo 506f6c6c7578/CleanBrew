@@ -4,20 +4,44 @@ Nucleus est un centre de contrôle système et de sécurité natif pour macOS (m
 
 ## Architecture du projet
 
-- `Nucleus/` : application principale macOS (interface SwiftUI, `DesignSystem.swift`, navigation `NavigationSplitView`, surveillance Finder, historique, mises à jour Sparkle).
-- `NucleusCLI/` : interface en ligne de commande.
-- `Tests/NucleusCoreTests/` : suite de tests unitaires et d'intégration.
-- `Scripts/` : scripts utilitaires et de désinstallation (`Scripts/uninstall.sh`).
-- `ReleaseNotes/` : notes de version pour la distribution, dans `fr/` et `en/`.
+- `Nucleus/Core/` : détection, sécurité, suppression, mesures et Homebrew, sans aucune interface. Partagé par l'application et le CLI.
+- `Nucleus/App/` : état de l'application (`AppState`), rubriques (`AppSection`), réglages (`Settings/`), notifications (`Notifications/`), mises à jour Sparkle et notes de version (`Updates/`).
+- `Nucleus/UI/` : vues SwiftUI, navigation (`Navigation/`), composants communs (`Components/`) et `DesignSystem/`.
 - `Nucleus/Resources/{fr,en}.lproj/` : traductions de l'application et du CLI.
-- `Package.swift` : manifeste Swift Package Manager et dépendances (dont Sparkle).
+- `NucleusCLI/` : commande `nucleus` (`Commands/` et `Support/`).
+- `Tests/NucleusCoreTests/` : tests unitaires et d'intégration de `Nucleus/Core`.
+- `ReleaseNotes/{fr,en}/` : notes de version. Le nom du fichier le plus récent donne la version de l'application.
+- `docs/images/{fr,en}/` : images des README, en clair et en sombre.
+- `Scripts/` : construction, vérification des traductions, publication et désinstallation.
+- `Package.swift` : manifeste Swift Package Manager et dépendances (Sparkle uniquement).
 
-### Domaines fonctionnels (v2.0)
+`Core`, `UI` et `Tests` partagent les mêmes sous-dossiers, un par domaine. Range chaque nouveau fichier dans le sien :
 
-1. **Applications** : Désinstalleur avec score de certitude (100 %, 70 %, 40 %), détection des fichiers orphelins, gestion des associations UTI et réinitialisation Launch Services.
-2. **Système & Démarrage** : `LaunchAgents` / `LaunchDaemons` / éléments de session, extensions & plugins (Safari, Finder, QuickLook, Widgets, économiseurs), nettoyeur de caches et Dev Cleaner (`DerivedData`, `npm`, `pip`, `cargo`, Docker, simulateurs iOS).
-3. **Homebrew** : Paquets & casks, arbre des dépendances (`brew deps --tree`), services (`brew services`), dépôts tiers (`taps`) et profils `Brewfile` (`brew bundle`).
-4. **Sécurité & Audit** : Audit de confidentialité TCC, vérification des signatures cryptographiques et notarisation (`codesign` / Gatekeeper), historique des actions et inspection des attributs de quarantaine (`xattr` / `com.apple.quarantine`).
+| Sous-dossier | Domaine |
+| --- | --- |
+| `Applications` | Applications installées, fichiers résiduels, orphelins et associations |
+| `Cleaning` | Caches, projets, gros fichiers, versions de Node et Python, Docker et Podman, simulateurs, instantanés, Corbeille et historique |
+| `System` | Éléments de démarrage, processus, batterie, extensions, polices, Spotlight et `ConfigurationService` |
+| `Network` | Ports et connexions |
+| `Files` | Carte du disque, doublons et métadonnées |
+| `Developer` | Fichier hosts, environnement, clés SSH et certificats |
+| `Homebrew` | Paquets, services, dépôts et profils |
+| `Security` | `SafetyGuard`, autorisations, signatures et quarantaine |
+
+`Core/Support` et `UI/Components` ne contiennent que ce que plusieurs domaines utilisent.
+
+### Domaines fonctionnels
+
+La barre latérale suit `AppSectionGroup`, dans cet ordre :
+
+1. **Applications** : désinstalleur avec score de certitude (100 %, 70 %, 40 %), fichiers orphelins, associations UTI et réinitialisation de Launch Services.
+2. **Stockage** : espace disque (caches, Dev Cleaner, Docker et Podman, projets, gros fichiers, Node et Python, simulateurs, Time Machine), carte du disque et doublons.
+3. **Système et démarrage** : `LaunchAgents`, `LaunchDaemons` et éléments de session, processus actifs, réseau, batterie et veille, extensions et polices, Spotlight.
+4. **Homebrew** : paquets et casks, dépendances, services et dépôts tiers, profils `Brewfile`.
+5. **Développement** : environnement du terminal (`PATH` et variables), fichier hosts, clés SSH et certificats.
+6. **Sécurité et audit** : autorisations TCC, signatures, métadonnées des fichiers à partager, historique (suppressions et modifications système) et quarantaine.
+
+Une nouvelle rubrique s'ajoute dans `AppSection` (titre, symbole, résumé, groupe) : la barre latérale, l'aide, la recherche globale et le réglage Rubriques la reprennent. Ajoute aussi ses onglets à `GlobalSearchView`, et une commande au CLI si elle a un sens dans un terminal.
 
 ## Analyse de l'existant
 
@@ -33,14 +57,22 @@ Avant toute modification :
 
 ## Design System et conventions UI (SwiftUI)
 
-- Utilise centralement `DesignSystem.swift` et `Assets.xcassets` : n'introduis jamais de couleurs hexadécimales en dur dans les vues.
+- Utilise centralement `UI/DesignSystem/` et `Assets.xcassets` : n'introduis jamais de couleurs hexadécimales en dur dans les vues.
 - Respecte la palette adaptative Light/Dark (« Pollux Violet » : `#6D28D9` / `#7C3AED` en clair, `#8B5CF6` / `#A78BFA` en sombre) et les matériaux translucides macOS (`ultraThinMaterial` pour la sidebar).
 - Respecte les couleurs sémantiques :
     - Vert émeraude (`#10B981`) : certitude 100 % / sûr / signature valide.
     - Ambre (`#F59E0B`) : certitude 70 % / attention.
     - Rouge corail (`#EF4444`) : certitude 40 % / risque ou critique.
 - Utilise `SF Pro` pour l'interface et `SF Mono` pour les chemins de fichiers, identifiants UTI, hashes et sorties techniques.
-- Maintiens la cohérence de la `NavigationSplitView` à 4 sections, des badges dynamiques, de la recherche globale (`⌘K`) et de la barre d'état basse (espace libérable estimé et action principale).
+- Respecte le thème choisi dans les réglages (`AppTheme` : clair, sombre ou celui de macOS, par défaut) et vérifie chaque écran dans les deux apparences.
+- Maintiens la cohérence de la `NavigationSplitView` et de ses 6 groupes, des rubriques masquables, des badges dynamiques, de la recherche globale (`⌘K`) et de la barre d'état basse (espace libérable estimé et action principale).
+
+### Progression des tâches longues
+
+- Toute tâche qui peut durer plus de quelques secondes montre sa progression. N'affiche pas un simple indicateur d'attente quand une mesure est possible.
+- Utilise `WorkProgress` : le service le reçoit en paramètre facultatif (`progress: WorkProgress? = nil`), `concurrentCompactMap(progress:)` le fait avancer, `Activity(title:progress:)` ou `WorkProgressView` l'affiche, et `Terminal.tracking` le montre dans le CLI.
+- Un pourcentage doit être honnête : sans total fiable, laisse la barre indéterminée et affiche seulement le nombre d'éléments traités.
+- Une analyse longue doit s'arrêter dès que sa tâche est annulée (`Task.isCancelled`).
 
 ## Qualité du code et conventions Swift 6
 
@@ -93,8 +125,13 @@ Nucleus manipule des fichiers système, des binaires, des services et des config
     - passage systématique par la Corbeille via `FileManager.trashItem` pour les fichiers utilisateur (indique explicitement lorsque la suppression est définitive : paquets/cache Homebrew, purge Docker) ;
     - protection des fichiers partagés utilisés par une autre application (verrouillés ou masqués) ;
     - double vérification de chaque chemin : une fois à l'analyse, une seconde fois juste avant l'action ;
-    - respect des niveaux de certitude (100 %, 70 %, 40 %) et règle stricte selon laquelle un fichier orphelin n'est jamais coché d'avance.
-- **Dev Cleaner** : ne supprime jamais de dépôts Git, fichiers sources ou bases de données locales ; limite strictement le périmètre aux répertoires de build et caches régénérables (`DerivedData`, caches de gestionnaires de paquets, artefacts Docker inutilisés, simulateurs).
+    - respect des niveaux de certitude (100 %, 70 %, 40 %) et règle stricte selon laquelle un fichier orphelin, un doublon, un gros fichier ou une police n'est jamais coché d'avance.
+- **Dev Cleaner** : ne supprime jamais de dépôts Git, fichiers sources ou bases de données locales ; limite strictement le périmètre aux répertoires de build et caches régénérables (`DerivedData`, caches de gestionnaires de paquets, artefacts Docker et Podman inutilisés, simulateurs). Les volumes Docker et Podman sont affichés, jamais supprimés.
+- **Doublons** : garde toujours un exemplaire verrouillé et vérifie qu'il est intact juste avant de supprimer les copies.
+- **Fichiers système** : seuls `/etc/hosts` et les agents de l'utilisateur (`~/Library/LaunchAgents`) peuvent être modifiés, et uniquement par `ConfigurationService`, qui garde une copie, refuse d'écrire si le fichier a changé entre-temps et permet l'annulation.
+- **Processus** : un arrêt passe par `ProcessStopService`, après confirmation. Ceux de macOS et des autres utilisateurs restent protégés.
+- **Métadonnées** : travaille sur une copie, jamais sur l'original. Refuse les programmes, archives et installateurs, pour que cet outil ne serve pas à contourner la quarantaine.
+- **Clés et variables** : n'affiche et ne copie jamais le contenu d'une clé privée, et masque les variables qui ressemblent à un secret.
 - **Audit TCC, signatures et quarantaine** : reste strictement en lecture seule sur les bases/états TCC, la vérification `codesign` et la lecture `xattr` ; n'altère jamais silencieusement `com.apple.quarantine` ni les bases TCC sans action explicite, documentée et confirmée de l'utilisateur.
 - Valide et normalise tous les chemins (`URL`, résolution des liens symboliques, prévention des traversées de chemins et échappements hors des répertoires autorisés).
 - Évite toute injection de commande lors de l'exécution de processus externes (`Process` pour `brew`, `codesign`, `xattr`, `docker`, `xcrun`, `lsregister`, AppleScript) : passe toujours les arguments sous forme de tableau `[String]`, jamais via une chaîne shell interpolée.
@@ -122,6 +159,21 @@ Nucleus manipule des fichiers système, des binaires, des services et des config
 - Corrige la cause réelle d'un problème plutôt que son symptôme.
 - Ne laisse pas de code mort, de fonctionnalité incomplète ou de solution temporaire.
 
+## Documentation et notes de version
+
+Une modification visible n'est terminée que lorsque sa documentation est à jour, en français et en anglais.
+
+- **Notes de version** : toujours détaillées, propres et exactes, avec le même contenu dans `ReleaseNotes/fr/` et `ReleaseNotes/en/`.
+    - Commence par une phrase qui résume la version, puis groupe les changements par thème avec des titres `##`. Les corrections viennent en dernier.
+    - Écris un élément par changement, avec son nom en gras quand il en a un : ce qu'il fait pour l'utilisateur, où le trouver, ses limites et ce qui est protégé.
+    - Utilise les noms affichés dans l'application et des mots simples, sans détail d'implémentation.
+    - Ne mentionne pas la correction d'un défaut qui n'a jamais été publié.
+    - Vérifie chaque affirmation dans le code. Seuls les titres, les éléments `-`, les paragraphes et la mise en forme en ligne sont affichés.
+- **README et `CONTRIBUTING.md`** : mets à jour les tableaux de fonctionnalités, la partie Sécurité et l'organisation des dossiers.
+- **Images** : refais celles des écrans modifiés, dans les deux langues, en clair et en sombre, uniquement avec des applications et des fichiers fictifs.
+- **Ce fichier et les skills du projet** : mets-les à jour quand l'architecture, un domaine ou une règle change.
+- **Site web** (dépôt `Nucleus-Website`) : signale ce qui doit y être mis à jour.
+
 ## Vérification
 
 Avant de considérer la tâche terminée :
@@ -130,3 +182,5 @@ Avant de considérer la tâche terminée :
 - Vérifie que les helpers, composants `DesignSystem` et garde-fous de sécurité existants ont été réutilisés.
 - Vérifie les cas limites (absence de Homebrew/Docker/Xcode, permissions TCC refusées, apps protégées par SIP, liens symboliques, fichiers verrouillés, espaces dans les chemins, mode simulation).
 - Vérifie la lisibilité en mode Clair et en mode Sombre.
+- Lance `swift test` et `Scripts/check-localization.sh`.
+- Vérifie que les notes de version, les README et les images décrivent bien le résultat.

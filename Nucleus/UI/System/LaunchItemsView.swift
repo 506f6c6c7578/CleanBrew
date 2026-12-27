@@ -7,6 +7,7 @@ struct LaunchItemsView: View {
     @Environment(SettingsStore.self) private var settings
     @Environment(LaunchItemsModel.self) private var model
     @State private var pendingRemoval: LaunchItem?
+    @State private var detailedItem: LaunchItem?
 
     var body: some View {
         VStack(spacing: 0) {
@@ -23,6 +24,7 @@ struct LaunchItemsView: View {
         .loading(model.isLoading && model.items.isEmpty ? Activity(title: "Lecture des agents...") : nil)
         .task(id: state.newLaunchItems) { await model.load(state) }
         .onDisappear { state.highlightedLaunchItem = nil }
+        .sheet(item: $detailedItem) { LaunchItemDetailView(item: $0) }
         .confirmationDialog(
             "Supprimer cet agent ?",
             isPresented: Binding { pendingRemoval != nil } set: { if !$0 { pendingRemoval = nil } },
@@ -91,6 +93,10 @@ struct LaunchItemsView: View {
             .tint(.brand)
             .labelsHidden()
             .disabled(isBusy || settings.isDryRun)
+            Button("Détails", systemImage: "info.circle") { detailedItem = item }
+                .labelStyle(.iconOnly)
+                .buttonStyle(.borderless)
+                .help("Voir quand il se lance et le contenu de son fichier")
             Button("Supprimer", systemImage: "trash") { pendingRemoval = item }
                 .labelStyle(.iconOnly)
                 .buttonStyle(.borderless)

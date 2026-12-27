@@ -19,6 +19,7 @@ struct IntegrityView: View {
     @State private var reports: [Report] = []
     @State private var verifications: [InstalledApp.ID: Verification] = [:]
     @State private var search = ""
+    @State private var progress = WorkProgress()
     @State private var isLoading = true
 
     var body: some View {
@@ -26,7 +27,7 @@ struct IntegrityView: View {
             SectionHeader(explanation: "La signature prouve qui a publié l'app. « Vérifier » relit aussi tous ses fichiers pour détecter une modification.") {
                 Text(summary).font(.callout).foregroundStyle(.secondary)
             }
-            content.loading(isLoading ? Activity(title: "Lecture des signatures...") : nil)
+            content.loading(isLoading ? Activity(title: "Lecture des signatures...", progress: progress) : nil)
         }
         .searchable(text: $search, prompt: "Nom, éditeur ou identifiant")
         .task(id: state.catalog.applications) { await load() }
@@ -96,7 +97,7 @@ struct IntegrityView: View {
     private func load() async {
         await state.loadIfNeeded()
         reports = await state.catalog.applications
-            .concurrentCompactMap { Report(app: $0, signature: SignatureInspector.signature(of: $0.identity.bundleURL)) }
+            .concurrentCompactMap(progress: progress) { Report(app: $0, signature: SignatureInspector.signature(of: $0.identity.bundleURL)) }
             .sorted { ($0.signature.trust, $0.app.identity.displayName) < ($1.signature.trust, $1.app.identity.displayName) }
         isLoading = false
     }

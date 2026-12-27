@@ -26,12 +26,15 @@ final class AppState {
     let console = BrewConsole()
     let updates = UpdateController()
 
-    var section: AppSection = .uninstaller
+    var section: AppSection
     var packageSearch = ""
     var packageTab = PackageTab.casks
     var networkTab = NetworkTab.ports
     var extensionsTab = ExtensionsTab.extensions
     var helpTab = HelpTab.features
+    var environmentTab = EnvironmentTab.path
+    var keysTab = KeysTab.ssh
+    var activityTab = ActivityTab.history
     var isSearching = false
     var alert: AlertContent?
     var target: ResidualsModel?
@@ -51,7 +54,9 @@ final class AppState {
     @ObservationIgnored let brew: HomebrewService
     @ObservationIgnored let journal: OperationJournal
     @ObservationIgnored let launchItems = LaunchItemService()
-    @ObservationIgnored let docker = DockerService()
+    @ObservationIgnored let containers = ContainerEngine.allCases.map { ContainerService(engine: $0) }
+    @ObservationIgnored let configuration = ConfigurationService()
+    @ObservationIgnored let batteryHistory = BatteryHistory()
     @ObservationIgnored let simulators = SimulatorService()
     @ObservationIgnored private let cleaner: SafeCleanerService
     @ObservationIgnored private let uninstaller: UninstallService
@@ -67,6 +72,7 @@ final class AppState {
 
     init(settings: SettingsStore = SettingsStore()) {
         self.settings = settings
+        section = AppSection.allCases.first(where: settings.isVisible) ?? .settings
         brew = HomebrewService(askpass: Bundle.main.url(forResource: "askpass", withExtension: "sh"))
         journal = OperationJournal(fileURL: OperationJournal.defaultURL())
         cleaner = SafeCleanerService(trash: SystemTrash(), journal: journal)
@@ -101,6 +107,12 @@ final class AppState {
         notifier.activate { [weak self] subject in self?.openNotification(about: subject) }
         await refresh()
         updateWatcher()
+        await recordBattery()
+    }
+
+    func recordBattery() async {
+        guard let status = await Self.readBattery() else { return }
+        try? await batteryHistory.record(status)
     }
 
     func refresh() async {
@@ -116,6 +128,8 @@ final class AppState {
     func loadIfNeeded() async {
         if catalog.applications.isEmpty { await refresh() }
     }
+
+    var canOpenMainWindow: Bool { showMainWindow != nil }
 
     func openMainWindow() {
         showMainWindow?()
@@ -209,6 +223,21 @@ final class AppState {
         section = .storage
     }
 
+    func show(_ tab: EnvironmentTab) {
+        environmentTab = tab
+        section = .environment
+    }
+
+    func show(_ tab: KeysTab) {
+        keysTab = tab
+        section = .keys
+    }
+
+    func show(_ tab: ActivityTab) {
+        activityTab = tab
+        section = .activity
+    }
+
     func show(_ tab: HelpTab) {
         helpTab = tab
         section = .help
@@ -229,8 +258,9 @@ final class AppState {
     }
 
     func clean(_ files: [CleanableFile], origin: String) async -> [CleaningOutcome]? {
-        await perform(Activity(title: settings.isDryRun ? "Simulation en cours..." : "Mise à la Corbeille...")) {
-            try await self.cleaner.clean(files, origin: origin, safety: self.safety, dryRun: self.settings.isDryRun)
+        let progress = WorkProgress()
+        return await perform(Activity(title: settings.isDryRun ? "Simulation en cours..." : "Mise à la Corbeille...", progress: progress)) {
+            try await self.cleaner.clean(files, origin: origin, safety: self.safety, dryRun: self.settings.isDryRun, progress: progress)
         }
     }
 
@@ -273,7 +303,7 @@ final class AppState {
     }
 
     @discardableResult
-    func performPermanently(title: LocalizedStringResource, simulation: LocalizedStringResource, _ operation: () async throws -> Void) async -> Bool {
+    func performOrSimulate(title: LocalizedStringResource, simulation: LocalizedStringResource, _ operation: () async throws -> Void) async -> Bool {
         guard !settings.isDryRun else {
             alert = AlertContent(
                 title: "Simulation",
@@ -287,10 +317,10 @@ final class AppState {
         } ?? false
     }
 
-    func prune(_ resource: DockerResource) {
+    func prune(_ resource: ContainerResource, of service: ContainerService) {
         let dryRun = settings.isDryRun
-        console.start { [docker, console] in
-            try await docker.prune(resource, dryRun: dryRun) { line in await console.append(line) }
+        console.start { [console] in
+            try await service.prune(resource, dryRun: dryRun) { line in await console.append(line) }
         }
     }
 
@@ -301,6 +331,8 @@ final class AppState {
     private var canRestartUnattended: Bool {
         NSApplication.shared.isInMenuBar && !isBusy && !isLoading && removedApplications.isEmpty
     }
+
+    private nonisolated static func readBattery() async -> BatteryStatus? { .current() }
 
     private func runHomebrew(
         managesServices: Bool = false,
