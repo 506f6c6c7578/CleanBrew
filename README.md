@@ -28,21 +28,35 @@ and permission checks together in a single native application.
 
 ## Features
 
+Nucleus opens on an **Overview**: the available space, the active protections, the updates and what deserves your attention,
+with a link to the right page. It shows facts, without giving a grade, and does not change anything.
+
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/en/overview-dark.png">
+  <img src="docs/images/en/overview-light.png" width="860" alt="Overview: available space, active protections and what to review">
+</picture>
+
+</div>
+
 ### Applications
 
 | Section | What it does |
 | --- | --- |
 | **Uninstaller** | Removes an application and its leftover files, ranked by confidence level |
 | **Orphaned Files** | Finds what applications you already deleted have left behind |
+| **Compatibility** | Finds software built for Intel Macs, which macOS 28 will barely support anymore |
 | **Associations** | Chooses which application opens each file type and repairs the "Open With" menu |
 
 ### Storage
 
 | Section | What it does |
 | --- | --- |
-| **Disk Space** | Cleans the caches of applications, Xcode, npm, pnpm, pip, Cargo, Go or Gradle, those of Docker and Podman, and your project dependencies. Also finds large files, Node and Python versions installed by nvm and pyenv, Xcode simulators and Time Machine snapshots |
+| **Disk Space** | Cleans the caches of applications, Xcode, npm, pnpm, pip, Cargo, Go or Gradle, those of Docker and Podman, and your project dependencies. Also finds large files, Node and Python versions installed by nvm and pyenv, Hugging Face, LM Studio and Ollama AI models, and Xcode simulators |
 | **Disk Map** | Draws what takes up space in a folder or on the whole disk. Click a folder to open it |
 | **Duplicates** | Finds identical files, whatever their names, and always keeps one copy |
+| **Backups** | Deletes Time Machine snapshots, excludes from your backups the folders that can be recreated and shows the space taken by iPhone and iPad backups |
 
 <div align="center">
 
@@ -59,6 +73,7 @@ and permission checks together in a single native application.
 | --- | --- |
 | **Startup Items** | Shows who published what launches in the background, reports additions and lets you disable them. Explains when each one runs and lets you change your own agents |
 | **Active Processes** | Shows what uses the processor, memory and disk, and lets you stop a program |
+| **Crashes** | Shows which applications crashed, when and why |
 | **Network** | Shows which program is using a port, lets you stop it and lists the servers your applications are connected to |
 | **Battery and Sleep** | Shows battery wear, cycles and temperature, and which applications keep your Mac from sleeping |
 | **Extensions and Fonts** | Lists the modules added to Finder, Safari, Quick Look or the system, and the fonts you have added, including duplicates |
@@ -95,6 +110,7 @@ and permission checks together in a single native application.
 
 | Section | What it does |
 | --- | --- |
+| **Git Repositories** | Points out the changes and commits that only exist on this Mac |
 | **Environment** | Checks the `PATH` of your terminal and shows which file defines each variable |
 | **Hosts File** | Turns lines of `/etc/hosts` on or off, one by one or by profile |
 | **Keys and Certificates** | Lists your SSH keys and the certificates about to expire |
@@ -112,6 +128,7 @@ and permission checks together in a single native application.
 
 | Section | What it does |
 | --- | --- |
+| **Mac Protection** | Checks FileVault, SIP, Gatekeeper, the firewall, updates and the other macOS protections |
 | **Privacy** | Shows which applications can access the disk, the screen or the keyboard |
 | **Signatures** | Identifies the developer of each application and checks that its files have not been modified |
 | **Metadata** | Makes copies of your photos and files without GPS location, device or author, before you share them |
@@ -134,6 +151,7 @@ Install the `nucleus` command from **Settings > Terminal**. Nucleus adds a link 
 for its commands, without touching your configuration.
 
 ```sh
+nucleus check
 nucleus status
 nucleus clean --dry-run
 nucleus uninstall "Application name"
@@ -167,10 +185,10 @@ They are all optional.
 
 | Permission | Purpose |
 | --- | --- |
-| Full Disk Access | Clean application containers and read the permissions you have granted |
+| Full Disk Access | Clean application containers, read the permissions you have granted and iPhone and iPad backups |
 | Automation | Let Homebrew quit an application while uninstalling it |
 | Notifications | Report an application deleted from Finder, inactive projects or a Nucleus update |
-| Desktop, Documents, Downloads | Look for large files, duplicates and your project dependencies there |
+| Desktop, Documents, Downloads | Look for large files, duplicates, Git repositories and your project dependencies there |
 
 The administrator password is only requested for the actions that need it, such as rebuilding the Spotlight index, changing
 the hosts file or measuring the folders reserved for the administrator in the disk map.
@@ -187,8 +205,10 @@ Nucleus deletes files: caution comes before completeness.
 - The cleanup of development tools is limited to a fixed list of caches.
 - In your projects, only `node_modules`, `.venv`, `target` and `.build` can be listed, never selected in advance. There must
   be a lockfile to recreate them, and Git must not track them.
-- Large files, fonts and duplicates are never selected in advance. The fonts of macOS are not listed.
+- Large files, fonts, duplicates and AI models are never selected in advance. The fonts of macOS are not listed.
 - In a group of duplicates, one copy is always locked. Nucleus checks that it is intact right before deleting the others.
+- Ollama models share their files: Nucleus does not delete them and gives the command to use.
+- iPhone and iPad backups are shown, never deleted.
 - A Node or Python version that is in use, is the default or contains pyenv environments is locked.
 
 **During a deletion**
@@ -205,8 +225,10 @@ Nucleus deletes files: caution comes before completeness.
 
 **The rest of the time**
 
-- Permissions, signatures, quarantine, connections, SSH keys and certificates are read, never changed. The content of a private
-  key is never displayed.
+- The protections of macOS, permissions, signatures, quarantine, connections, crash reports, SSH keys and certificates are read,
+  never changed. The content of a private key is never displayed.
+- Git repositories are read without contacting any server. A repository that runs its own commands is not scanned.
+- Excluding a folder from backups only adds a mark that Time Machine can read. You can remove it in the same place.
 - Metadata is removed from a copy: the original stays intact. Programs, archives and installers are refused, so that this tool
   cannot be used to bypass the checks of macOS.
 - A process that belongs to macOS or to another user cannot be stopped from Nucleus.

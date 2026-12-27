@@ -28,21 +28,35 @@ native, l'entretien du disque, le suivi du système, Homebrew, des outils de dé
 
 ## Fonctionnalités
 
+Nucleus s'ouvre sur un **Bilan** : la place disponible, les protections actives, les mises à jour et ce qui mérite votre
+attention, avec un lien vers la bonne page. Il montre des faits, sans donner de note, et ne modifie rien.
+
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/fr/overview-dark.png">
+  <img src="docs/images/fr/overview-light.png" width="860" alt="Bilan : place disponible, protections actives et points à examiner">
+</picture>
+
+</div>
+
 ### Applications
 
 | Section | Ce qu'elle fait |
 | --- | --- |
 | **Désinstalleur** | Supprime une application et ses fichiers résiduels, classés par niveau de certitude |
 | **Fichiers orphelins** | Retrouve ce qu'ont laissé des applications déjà supprimées |
+| **Compatibilité** | Repère les logiciels conçus pour les Mac Intel, que macOS 28 ne prendra presque plus en charge |
 | **Associations** | Choisit l'application qui ouvre chaque type de fichier et répare le menu « Ouvrir avec » |
 
 ### Stockage
 
 | Section | Ce qu'elle fait |
 | --- | --- |
-| **Espace disque** | Nettoie les caches des applications, de Xcode, npm, pnpm, pip, Cargo, Go ou Gradle, ceux de Docker et de Podman, et les dépendances de vos projets. Retrouve aussi les gros fichiers, les versions de Node et Python installées par nvm et pyenv, les simulateurs Xcode et les instantanés Time Machine |
+| **Espace disque** | Nettoie les caches des applications, de Xcode, npm, pnpm, pip, Cargo, Go ou Gradle, ceux de Docker et de Podman, et les dépendances de vos projets. Retrouve aussi les gros fichiers, les versions de Node et Python installées par nvm et pyenv, les modèles d'IA de Hugging Face, LM Studio et Ollama, et les simulateurs Xcode |
 | **Carte du disque** | Dessine ce qui prend de la place dans un dossier ou sur tout le disque. Cliquez sur un dossier pour y entrer |
 | **Doublons** | Retrouve les fichiers identiques, quel que soit leur nom, et garde toujours un exemplaire |
+| **Sauvegardes** | Supprime les instantanés Time Machine, exclut de vos sauvegardes les dossiers recréables et montre la place prise par celles d'iPhone et d'iPad |
 
 <div align="center">
 
@@ -59,6 +73,7 @@ native, l'entretien du disque, le suivi du système, Homebrew, des outils de dé
 | --- | --- |
 | **Éléments de démarrage** | Montre qui a publié ce qui se lance en arrière-plan, signale les ajouts et permet de les désactiver. Explique quand chacun se lance et permet de modifier vos propres agents |
 | **Processus actifs** | Montre ce qui sollicite le processeur, la mémoire et le disque, et permet d'arrêter un programme |
+| **Plantages** | Montre quelles applications ont planté, quand et pourquoi |
 | **Réseau** | Montre quel programme occupe un port, permet de l'arrêter et liste les serveurs auxquels vos applications sont connectées |
 | **Batterie et veille** | Montre l'usure, les cycles et la température de la batterie, et les applications qui empêchent la mise en veille |
 | **Extensions et polices** | Liste les modules ajoutés au Finder, à Safari, à Coup d'œil ou au système, et les polices que vous avez ajoutées, doublons compris |
@@ -95,6 +110,7 @@ native, l'entretien du disque, le suivi du système, Homebrew, des outils de dé
 
 | Section | Ce qu'elle fait |
 | --- | --- |
+| **Dépôts Git** | Signale les modifications et les commits qui n'existent que sur ce Mac |
 | **Environnement** | Vérifie le `PATH` de votre terminal et montre quel fichier définit chaque variable |
 | **Fichier hosts** | Active ou désactive des lignes de `/etc/hosts`, une par une ou par profil |
 | **Clés et certificats** | Liste vos clés SSH et les certificats qui expirent bientôt |
@@ -112,6 +128,7 @@ native, l'entretien du disque, le suivi du système, Homebrew, des outils de dé
 
 | Section | Ce qu'elle fait |
 | --- | --- |
+| **Protection du Mac** | Vérifie FileVault, SIP, Gatekeeper, le coupe-feu, les mises à jour et les autres protections de macOS |
 | **Confidentialité** | Montre quelles applications ont accès au disque, à l'écran ou au clavier |
 | **Signatures** | Identifie l'éditeur de chaque application et vérifie que ses fichiers n'ont pas été modifiés |
 | **Métadonnées** | Crée des copies de vos photos et fichiers sans position GPS, appareil ni auteur, avant un partage |
@@ -135,6 +152,7 @@ Installez la commande `nucleus` depuis **Réglages > Terminal**. Nucleus ajoute 
 déjà ses commandes, sans toucher à votre configuration.
 
 ```sh
+nucleus check
 nucleus status
 nucleus clean --dry-run
 nucleus uninstall "Nom de l'application"
@@ -168,10 +186,10 @@ Elles sont toutes facultatives.
 
 | Autorisation | Utilité |
 | --- | --- |
-| Accès complet au disque | Nettoyer les conteneurs d'applications et lire les autorisations accordées |
+| Accès complet au disque | Nettoyer les conteneurs d'applications, lire les autorisations accordées et les sauvegardes d'iPhone et d'iPad |
 | Automatisation | Laisser Homebrew fermer une application pendant sa désinstallation |
 | Notifications | Signaler une application supprimée depuis le Finder, des projets inactifs ou une mise à jour de Nucleus |
-| Bureau, Documents, Téléchargements | Y chercher les gros fichiers, les doublons et les dépendances de vos projets |
+| Bureau, Documents, Téléchargements | Y chercher les gros fichiers, les doublons, les dépôts Git et les dépendances de vos projets |
 
 Le mot de passe administrateur n'est demandé que pour les actions qui l'exigent, comme reconstruire l'index Spotlight,
 modifier le fichier hosts ou mesurer les dossiers réservés à l'administrateur dans la carte du disque.
@@ -188,9 +206,12 @@ Nucleus supprime des fichiers : la prudence passe avant l'exhaustivité.
 - Le nettoyage des outils de développement se limite à une liste fixe de caches.
 - Dans vos projets, seuls `node_modules`, `.venv`, `target` et `.build` peuvent être proposés, jamais cochés d'avance. Il
   faut un fichier de verrouillage pour les recréer, et Git ne doit pas les suivre.
-- Les gros fichiers, les polices et les doublons ne sont jamais cochés d'avance. Les polices de macOS ne sont pas proposées.
+- Les gros fichiers, les polices, les doublons et les modèles d'IA ne sont jamais cochés d'avance. Les polices de macOS ne
+  sont pas proposées.
 - Dans un groupe de doublons, un exemplaire est toujours verrouillé. Nucleus vérifie qu'il est intact juste avant de
   supprimer les autres.
+- Les modèles d'Ollama partagent leurs fichiers : Nucleus ne les supprime pas et donne la commande à utiliser.
+- Les sauvegardes d'iPhone et d'iPad sont affichées, jamais supprimées.
 - Une version de Node ou Python en cours d'utilisation, par défaut ou contenant des environnements pyenv est verrouillée.
 
 **Pendant une suppression**
@@ -209,8 +230,11 @@ Nucleus supprime des fichiers : la prudence passe avant l'exhaustivité.
 
 **Le reste du temps**
 
-- Les autorisations, les signatures, la quarantaine, les connexions, les clés SSH et les certificats sont lus, jamais modifiés.
-  Le contenu d'une clé privée n'est jamais affiché.
+- Les protections de macOS, les autorisations, les signatures, la quarantaine, les connexions, les rapports de plantage, les clés
+  SSH et les certificats sont lus, jamais modifiés. Le contenu d'une clé privée n'est jamais affiché.
+- Les dépôts Git sont lus sans contacter de serveur. Un dépôt qui lance ses propres commandes n'est pas analysé.
+- Exclure un dossier des sauvegardes ajoute seulement une marque que Time Machine sait lire. Vous pouvez la retirer au même
+  endroit.
 - Les métadonnées sont retirées d'une copie : l'original reste intact. Les programmes, les archives et les installateurs sont
   refusés, pour que cet outil ne serve pas à contourner les contrôles de macOS.
 - Un processus de macOS ou d'un autre utilisateur ne peut pas être arrêté depuis Nucleus.

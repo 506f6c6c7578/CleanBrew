@@ -58,16 +58,20 @@ Without Xcode, add `SDKROOT=/Library/Developer/CommandLineTools/SDKs/MacOSX26.sd
 
 | Subfolder | Domain |
 | --- | --- |
-| `Applications` | Installed applications, leftover files, orphaned files and associations |
-| `Cleaning` | Caches, projects, large files, simulators, Trash and history of deletions |
-| `System` | Startup items, processes, battery, extensions, fonts and Spotlight |
+| `Applications` | Installed applications, leftover files, orphaned files, compatibility and associations |
+| `Cleaning` | Caches, projects, large files, AI models, simulators, backups, Trash and history of deletions |
+| `System` | Overview, startup items, processes, crashes, battery, extensions, fonts and Spotlight |
 | `Network` | Ports and connections |
 | `Files` | Disk map, duplicates and metadata |
-| `Developer` | Hosts file, environment, SSH keys and certificates |
+| `Developer` | Git repositories, hosts file, environment, SSH keys and certificates |
 | `Homebrew` | Packages, services, taps and profiles |
-| `Security` | `SafetyGuard`, permissions, signatures and quarantine |
+| `Security` | `SafetyGuard`, macOS protections, permissions, signatures and quarantine |
 
 `Core/Support` and `UI/Components` contain what several domains use, `UI/DesignSystem` the colors and animations.
+
+Reuse the shared components: `ItemRow` and `RowIcon` for list rows, `FilterTiles`, `StatTile` and `CardSection` for summaries,
+`FinderButton` to show a file, and `ScanModel` for a read-only scan. It keeps its result when the page changes and shows its
+progress.
 
 Every deletion must go through `SafetyGuard`, and every change to a system file through `ConfigurationService`, which keeps a copy
 to undo it. A new detection rule must come with a test.

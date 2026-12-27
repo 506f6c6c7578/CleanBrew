@@ -19,27 +19,27 @@ Nucleus est un centre de contrôle système et de sécurité natif pour macOS (m
 
 | Sous-dossier | Domaine |
 | --- | --- |
-| `Applications` | Applications installées, fichiers résiduels, orphelins et associations |
-| `Cleaning` | Caches, projets, gros fichiers, versions de Node et Python, Docker et Podman, simulateurs, instantanés, Corbeille et historique |
-| `System` | Éléments de démarrage, processus, batterie, extensions, polices, Spotlight et `ConfigurationService` |
+| `Applications` | Applications installées, fichiers résiduels, orphelins, compatibilité Intel et associations |
+| `Cleaning` | Caches, projets, gros fichiers, versions de Node et Python, modèles d'IA, Docker et Podman, simulateurs, instantanés, exclusions Time Machine, sauvegardes d'iPhone, Corbeille et historique |
+| `System` | Bilan, éléments de démarrage, processus, plantages, batterie, extensions, polices, Spotlight et `ConfigurationService` |
 | `Network` | Ports et connexions |
 | `Files` | Carte du disque, doublons et métadonnées |
-| `Developer` | Fichier hosts, environnement, clés SSH et certificats |
+| `Developer` | Dépôts Git, fichier hosts, environnement, clés SSH et certificats |
 | `Homebrew` | Paquets, services, dépôts et profils |
-| `Security` | `SafetyGuard`, autorisations, signatures et quarantaine |
+| `Security` | `SafetyGuard`, protections de macOS, autorisations, signatures et quarantaine |
 
 `Core/Support` et `UI/Components` ne contiennent que ce que plusieurs domaines utilisent.
 
 ### Domaines fonctionnels
 
-La barre latérale suit `AppSectionGroup`, dans cet ordre :
+La barre latérale commence par le **Bilan** (`ReviewService`), qui rassemble les constats des autres rubriques sans jamais donner de note. Les groupes, repliables, suivent `AppSectionGroup`, dans cet ordre :
 
-1. **Applications** : désinstalleur avec score de certitude (100 %, 70 %, 40 %), fichiers orphelins, associations UTI et réinitialisation de Launch Services.
-2. **Stockage** : espace disque (caches, Dev Cleaner, Docker et Podman, projets, gros fichiers, Node et Python, simulateurs, Time Machine), carte du disque et doublons.
-3. **Système et démarrage** : `LaunchAgents`, `LaunchDaemons` et éléments de session, processus actifs, réseau, batterie et veille, extensions et polices, Spotlight.
+1. **Applications** : désinstalleur avec score de certitude (100 %, 70 %, 40 %), fichiers orphelins, compatibilité (logiciels Intel et Rosetta), associations UTI et réinitialisation de Launch Services.
+2. **Stockage** : espace disque (caches, Dev Cleaner, Docker et Podman, projets, gros fichiers, Node et Python, modèles d'IA, simulateurs), carte du disque, doublons et sauvegardes (instantanés, dossiers exclus, iPhone et iPad).
+3. **Système et démarrage** : `LaunchAgents`, `LaunchDaemons` et éléments de session, processus actifs, plantages, réseau, batterie et veille, extensions et polices, Spotlight.
 4. **Homebrew** : paquets et casks, dépendances, services et dépôts tiers, profils `Brewfile`.
-5. **Développement** : environnement du terminal (`PATH` et variables), fichier hosts, clés SSH et certificats.
-6. **Sécurité et audit** : autorisations TCC, signatures, métadonnées des fichiers à partager, historique (suppressions et modifications système), journal des opérations et quarantaine.
+5. **Développement** : dépôts Git, environnement du terminal (`PATH` et variables), fichier hosts, clés SSH et certificats.
+6. **Sécurité et audit** : protection du Mac, autorisations TCC, signatures, métadonnées des fichiers à partager, historique (suppressions et modifications système), journal des opérations et quarantaine.
 
 Une nouvelle rubrique s'ajoute dans `AppSection` (titre, symbole, résumé, groupe) : la barre latérale, l'aide, la recherche globale et le réglage Rubriques la reprennent. Garde l'onglet affiché dans `AppState` et ajoute-le à `AppPage`, pour que les flèches de navigation le retrouvent. Ajoute aussi ses onglets à `GlobalSearchView`, et une commande au CLI si elle a un sens dans un terminal.
 
@@ -66,8 +66,10 @@ Avant toute modification :
 - Utilise `SF Pro` pour l'interface et `SF Mono` pour les chemins de fichiers, identifiants UTI, hashes et sorties techniques.
 - Respecte le thème choisi dans les réglages (`AppTheme` : clair, sombre ou celui de macOS, par défaut) et vérifie chaque écran dans les deux apparences.
 - Le fond de la fenêtre principale devient flou derrière chaque feuille, alerte ou confirmation : `blursBehindModals()` s'en charge pour toute la fenêtre depuis `MainView`, barre de titre comprise, sans rien ajouter dans les vues.
+- Compose les listes et les résumés avec les composants communs : `ItemRow` et `RowIcon` (`UI/Components/Rows.swift`), `FilterTiles`, `StatTile`, `CardSection` et `CardRow` (`UI/Components/Tiles.swift`), `CleanupRow` pour un élément à cocher, `FinderButton` pour montrer un fichier et `URL.abbreviatedPath` pour afficher un chemin.
+- Une analyse en lecture seule utilise `ScanModel`, gardé dans `NucleusApp` : il garde le résultat, la progression et l'erreur d'une page à l'autre.
 - Le résultat d'une suppression s'affiche dans un toast (`UI/Components/Toasts.swift`) : `AppState.clean` l'ajoute déjà, `AppState.showToast(for:)` sert aux autres cas. Réserve les alertes aux erreurs et aux décisions.
-- Maintiens la cohérence de la `NavigationSplitView` et de ses 6 groupes, des rubriques masquables, des badges dynamiques, de la recherche globale (`⌘K`) et de la barre d'état basse (espace libérable estimé et action principale).
+- Maintiens la cohérence de la `NavigationSplitView`, du Bilan et de ses 6 groupes repliables, des rubriques masquables, des badges dynamiques, de la recherche globale (`⌘K`) et de la barre d'état basse (espace libérable estimé et action principale).
 
 ### Progression des tâches longues
 
@@ -136,8 +138,13 @@ Nucleus manipule des fichiers système, des binaires, des services et des config
     - passage systématique par la Corbeille via `FileManager.trashItem` pour les fichiers utilisateur (indique explicitement lorsque la suppression est définitive : paquets/cache Homebrew, purge Docker) ;
     - protection des fichiers partagés utilisés par une autre application (verrouillés ou masqués) ;
     - double vérification de chaque chemin : une fois à l'analyse, une seconde fois juste avant l'action ;
-    - respect des niveaux de certitude (100 %, 70 %, 40 %) et règle stricte selon laquelle un fichier orphelin, un doublon, un gros fichier ou une police n'est jamais coché d'avance.
+    - respect des niveaux de certitude (100 %, 70 %, 40 %) et règle stricte selon laquelle un fichier orphelin, un doublon, un gros fichier, une police ou un modèle d'IA n'est jamais coché d'avance.
 - **Dev Cleaner** : ne supprime jamais de dépôts Git, fichiers sources ou bases de données locales ; limite strictement le périmètre aux répertoires de build et caches régénérables (`DerivedData`, caches de gestionnaires de paquets, artefacts Docker et Podman inutilisés, simulateurs). Les volumes Docker et Podman sont affichés, jamais supprimés.
+- **Modèles d'IA** : seuls les modèles entiers de Hugging Face et LM Studio peuvent aller dans la Corbeille (`AIModelLibrary.holdsModel`). Ceux d'Ollama partagent leurs fichiers : ils restent verrouillés, avec la commande `ollama rm` à copier.
+- **Sauvegardes d'iPhone et d'iPad** : elles sont affichées, jamais supprimées.
+- **Exclusions Time Machine** : seuls les dossiers recréables déjà reconnus par Nucleus peuvent être exclus, après `SafetyGuard.validate`, et l'exclusion doit rester réversible.
+- **Dépôts Git** : lis-les avec les options de `RepositoryInventory`, qui empêchent un dépôt de lancer ses propres commandes ou de contacter un serveur. N'écris jamais dans un dépôt.
+- **Protections de macOS et rapports de plantage** : lecture seule. Une information absente s'affiche comme inconnue, jamais comme sûre.
 - **Doublons** : garde toujours un exemplaire verrouillé et vérifie qu'il est intact juste avant de supprimer les copies.
 - **Fichiers système** : seuls `/etc/hosts` et les agents de l'utilisateur (`~/Library/LaunchAgents`) peuvent être modifiés, et uniquement par `ConfigurationService`, qui garde une copie, refuse d'écrire si le fichier a changé entre-temps et permet l'annulation.
 - **Processus** : un arrêt passe par `ProcessStopService`, après confirmation. Ceux de macOS et des autres utilisateurs restent protégés.
