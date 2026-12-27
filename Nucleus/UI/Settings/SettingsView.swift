@@ -19,19 +19,21 @@ enum SettingsTab: String, CaseIterable, Identifiable {
 }
 
 struct SettingsView: View {
-    @State private var tab = SettingsTab.general
+    @Environment(AppState.self) private var state
 
     var body: some View {
+        @Bindable var state = state
+
         VStack(spacing: 0) {
-            SectionBar(tabs: SettingsTab.allCases, selection: $tab, title: \.title) { EmptyView() }
+            SectionBar(tabs: SettingsTab.allCases, selection: $state.settingsTab, title: \.title) { EmptyView() }
             Group {
-                switch tab {
+                switch state.settingsTab {
                 case .general: GeneralSettingsView()
                 case .sections: VisibleSectionsView()
                 case .exclusions: ExclusionsView()
                 }
             }
-            .slides(along: .horizontal, position: tab.position)
+            .slides(along: .horizontal, position: state.settingsTab.position)
         }
     }
 }

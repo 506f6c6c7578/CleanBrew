@@ -44,3 +44,18 @@ package struct PortReleaseService: Sendable {
             .process
     }
 }
+
+extension PortReleaseService.Outcome {
+    package func logLines(for port: ListeningPort) -> [LogLine] {
+        switch self {
+        case .simulated: [ProcessStopService.Outcome.simulated.logLine(for: port.process)]
+        case .released: [ProcessStopService.Outcome.stopped.logLine(for: port.process)]
+        case .stillRunning: [ProcessStopService.Outcome.stillRunning.logLine(for: port.process)]
+        case let .takenOver(process):
+            [
+                ProcessStopService.Outcome.stopped.logLine(for: port.process),
+                LogLine(.problem, String(localized: "Le port \(port.number) est de nouveau occupé") + " (\(process.logName))"),
+            ]
+        }
+    }
+}

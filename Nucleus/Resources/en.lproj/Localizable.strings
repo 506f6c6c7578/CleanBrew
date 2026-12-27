@@ -40,6 +40,7 @@
 "Active ou désactive des noms et des profils du fichier /etc/hosts, avec sauvegarde et annulation." = "Turns names and profiles in the /etc/hosts file on or off, with a backup and undo.";
 "Activez **Nucleus**. Si l'app est absente de la liste, glissez-y l'icône ci-dessus." = "Turn on **Nucleus**. If the app is not in the list, drag the icon above into it.";
 "Activez-les pour Nucleus dans Réglages Système > Notifications, puis relancez le test." = "Turn them on for Nucleus in System Settings > Notifications, then run the test again.";
+"Activé" = "Enabled";
 "Actualisation de la liste" = "Refreshing the list";
 "Actualiser" = "Refresh";
 "Actualiser les applications et Homebrew" = "Refresh applications and Homebrew";
@@ -50,6 +51,7 @@
 "Affiche l'usure et la charge de la batterie, et ce qui empêche votre Mac de se mettre en veille." = "Shows battery wear and charge, and what keeps your Mac from sleeping.";
 "Affiche l'état de la batterie et ce qui empêche la mise en veille" = "Shows the state of the battery and what prevents sleep";
 "Affiche le fichier hosts, active ou désactive un nom ou un profil" = "Shows the hosts file, turns a name or a profile on or off";
+"Affiche le journal complet, ou les opérations qui contiennent un texte" = "Shows the complete log, or the operations that contain a text";
 "Afficher" = "Show";
 "Afficher dans la Corbeille" = "Show in Trash";
 "Afficher dans le Finder" = "Show in Finder";
@@ -66,6 +68,7 @@
 "Ajouter des lignes" = "Add Lines";
 "Ajouter..." = "Add...";
 "Algorithme trop faible" = "Algorithm too weak";
+"Aller à la page suivante" = "Go to the next page";
 "Analyse des applications..." = "Scanning applications...";
 "Analyse en cours..." = "Scanning...";
 "Analyse impossible" = "Cannot scan";
@@ -95,6 +98,7 @@
 "Applications avec interface installées par Homebrew, qui les appelle « casks »." = "Applications with an interface installed by Homebrew, which calls them \"casks\".";
 "Applications introuvables" = "Applications not found";
 "Archives" = "Archives";
+"Arrêt d'un processus" = "Stopping a Process";
 "Arrêt impossible" = "Could Not Stop";
 "Arrête un processus" = "Stops a process";
 "Arrêter" = "Stop";
@@ -114,6 +118,7 @@
 "Aucun dossier orphelin" = "No orphaned folders";
 "Aucun doublon" = "No Duplicates";
 "Aucun dépôt tiers" = "No third-party taps";
+"Aucun détail enregistré" = "No Details Recorded";
 "Aucun fichier de plus de %@ sur le Bureau, dans Téléchargements ou dans Vidéos." = "No file larger than %@ on the Desktop, in Downloads or in Movies.";
 "Aucun fichier résiduel" = "No leftover files";
 "Aucun gros fichier" = "No large files";
@@ -142,6 +147,7 @@
 "Aucune modification système" = "No System Changes";
 "Aucune note de version" = "No release notes";
 "Aucune opération" = "No operations";
+"Aucune opération enregistrée." = "No operation recorded.";
 "Aucune police" = "No fonts";
 "Aucune recherche effectuée" = "Never checked";
 "Aucune sélection" = "No selection";
@@ -157,6 +163,7 @@
 "Autres" = "Other";
 "Autres détails" = "Other details";
 "Avant une installation, Nucleus vérifie le fichier et vous montre son contenu." = "Before installing, Nucleus checks the file and shows you what it contains.";
+"Avec des problèmes" = "With Problems";
 "Avec sa fenêtre" = "With its window";
 "Batterie et veille" = "Battery and Sleep";
 "Branchée, sans charger" = "Plugged in, not charging";
@@ -171,6 +178,7 @@
 "Cargo, archives" = "Cargo, archives";
 "Cargo, sources" = "Cargo, sources";
 "Carte du disque" = "Disk Map";
+"Catégorie" = "Category";
 "Ce Brewfile ne contient aucun paquet" = "This Brewfile contains no packages";
 "Ce Mac" = "This Mac";
 "Ce Mac n'a pas de batterie." = "This Mac has no battery.";
@@ -219,6 +227,7 @@
 "CocoaPods" = "CocoaPods";
 "Code source" = "Source code";
 "Commande %@" = "%@ command";
+"Commande du terminal" = "Terminal Command";
 "Commande lancée par un outil d'Apple, contenu non vérifié" = "Command run by an Apple tool, content not verified";
 "Commandes du terminal" = "Terminal Commands";
 "Comme macOS" = "Same as macOS";
@@ -231,6 +240,7 @@
 "Connexions" = "Connections";
 "Conserver" = "Keep";
 "Conservé" = "Kept";
+"Conservé : %@ (%@)" = "Kept: %@ (%@)";
 "Conservé, partagé avec %@" = "Kept, shared with %@";
 "Console" = "Console";
 "Consultez les nouveautés avant de l'installer." = "See what's new before installing it.";
@@ -240,6 +250,7 @@
 "Contient des environnements" = "Contains environments";
 "Continuer l'opération" = "Continue the operation";
 "Copie créée" = "Copy created";
+"Copie créée : %@" = "Copy created: %@";
 "Copier %@" = "Copy %@";
 "Copier l'empreinte" = "Copy Fingerprint";
 "Copier la version de Nucleus et de macOS" = "Copy the Nucleus and macOS versions";
@@ -265,6 +276,7 @@
 "Dessine ce qui prend de la place dans un dossier ou sur tout le disque." = "Draws what takes up space in a folder or on the whole disk.";
 "Diagnostic" = "Diagnostics";
 "Disponible à la fin de l'opération en cours" = "Available when the current operation ends";
+"Docker et Podman" = "Docker and Podman";
 "Dossier au nom de l'éditeur" = "Named after the developer";
 "Dossier personnel" = "Home Folder";
 "Dossiers non analysés, faute d'autorisation : %@." = "Folders not scanned because access is missing: %@.";
@@ -275,6 +287,7 @@
 "Doublons seulement" = "Duplicates only";
 "Déclaré par le cask %@" = "Declared by the %@ cask";
 "Déconseillé (option --zap). Homebrew supprimerait aussi les fichiers que vous décochez, sans restauration possible. Nucleus s'en charge déjà avec la Corbeille." = "Not recommended (--zap option). Homebrew would also delete the files you deselect, with no way to restore them. Nucleus already handles them with the Trash.";
+"Déjà absent : %@" = "Already gone: %@";
 "Déjà installé" = "Already installed";
 "Déjà présent plus haut : %@" = "Already listed above: %@";
 "Démarre et arrête les services Homebrew, ajoute et retire des dépôts tiers." = "Starts and stops Homebrew services, adds and removes third-party taps.";
@@ -289,6 +302,8 @@
 "Dépôts indisponibles" = "Taps unavailable";
 "Dépôts tiers" = "Third-Party Taps";
 "Désactiver" = "Disable";
+"Désactivé" = "Disabled";
+"Désinstallation" = "Uninstallation";
 "Désinstalle une application et ses résidus sûrs" = "Uninstalls an application and its safe leftover files";
 "Désinstaller" = "Uninstall";
 "Désinstaller %@ ?" = "Uninstall %@?";
@@ -301,7 +316,10 @@
 "Développeur identifié par Apple, mais aucune preuve de notarisation n'est présente sur ce Mac." = "Developer identified by Apple, but there is no proof of notarization on this Mac.";
 "Développeur non identifié" = "Unidentified developer";
 "Effacer" = "Clear";
+"Effacer définitivement" = "Clear Permanently";
 "Effacer la recherche" = "Clear search";
+"Effacer le journal ?" = "Clear the log?";
+"Effacer..." = "Clear...";
 "Elle s'installera au redémarrage." = "It will be installed on restart.";
 "Emplacement hors du périmètre autorisé" = "Location outside the allowed scope";
 "Emplacement système protégé" = "Protected system location";
@@ -317,6 +335,7 @@
 "Environnement Python" = "Python environment";
 "Environnement indisponible" = "Environment unavailable";
 "Envoie les adresses affichées à votre serveur DNS pour retrouver leur nom. Ce nom est souvent celui de l'hébergeur." = "Sends the displayed addresses to your DNS server to find their names. The name is often that of the hosting provider.";
+"Erreur" = "Error";
 "Erreur %d" = "Error %d";
 "Erreur : %@" = "Error: %@";
 "Espace disponible" = "Available space";
@@ -387,6 +406,7 @@
 "Indexation désactivée" = "Indexing disabled";
 "Indexé" = "Indexed";
 "Indiquez le nom utilisé par Homebrew, visible sur formulae.brew.sh." = "Enter the name used by Homebrew, shown on formulae.brew.sh.";
+"Installation" = "Installation";
 "Installe, met à jour et désinstalle les paquets Homebrew." = "Installs, updates and uninstalls Homebrew packages.";
 "Installer" = "Install";
 "Installer Nucleus %@..." = "Install Nucleus %@...";
@@ -396,13 +416,16 @@
 "Installer un paquet" = "Install a Package";
 "Installer..." = "Install...";
 "Installez Homebrew depuis brew.sh, puis actualisez." = "Install Homebrew from brew.sh, then refresh.";
+"Instantanés Time Machine" = "Time Machine Snapshots";
 "Instantanés indisponibles" = "Snapshots unavailable";
 "Intacte" = "Intact";
 "Interrompre" = "Interrupt";
+"Interrompu" = "Stopped";
 "Introuvable" = "Not found";
 "Inutilisable" = "Unavailable";
 "Inventaire Homebrew indisponible" = "Homebrew inventory unavailable";
 "Jamais" = "Never";
+"Journal" = "Log";
 "L'accès complet au disque est nécessaire pour lire les autorisations" = "Full Disk Access is required to read permissions";
 "L'agent sera arrêté, puis son fichier ira dans la Corbeille." = "The agent will be stopped, then its file will go to the Trash.";
 "L'app ne correspond plus à sa signature. Réinstallez-la depuis sa source officielle." = "The app no longer matches its signature. Reinstall it from its official source.";
@@ -448,6 +471,7 @@
 "Le fichier n'a pas pu être modifié" = "The file could not be changed";
 "Le fichier ne peut pas être lu" = "The file cannot be read";
 "Le format des autorisations de cette version de macOS n'est pas reconnu" = "The permissions format of this version of macOS is not recognized";
+"Le journal est supprimé sans passer par la Corbeille. Vos suppressions et modifications système restent restaurables depuis les autres onglets." = "The log is deleted without going through the Trash. Your deletions and system changes can still be restored from the other tabs.";
 "Le journal ne peut pas être écrit : aucune suppression n'a été lancée" = "The history cannot be written: no deletion was started";
 "Le lien vers la commande n'a pas pu être modifié" = "The link to the command could not be changed";
 "Le plugin ira dans la Corbeille et pourra être restauré depuis l'historique." = "The plugin will go to the Trash and can be restored from the history.";
@@ -470,6 +494,7 @@
 "Lecture des services..." = "Reading services...";
 "Lecture des signatures..." = "Reading signatures...";
 "Lecture des simulateurs..." = "Reading simulators...";
+"Lecture du journal..." = "Reading the log...";
 "Lecture du réseau..." = "Reading the network...";
 "Lecture ou enregistrement audio" = "Audio playback or recording";
 "Les applications recréent leurs caches. Celui d'une application identifiée et ouverte est conservé." = "Applications recreate their caches. The cache of an identified application that is open is kept.";
@@ -490,6 +515,7 @@
 "Les paquets seront téléchargés à nouveau" = "Packages will be downloaded again";
 "Les photos HEIC sont réencodées en haute qualité, sans la vidéo Live Photo ni la profondeur." = "HEIC photos are re-encoded in high quality, without the Live Photo video or depth data.";
 "Les polices sélectionnées iront dans la Corbeille. Les documents qui les utilisent changeront d'apparence. Pour une police installée par Homebrew, passez plutôt par Paquets et casks." = "The selected fonts will go to the Trash. Documents that use them will look different. For a font installed by Homebrew, use Packages and Casks instead.";
+"Les suppressions, les commandes Homebrew, les simulations et les erreurs apparaîtront ici." = "Deletions, Homebrew commands, simulations and errors will appear here.";
 "Les valeurs qui ressemblent à un mot de passe ou à un jeton restent masquées." = "Values that look like a password or a token stay hidden.";
 "Les versions sélectionnées iront dans la Corbeille avec leurs paquets globaux. Vérifiez qu'aucun projet ne les demande dans un fichier .nvmrc ou .python-version." = "The selected versions will go to the Trash with their global packages. Check that no project asks for them in a .nvmrc or .python-version file.";
 "Les éléments supprimés sont dans la Corbeille. Videz-la pour libérer l'espace." = "The deleted items are in the Trash. Empty it to free up the space.";
@@ -559,6 +585,7 @@
 "N'est plus considéré comme orphelin" = "No longer considered orphaned";
 "Ne demande pas de confirmation" = "Does not ask for confirmation";
 "Ne se lance que sur demande" = "Runs only on demand";
+"Nettoyage" = "Cleanup";
 "Nettoyer" = "Clean";
 "Nettoyer l'historique" = "Clean Up History";
 "Nettoyer l'historique ?" = "Clean up the history?";
@@ -575,6 +602,7 @@
 "Nom ou identifiant" = "Name or identifier";
 "Nom, éditeur ou identifiant" = "Name, developer or identifier";
 "Non" = "No";
+"Non terminé" = "Not Finished";
 "Notarisation non confirmée" = "Notarization not confirmed";
 "Notariée" = "Notarized";
 "Notifications" = "Notifications";
@@ -615,6 +643,7 @@
 "Options des commandes qui nettoient ou agissent" = "Options for commands that clean or act";
 "Opération impossible" = "Operation Failed";
 "Opération interrompue" = "Operation interrupted";
+"Opération, chemin ou message" = "Operation, path or message";
 "Origine non trouvée" = "Origin not found";
 "Orphelins" = "Orphans";
 "Outil" = "Tool";
@@ -636,6 +665,10 @@
 "Ouvrir les réglages" = "Open System Settings";
 "PATH" = "PATH";
 "PID" = "PID";
+"Page précédente" = "Previous Page";
+"Page précédente (⌘[)" = "Previous page (⌘[)";
+"Page suivante" = "Next Page";
+"Page suivante (⌘])" = "Next page (⌘])";
 "Paquets JavaScript" = "JavaScript packages";
 "Paquets et casks" = "Packages and Casks";
 "Parcourir" = "Navigate";
@@ -714,8 +747,9 @@
 "Relancer dès qu'il s'arrête" = "Restart whenever it stops";
 "Relancer l'analyse" = "Scan Again";
 "Relancez Nucleus si macOS ne le propose pas." = "Relaunch Nucleus if macOS does not offer to.";
+"Restauration" = "Restoration";
 "Restauration en cours..." = "Restoring...";
-"Restaure ce que Nucleus a mis à la Corbeille, annule ses modifications système et montre l'origine des fichiers téléchargés." = "Restores what Nucleus moved to the Trash, undoes its system changes and shows where downloaded files came from.";
+"Restaure ce que Nucleus a mis à la Corbeille, annule ses modifications système, garde le journal complet de ses opérations et montre l'origine des fichiers téléchargés." = "Restores what Nucleus moved to the Trash, undoes its system changes, keeps a complete log of its operations and shows where downloaded files came from.";
 "Restaurer" = "Restore";
 "Restauré" = "Restored";
 "Retirer" = "Remove";
@@ -723,8 +757,10 @@
 "Retirer les opérations qui ne peuvent plus être restaurées" = "Remove the operations that can no longer be restored";
 "Retirer..." = "Remove...";
 "Retiré de la Corbeille" = "Removed from Trash";
+"Retrait" = "Removal";
 "Retrouve ce qu'ont laissé des applications déjà supprimées." = "Finds what applications you already deleted have left behind.";
 "Retrouve les fichiers identiques et garde toujours un exemplaire." = "Finds identical files and always keeps one copy.";
+"Revenir à la page précédente" = "Go back to the previous page";
 "Rien n'a été modifié." = "Nothing was changed.";
 "Rien n'a été supprimé" = "Nothing was deleted";
 "Rien ne correspond à ces filtres." = "Nothing matches these filters.";
@@ -764,6 +800,7 @@
 "Se répète toutes les : %@" = "Repeats every: %@";
 "Section" = "Section";
 "Section, application ou paquet" = "Section, application or package";
+"Serait supprimé : %@" = "Would be deleted: %@";
 "Serveurs et appareils auxquels vos applications sont connectées en ce moment. Nucleus lit ces connexions sans pouvoir les couper." = "Servers and devices your applications are connected to right now. Nucleus reads these connections and cannot close them.";
 "Services" = "Services";
 "Services et dépôts" = "Services and Taps";
@@ -784,6 +821,7 @@
 "Simulation : commande non exécutée" = "Simulation: command not run";
 "Simulation : le fichier hosts n'a pas été modifié." = "Simulation: the hosts file was not changed.";
 "Simulation en cours..." = "Simulating...";
+"Simulations" = "Simulations";
 "Simuler" = "Simulate";
 "Simuler l'arrêt" = "Simulate Stop";
 "Simuler l'arrêt forcé" = "Simulate Force Stop";
@@ -804,6 +842,7 @@
 "Suppression en cours" = "Deleting";
 "Suppression impossible" = "Could Not Delete";
 "Suppressions" = "Deletions";
+"Suppressions, commandes, modifications et erreurs de l'application et du terminal, avec la sortie complète. Gardé %lld jours sur ce Mac." = "Deletions, commands, changes and errors of the application and the terminal, with the complete output. Kept for %lld days on this Mac.";
 "Supprime une application et les fichiers qu'elle laisse, classés par niveau de certitude." = "Removes an application and the files it leaves behind, ranked by confidence level.";
 "Supprimer" = "Delete";
 "Supprimer %@ ?" = "Delete %@?";
@@ -814,6 +853,7 @@
 "Supprimer le profil" = "Delete Profile";
 "Supprimer le profil %@ ?" = "Delete the %@ profile?";
 "Supprimer les inutilisables (%lld)..." = "Delete Unavailable (%lld)...";
+"Supprimé : %@" = "Deleted: %@";
 "Sur batterie" = "On battery";
 "Surveillance" = "Monitoring";
 "Surveillance du clavier" = "Keyboard monitoring";
@@ -826,6 +866,7 @@
 "Température" = "Temperature";
 "Terminal" = "Terminal";
 "Terminé" = "Done";
+"Terminé avec des problèmes" = "Done with Problems";
 "Tester" = "Test";
 "Thème" = "Theme";
 "Time Machine" = "Time Machine";
@@ -841,6 +882,8 @@
 "Tout mettre à jour et nettoyer..." = "Update and Clean Everything...";
 "Tout supprimer..." = "Delete All...";
 "Tout sélectionner" = "Select all";
+"Toutes les catégories" = "All Categories";
+"Toutes les opérations" = "All Operations";
 "Traitement des fichiers..." = "Processing files...";
 "Type" = "Type";
 "Téléchargement..." = "Downloading...";
@@ -877,6 +920,7 @@
 "Vos paquets viennent tous des dépôts officiels." = "All your packages come from the official repositories.";
 "Vos suppressions apparaîtront ici et pourront être restaurées." = "Your deletions will appear here and can be restored.";
 "Votre Trousseau ne contient aucun certificat." = "Your keychain contains no certificates.";
+"Votre dossier personnel est remplacé par ~ et les secrets sont masqués." = "Your home folder is replaced with ~ and secrets are hidden.";
 "Votre terminal n'a pas fourni son environnement" = "Your terminal did not provide its environment";
 "Vous n'avez ajouté aucune police." = "You have not added any fonts.";
 "Vous pouvez interrompre la mesure à tout moment." = "You can stop measuring at any time.";
@@ -955,6 +999,7 @@
 "projet modifié le %@" = "project modified on %@";
 "propriétaire inconnu" = "unknown owner";
 "sans terminal interactif, ajoutez --yes pour confirmer ou --dry-run pour simuler" = "without an interactive terminal, add --yes to confirm or --dry-run to simulate";
+"texte" = "text";
 "tous les jours" = "every day";
 "utilisez hosts, hosts enable <nom> ou hosts disable <nom>" = "use hosts, hosts enable <name> or hosts disable <name>";
 "utilisé le %@" = "used on %@";
@@ -965,6 +1010,7 @@
 "À réinstaller avec playwright install" = "To be reinstalled with playwright install";
 "À vérifier vous-même" = "For you to check";
 "Échec" = "Failed";
+"Échec : %@ (%@)" = "Failed: %@ (%@)";
 "Économiseur d'écran" = "Screen Saver";
 "Écriture disque" = "Disk writes";
 "Élément exclu dans les réglages" = "Item excluded in Settings";

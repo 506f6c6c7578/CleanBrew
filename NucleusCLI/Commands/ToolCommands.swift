@@ -85,13 +85,16 @@ struct ToolCommands {
         let service = ProcessStopService()
         try service.validate(process)
         guard try context.authorize(invocation, String(localized: "Arrêter \(process.name) ?")) else { return }
-        switch try await service.stop(process, method: .terminate, dryRun: context.isSimulation(invocation)) {
-        case .simulated: print(String(localized: "Simulation : \(process.name) serait arrêté, rien n'a été modifié."))
-        case .stopped: print(String(localized: "\(process.name) est arrêté."))
-        case .stillRunning:
-            Terminal.printError(String(localized: "\(process.name) n'a pas répondu à la demande d'arrêt."))
+        let line = try await context.record(.processes, process.logName, invocation) { log in
+            let line = try await service.stop(process, method: .terminate, dryRun: context.isSimulation(invocation)).logLine(for: process)
+            await log.write([line])
+            return line
+        }
+        guard !line.isProblem else {
+            Terminal.printError(line.label)
             throw ExitCode.failure
         }
+        print(line.label)
     }
 
     func hosts() async throws {
@@ -111,27 +114,42 @@ struct ToolCommands {
         updated.setEnabled(action == "enable", targets)
         guard try context.authorize(invocation, String(localized: "Modifier le fichier hosts pour \(name) ?")) else { return }
         let isSimulation = context.isSimulation(invocation)
-        try await context.configuration.replace(hosts, with: updated, detail: name, dryRun: isSimulation)
+        try await context.record(.hosts, name, invocation) { log in
+            await log.write(action == "enable" ? String(localized: "Activé") : String(localized: "Désactivé"))
+            try await context.configuration.replace(hosts, with: updated, detail: name, dryRun: isSimulation)
+        }
         print(isSimulation ? String(localized: "Simulation : le fichier hosts n'a pas été modifié.") : String(localized: "Le fichier hosts est à jour."))
     }
 
-    func sanitize() throws {
+    func sanitize() async throws {
         guard !invocation.operands.isEmpty else { throw InvocationError.missingFile }
-        let cleaner = MetadataCleaner()
-        var hasFailed = false
-        for path in invocation.operands {
-            let url = URL(filePath: path)
-            do {
-                let report = try cleaner.inspect(url)
-                let removed = report.findings.map { String(localized: $0.label) } + report.attributes
-                let copy = context.isSimulation(invocation) ? cleaner.plannedCopy(of: url) : try cleaner.makeCleanCopy(of: url)
-                Terminal.printColumns(copy.path, removed.joined(separator: ", "))
-            } catch {
-                Terminal.printError("\(path) : \(error.localizedDescription)")
-                hasFailed = true
+        let files = invocation.operands.map { URL(filePath: $0) }
+        let isSimulation = context.isSimulation(invocation)
+        let hasFailed = try await context.record(.metadata, files.map(\.lastPathComponent).joined(separator: ", "), invocation) { log in
+            var hasFailed = false
+            for file in files {
+                do {
+                    let copy = try makeCleanCopy(of: file, isSimulation: isSimulation)
+                    if !isSimulation { await log.write([LogLine(.created, copy.path)]) }
+                } catch {
+                    let message = error.localizedDescription
+                    await log.write([LogLine(.failed, file.path, reason: message)])
+                    Terminal.printError("\(file.path) : \(message)")
+                    hasFailed = true
+                }
             }
+            return hasFailed
         }
-        if context.isSimulation(invocation) { print(String(localized: "Simulation : aucune copie n'a été créée.")) }
+        if isSimulation { print(String(localized: "Simulation : aucune copie n'a été créée.")) }
         if hasFailed { throw ExitCode.failure }
+    }
+
+    private func makeCleanCopy(of file: URL, isSimulation: Bool) throws -> URL {
+        let cleaner = MetadataCleaner()
+        let report = try cleaner.inspect(file)
+        let removed = report.findings.map { String(localized: $0.label) } + report.attributes
+        let copy = isSimulation ? cleaner.plannedCopy(of: file) : try cleaner.makeCleanCopy(of: file)
+        Terminal.printColumns(copy.path, removed.joined(separator: ", "))
+        return copy
     }
 }

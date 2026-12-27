@@ -25,14 +25,20 @@ final class MetadataModel {
     }
 
     func makeCopies(_ state: AppState) async {
+        let names = pending.map(\.url.lastPathComponent).joined(separator: ", ")
         guard !state.settings.isDryRun else {
+            await state.log.record(.metadata, names, isSimulation: true) { _ in }
             state.alert = AlertContent(title: "Simulation", message: "\(pending.count) copies seraient créées. Rien n'a été modifié.")
             return
         }
         await work { progress in
-            let results = await Self.map(pending.map(\.url), progress, cleaner.makeCleanCopy)
-            for (url, result) in results { copies[url.path] = try? result.get() }
-            problems = Self.problems(in: results)
+            await state.log.record(.metadata, names) { log in
+                let results = await Self.map(pending.map(\.url), progress, cleaner.makeCleanCopy)
+                for (url, result) in results { copies[url.path] = try? result.get() }
+                problems = Self.problems(in: results)
+                await log.write(results.compactMap { try? $0.result.get() }.map { LogLine(.created, $0.path) })
+                await log.write(problems)
+            }
         }
     }
 

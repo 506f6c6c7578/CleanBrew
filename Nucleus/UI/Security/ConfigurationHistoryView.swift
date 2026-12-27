@@ -54,7 +54,9 @@ struct ConfigurationHistoryView: View {
     }
 
     private func undo(_ change: ConfigurationChange) async {
-        await state.performOrSimulate(title: "Annulation en cours...", simulation: "Le contenu précédent de \(change.path) serait remis.") {
+        await state.performOrSimulate(
+            .restore, change.path, title: "Annulation en cours...", simulation: "Le contenu précédent de \(change.path) serait remis."
+        ) {
             try await state.configuration.undo(change, dryRun: false)
         }
         await load()

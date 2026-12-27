@@ -5,7 +5,15 @@ enum ExitCode: Error {
     case failure
 }
 
+struct RecordedError: LocalizedError {
+    let error: any Error
+
+    var errorDescription: String? { error.localizedDescription }
+}
+
 struct Context {
+    static let log = ActivityLog(source: .terminal)
+
     let preferences = StoredPreferences()
     let runtime = SystemApplicationRuntime()
     let hasFullDiskAccess = PermissionManager().hasFullDiskAccess()
@@ -39,6 +47,16 @@ struct Context {
             return false
         }
         return true
+    }
+
+    func record<Output>(
+        _ category: LogCategory, _ subject: String, _ invocation: Invocation, _ operation: (LogOperation) async throws -> Output
+    ) async throws -> Output {
+        do {
+            return try await Self.log.record(category, subject, isSimulation: isSimulation(invocation), operation)
+        } catch {
+            throw RecordedError(error: error)
+        }
     }
 
     func inventory() async throws -> BrewInventory {

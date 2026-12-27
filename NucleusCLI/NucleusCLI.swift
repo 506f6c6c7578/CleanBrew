@@ -25,6 +25,9 @@ struct NucleusCLI {
         } catch ExitCode.failure {
             exit(1)
         } catch {
+            if !(error is RecordedError || error is InvocationError) {
+                await Context.log.record(error, subject: CommandLine.arguments.dropFirst().joined(separator: " "))
+            }
             Terminal.printError(error.localizedDescription)
             exit(1)
         }
@@ -52,8 +55,9 @@ struct NucleusCLI {
         case .keys: try await tools.keys()
         case .stop: try await tools.stop()
         case .hosts: try await tools.hosts()
-        case .sanitize: try tools.sanitize()
+        case .sanitize: try await tools.sanitize()
         case .projects: await printProjects(context)
+        case .log: await printLog(matching: invocation.name)
         case .ports: try await printPorts()
         }
     }
@@ -123,6 +127,11 @@ struct NucleusCLI {
             let activity = item.lastActivity?.formatted(.iso8601.year().month().day()) ?? ""
             Terminal.printColumns(Terminal.size(item.size), activity, item.file.url.path)
         }
+    }
+
+    private static func printLog(matching search: String) async {
+        let records = await Context.log.records().filter { $0.matches(search) }
+        print(records.isEmpty ? String(localized: "Aucune opération enregistrée.") : LogReport.text(of: records.reversed()))
     }
 
     private static func printPorts() async throws {

@@ -20,7 +20,7 @@ struct CleaningCommands {
 
         let total = files.reduce(0) { $0 + size(of: $1, sizes) }
         guard try authorize(files.count, total: total) else { return }
-        let outcomes = try await clean(files, origin: String(localized: "Caches"))
+        let outcomes = try await clean(files, origin: String(localized: "Caches"), refused: refused)
         try report(outcomes)
     }
 
@@ -44,11 +44,14 @@ struct CleaningCommands {
 
         let total = selected.compactMap(\.size).reduce(FileInspector.size(of: app.bundleURL) ?? 0, +)
         guard try authorize(selected.count + 1, total: total) else { return }
-        let outcomes = try await context.uninstaller.uninstall(
-            UninstallRequest(app: app, cask: cask, files: selected.map(\.file)),
-            safety: context.safety,
-            options: CleaningOptions(dryRun: isSimulation)
-        ) { print($0) }
+        let outcomes = try await context.record(.uninstall, app.displayName, invocation) { log in
+            try await context.uninstaller.uninstall(
+                UninstallRequest(app: app, cask: cask, files: selected.map(\.file)),
+                safety: context.safety,
+                options: CleaningOptions(dryRun: isSimulation),
+                log: log
+            ) { print($0) }
+        }
         try report(outcomes)
     }
 
@@ -65,16 +68,21 @@ struct CleaningCommands {
         guard try authorize(copies.count, total: copies.reduce(0) { $0 + $1.size }) else { return }
         let refused = DuplicateFinder.refused(copies, among: files)
         let refusedURLs = Set(refused.map(\.url))
-        let outcomes = try await clean(copies.map(\.file).filter { !refusedURLs.contains($0.url) }, origin: String(localized: "Doublons"))
+        let outcomes = try await clean(copies.map(\.file).filter { !refusedURLs.contains($0.url) }, origin: String(localized: "Doublons"), refused: refused)
         try report(outcomes + refused)
     }
 
     private var isSimulation: Bool { context.isSimulation(invocation) }
 
-    private func clean(_ files: [CleanableFile], origin: String) async throws -> [CleaningOutcome] {
+    private func clean(_ files: [CleanableFile], origin: String, refused: [CleaningOutcome]) async throws -> [CleaningOutcome] {
         let progress = WorkProgress()
-        return try await Terminal.tracking(progress) {
-            try await context.cleaner.clean(files, origin: origin, safety: context.safety, dryRun: isSimulation, progress: progress)
+        return try await context.record(.cleaning, origin, invocation) { log in
+            await log.write(refused)
+            return try await Terminal.tracking(progress) {
+                try await context.cleaner.clean(
+                    files, origin: origin, safety: context.safety, dryRun: isSimulation, progress: progress, log: log
+                )
+            }
         }
     }
 

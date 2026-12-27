@@ -145,8 +145,11 @@ struct HostsView: View {
     private func save() async {
         guard let saved else { return }
         let updated = draft
-        let isSaved = await state.performOrSimulate(title: "Modification du fichier hosts...", simulation: "Le fichier hosts serait modifié après sauvegarde.") {
-            try await state.configuration.replace(saved, with: updated, detail: summary(from: saved, to: updated), dryRun: false)
+        let detail = summary(from: saved, to: updated)
+        let isSaved = await state.performOrSimulate(
+            .hosts, detail, title: "Modification du fichier hosts...", simulation: "Le fichier hosts serait modifié après sauvegarde."
+        ) {
+            try await state.configuration.replace(saved, with: updated, detail: detail, dryRun: false)
         }
         if isSaved { await load() }
     }

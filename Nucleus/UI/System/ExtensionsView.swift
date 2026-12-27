@@ -99,7 +99,10 @@ struct ExtensionsView: View {
     }
 
     private func setEnabled(_ isEnabled: Bool, _ item: AppExtension) async {
-        do { try await service.setEnabled(isEnabled, for: item) } catch { state.report(error) }
+        await state.track(.extensions, item.name) { log in
+            await log.write(isEnabled ? String(localized: "Activé") : String(localized: "Désactivé"))
+            try await service.setEnabled(isEnabled, for: item)
+        }
         await load()
     }
 

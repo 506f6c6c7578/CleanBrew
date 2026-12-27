@@ -156,6 +156,8 @@ private struct ShortcutsHelp: View {
     private static let shortcuts: [(action: LocalizedStringResource, keys: [String])] = [
         ("Rechercher une section, une application ou un paquet", ["⌘", "K"]),
         ("Actualiser les applications et Homebrew", ["⌘", "R"]),
+        ("Revenir à la page précédente", ["⌘", "["]),
+        ("Aller à la page suivante", ["⌘", "]"]),
         ("Ouvrir les réglages", ["⌘", ","]),
         ("Ouvrir cette aide", ["⌘", "?"]),
     ]

@@ -76,6 +76,10 @@ A task that can last more than a few seconds must show its progress. Pass a `Wor
 `Activity(title:progress:)` in the application and to `Terminal.tracking` in the command. Without a known total, the bar stays
 indeterminate and only the count is shown.
 
+Every action that changes something must be recorded in `ActivityLog`, with `AppState.track` in the application and
+`Context.record` in the command. Pass the `LogOperation` to the service so that each line is written as it happens. The log is
+separate from `OperationJournal`, which is only used to restore deletions.
+
 Nucleus was called CleanBrew until version 1.1.1, and its identifier was `com.pollux.CleanBrew` until version 2.0.0.
 `PreferencesMigration` takes over the settings of the old identifier, and `Scripts/publish.sh` announces it in the update feed:
 without it, those versions would refuse any update. The `Application Support/CleanBrew` folder keeps the old name to preserve

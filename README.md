@@ -115,11 +115,11 @@ and permission checks together in a single native application.
 | **Privacy** | Shows which applications can access the disk, the screen or the keyboard |
 | **Signatures** | Identifies the developer of each application and checks that its files have not been modified |
 | **Metadata** | Makes copies of your photos and files without GPS location, device or author, before you share them |
-| **History and Quarantine** | Restores what Nucleus moved to the Trash, undoes its system changes and shows where downloaded files came from |
+| **History and Quarantine** | Restores what Nucleus moved to the Trash, undoes its system changes, keeps a complete log of its operations and shows where downloaded files came from |
 
 ### Every day
 
-With `⌘K`, you find a section, an application or a package. With `⌘?`, the help presents each feature. During a long scan, a
+With `⌘K`, you find a section, an application or a package. The arrows next to the title go back to previous pages. With `⌘?`, the help presents each feature. During a long scan, a
 progress bar shows how far it has got.
 
 From the menu bar, Nucleus offers a cleanup when you delete an application in Finder. It can also remind you, once a week at
@@ -139,6 +139,7 @@ nucleus clean --dry-run
 nucleus uninstall "Application name"
 nucleus duplicates ~/Downloads --dry-run
 nucleus hosts
+nucleus log
 ```
 
 It follows the exclusions and the simulation mode of the application, and asks for confirmation before deleting or changing
@@ -211,6 +212,8 @@ Nucleus deletes files: caution comes before completeness.
 - A process that belongs to macOS or to another user cannot be stopped from Nucleus.
 - A `Brewfile` can contain code. Nucleus rejects any line that is not a simple package declaration.
 - Updates are signed. A modified version is rejected before it is even opened.
+- The log stays on your Mac, readable only by you, and is removed after 90 days. Recognized passwords and tokens are hidden in
+  it. When exported, your home folder is replaced with `~`.
 - No data is collected. Nucleus only contacts GitHub, to look for its updates. If you turn on the display of domains in
   **Network**, it also queries your DNS server.
 

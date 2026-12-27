@@ -3,6 +3,7 @@ import SwiftUI
 enum ActivityTab: String, CaseIterable, Identifiable {
     case history
     case configuration
+    case log
     case quarantine
 
     var id: Self { self }
@@ -11,6 +12,7 @@ enum ActivityTab: String, CaseIterable, Identifiable {
         switch self {
         case .history: "Suppressions"
         case .configuration: "Modifications système"
+        case .log: "Journal"
         case .quarantine: "Quarantaine"
         }
     }
@@ -28,6 +30,7 @@ struct ActivityView: View {
                 switch state.activityTab {
                 case .history: HistoryView()
                 case .configuration: ConfigurationHistoryView()
+                case .log: LogView()
                 case .quarantine: QuarantineView()
                 }
             }

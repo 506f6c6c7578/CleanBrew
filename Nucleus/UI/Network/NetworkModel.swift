@@ -35,12 +35,13 @@ final class NetworkModel {
         guard releasingID == nil else { return }
         releasingID = port.id
         defer { releasingID = nil }
-        do {
-            let outcome = try await PortReleaseService().release(port, method: method, dryRun: state.settings.isDryRun)
-            state.alert = outcome.alert(for: port)
-        } catch {
-            state.report(error, title: "Arrêt impossible")
+        let isDryRun = state.settings.isDryRun
+        let outcome = await state.track(.processes, port.process.logName, isSimulation: isDryRun, failure: "Arrêt impossible") { log in
+            let outcome = try await PortReleaseService().release(port, method: method, dryRun: isDryRun)
+            await log.write(outcome.logLines(for: port))
+            return outcome
         }
+        if let outcome { state.alert = outcome.alert(for: port) }
         await load(state)
     }
 

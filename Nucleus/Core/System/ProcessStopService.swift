@@ -64,3 +64,21 @@ package struct ProcessStopService: Sendable {
         return !isRunning(process)
     }
 }
+
+extension ProcessStopService.Outcome {
+    package func summary(of process: RunningProcess) -> LocalizedStringResource {
+        switch self {
+        case .simulated: "Simulation : \(process.name) serait arrêté, rien n'a été modifié."
+        case .stopped: "\(process.name) est arrêté."
+        case .stillRunning: "\(process.name) n'a pas répondu à la demande d'arrêt."
+        }
+    }
+
+    package func logLine(for process: RunningProcess) -> LogLine {
+        LogLine(self == .stillRunning ? .problem : .output, String(localized: summary(of: process)))
+    }
+}
+
+extension RunningProcess {
+    package var logName: String { "\(name) (PID \(pid))" }
+}

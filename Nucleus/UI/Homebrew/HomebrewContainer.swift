@@ -20,33 +20,35 @@ struct HomebrewContainer<Content: View>: View {
     }
 }
 
-struct ServicesAndTapsView: View {
-    private enum Tab: String, CaseIterable, Identifiable {
-        case services
-        case taps
+enum ServicesTab: String, CaseIterable, Identifiable {
+    case services
+    case taps
 
-        var id: Self { self }
+    var id: Self { self }
 
-        var title: LocalizedStringResource {
-            switch self {
-            case .services: "Services"
-            case .taps: "Dépôts tiers"
-            }
+    var title: LocalizedStringResource {
+        switch self {
+        case .services: "Services"
+        case .taps: "Dépôts tiers"
         }
     }
+}
 
-    @State private var tab = Tab.services
+struct ServicesAndTapsView: View {
+    @Environment(AppState.self) private var state
 
     var body: some View {
+        @Bindable var state = state
+
         VStack(spacing: 0) {
-            SectionBar(tabs: Tab.allCases, selection: $tab, title: \.title) { EmptyView() }
+            SectionBar(tabs: ServicesTab.allCases, selection: $state.servicesTab, title: \.title) { EmptyView() }
             Group {
-                switch tab {
+                switch state.servicesTab {
                 case .services: ServicesView()
                 case .taps: TapsView()
                 }
             }
-            .slides(along: .horizontal, position: tab.position)
+            .slides(along: .horizontal, position: state.servicesTab.position)
         }
     }
 }

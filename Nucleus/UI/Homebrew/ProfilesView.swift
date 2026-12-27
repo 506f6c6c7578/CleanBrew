@@ -1,11 +1,10 @@
 import NucleusCore
 import SwiftUI
-import UniformTypeIdentifiers
 
 struct ProfilesView: View {
     @Environment(AppState.self) private var state
     @State private var brewfile: Brewfile?
-    @State private var exported: BrewfileDocument?
+    @State private var exported: ExportedDocument?
     @State private var isExporting = false
     @State private var isImporting = false
     @State private var isPreparing = false
@@ -88,7 +87,7 @@ struct ProfilesView: View {
         isPreparing = true
         defer { isPreparing = false }
         do {
-            exported = BrewfileDocument(data: try await state.brew.exportBundle())
+            exported = ExportedDocument(data: try await state.brew.exportBundle())
             isExporting = true
         } catch {
             state.report(error, title: "Export impossible")
@@ -107,23 +106,5 @@ struct ProfilesView: View {
         let handle = try FileHandle(forReadingFrom: url)
         defer { try? handle.close() }
         return try Brewfile(handle.read(upToCount: Brewfile.maximumSize + 1) ?? Data())
-    }
-}
-
-private struct BrewfileDocument: FileDocument {
-    static let readableContentTypes = [UTType.data]
-
-    let data: Data
-
-    init(data: Data) {
-        self.data = data
-    }
-
-    init(configuration: ReadConfiguration) throws {
-        data = configuration.file.regularFileContents ?? Data()
-    }
-
-    func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
-        FileWrapper(regularFileWithContents: data)
     }
 }

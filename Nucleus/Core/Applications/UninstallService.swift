@@ -65,21 +65,24 @@ package struct UninstallService: Sendable {
         _ request: UninstallRequest,
         safety: SafetyGuard,
         options: CleaningOptions,
+        log: LogOperation? = nil,
         onLine: @Sendable (String) async -> Void
     ) async throws -> [CleaningOutcome] {
         let application = try await prepareApplication(request, safety: safety, dryRun: options.dryRun)
         if !options.dryRun { try await journal.ensureWritable() }
-        let removal = try await removeApplication(application, request: request, safety: safety, options: options, onLine: onLine)
+        let removal = try await removeApplication(application, request: request, safety: safety, options: options, log: log, onLine: onLine)
         let failures = options.dryRun ? [] : await launchItems.unload(
             request.files.filter { (try? safety.validate($0)) != nil },
             layout: safety.layout
         )
+        await log?.write(failures)
         let keptURLs = Set(failures.map(\.url))
         let residuals = try await cleaner.clean(
             request.files.filter { !keptURLs.contains($0.url) },
             origin: request.app.displayName,
             safety: safety,
-            dryRun: options.dryRun
+            dryRun: options.dryRun,
+            log: log
         )
         return removal + failures + residuals
     }
@@ -107,17 +110,24 @@ package struct UninstallService: Sendable {
         request: UninstallRequest,
         safety: SafetyGuard,
         options: CleaningOptions,
+        log: LogOperation?,
         onLine: @Sendable (String) async -> Void
     ) async throws -> [CleaningOutcome] {
         if let cask = request.cask {
-            return try await uninstallCask(cask, application: application, request: request, options: options, onLine: onLine)
+            let outcomes = try await uninstallCask(cask, application: application, request: request, options: options) { line in
+                await log?.write(line)
+                await onLine(line)
+            }
+            await log?.write(outcomes)
+            return outcomes
         }
         guard let application else { return [] }
         let outcomes = try await cleaner.clean(
             [application],
             origin: request.app.displayName,
             safety: safety,
-            dryRun: options.dryRun
+            dryRun: options.dryRun,
+            log: log
         )
         if let problem = outcomes.compactMap(\.problem).first { throw UninstallError.applicationNotRemoved(problem) }
         return outcomes

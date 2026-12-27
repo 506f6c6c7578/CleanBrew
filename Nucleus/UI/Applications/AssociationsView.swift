@@ -75,10 +75,9 @@ struct AssociationsView: View {
     private func change(_ association: FileAssociation, to handler: FileAssociation.Handler?) {
         guard let handler, handler != association.current else { return }
         Task {
-            do {
+            await state.track(.associations, ".\(association.fileExtension)", failure: "Association non modifiée") { log in
+                await log.write(handler.name)
                 try await service.setHandler(handler, for: association)
-            } catch {
-                state.report(error, title: "Association non modifiée")
             }
             let updated = await Self.associations(for: [association.fileExtension], service).first
             if let index = associations.firstIndex(where: { $0.id == association.id }), let updated { associations[index] = updated }
@@ -94,7 +93,7 @@ struct AssociationsView: View {
     private func rebuild() async {
         isRebuilding = true
         defer { isRebuilding = false }
-        do { try await service.rebuildApplicationList() } catch { state.report(error) }
+        await state.track(.associations, String(localized: "Reconstruction de la liste...")) { _ in try await service.rebuildApplicationList() }
         await load()
     }
 

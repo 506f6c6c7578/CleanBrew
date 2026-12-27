@@ -83,6 +83,7 @@ struct LaunchItemDetailView: View {
         guard let configuration, let schedule, let updated = configuration.updating(schedule) else { return }
         dismiss()
         await state.performOrSimulate(
+            .launchItems, item.label,
             title: "Modification de l'agent...",
             simulation: "Le fichier de \(item.label) serait modifié, puis l'agent rechargé."
         ) { try await state.configuration.replace(configuration, with: updated, of: item, dryRun: false) }

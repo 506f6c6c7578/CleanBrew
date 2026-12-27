@@ -18,7 +18,7 @@ package enum CommandLineCommand: String, CaseIterable, Identifiable, Sendable {
         }
     }
 
-    case status, apps, scan, orphans, projects, launch, processes, ports, battery, disk, env, keys, brew, help
+    case status, apps, scan, orphans, projects, launch, processes, ports, battery, disk, env, keys, brew, log, help
     case clean, uninstall, duplicates
     case stop, hosts, sanitize
 
@@ -31,7 +31,7 @@ package enum CommandLineCommand: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .clean, .uninstall, .duplicates: .cleaning
         case .stop, .hosts, .sanitize: .action
-        case .status, .apps, .scan, .orphans, .projects, .launch, .processes, .ports, .battery, .disk, .env, .keys, .brew, .help: .analysis
+        case .status, .apps, .scan, .orphans, .projects, .launch, .processes, .ports, .battery, .disk, .env, .keys, .brew, .log, .help: .analysis
         }
     }
 
@@ -41,6 +41,7 @@ package enum CommandLineCommand: String, CaseIterable, Identifiable, Sendable {
         case .duplicates: "\(rawValue) <\(String(localized: "dossier"))>"
         case .disk: "\(rawValue) [\(String(localized: "dossier"))]"
         case .launch: "\(rawValue) [\(String(localized: "identifiant"))]"
+        case .log: "\(rawValue) [\(String(localized: "texte"))]"
         case .stop: "\(rawValue) <PID>"
         case .hosts: "\(rawValue) [enable|disable <\(String(localized: "nom"))>]"
         case .sanitize: "\(rawValue) <\(String(localized: "fichier"))>..."
@@ -63,6 +64,7 @@ package enum CommandLineCommand: String, CaseIterable, Identifiable, Sendable {
         case .keys: "Liste les clés SSH et les certificats qui expirent"
         case .ports: "Liste les ports en écoute et leur processus"
         case .brew: "Résume l'inventaire Homebrew"
+        case .log: "Affiche le journal complet, ou les opérations qui contiennent un texte"
         case .help: "Affiche cette liste dans le terminal"
         case .clean: "Met à la Corbeille les caches des applications fermées et des outils de développement"
         case .uninstall: "Désinstalle une application et ses résidus sûrs"

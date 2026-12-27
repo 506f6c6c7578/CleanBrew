@@ -26,15 +26,18 @@ final class ProcessesModel {
         guard stoppingID == nil else { return }
         stoppingID = activity.id
         defer { stoppingID = nil }
-        do {
-            switch try await ProcessStopService().stop(activity.process, method: method, dryRun: state.settings.isDryRun) {
-            case .simulated:
-                state.alert = AlertContent(title: "Simulation", message: "\(activity.process.name) serait arrêté. Rien n'a été modifié.")
-            case .stopped: activities.removeAll { $0.id == activity.id }
-            case .stillRunning: state.alert = .stillRunning(activity.process)
-            }
-        } catch {
-            state.report(error, title: "Arrêt impossible")
+        let process = activity.process
+        let isDryRun = state.settings.isDryRun
+        let outcome = await state.track(.processes, process.logName, isSimulation: isDryRun, failure: "Arrêt impossible") { log in
+            let outcome = try await ProcessStopService().stop(process, method: method, dryRun: isDryRun)
+            await log.write([outcome.logLine(for: process)])
+            return outcome
+        }
+        switch outcome {
+        case .simulated: state.alert = AlertContent(title: "Simulation", message: "\(process.name) serait arrêté. Rien n'a été modifié.")
+        case .stopped: activities.removeAll { $0.id == activity.id }
+        case .stillRunning: state.alert = .stillRunning(process)
+        case nil: break
         }
     }
 

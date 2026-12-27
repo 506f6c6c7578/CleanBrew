@@ -46,8 +46,8 @@ final class DuplicatesModel {
         let selected = cleanup.items.filter { files.contains($0.file) }
         let refused = await Self.refused(selected, among: cleanup.items)
         let refusedURLs = Set(refused.map(\.url))
-        guard let outcomes = await state.clean(files.filter { !refusedURLs.contains($0.url) }, origin: String(localized: "Doublons")) else { return }
-        cleanup.apply(outcomes + refused)
+        guard let outcomes = await state.clean(files.filter { !refusedURLs.contains($0.url) }, origin: String(localized: "Doublons"), refused: refused) else { return }
+        cleanup.apply(outcomes)
     }
 
     private func reclaimable(_ group: [DuplicateFile]) -> Int64 { group[0].size * Int64(group.count - 1) }

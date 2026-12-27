@@ -115,11 +115,12 @@ native, l'entretien du disque, le suivi du système, Homebrew, des outils de dé
 | **Confidentialité** | Montre quelles applications ont accès au disque, à l'écran ou au clavier |
 | **Signatures** | Identifie l'éditeur de chaque application et vérifie que ses fichiers n'ont pas été modifiés |
 | **Métadonnées** | Crée des copies de vos photos et fichiers sans position GPS, appareil ni auteur, avant un partage |
-| **Historique et quarantaine** | Restaure ce que Nucleus a mis à la Corbeille, annule ses modifications système et montre l'origine des fichiers téléchargés |
+| **Historique et quarantaine** | Restaure ce que Nucleus a mis à la Corbeille, annule ses modifications système, garde le journal complet de ses opérations et montre l'origine des fichiers téléchargés |
 
 ### Au quotidien
 
-Avec `⌘K`, vous trouvez une section, une application ou un paquet. Avec `⌘?`, l'aide présente chaque fonctionnalité. Pendant
+Avec `⌘K`, vous trouvez une section, une application ou un paquet. Les flèches à côté du titre reviennent aux pages
+précédentes. Avec `⌘?`, l'aide présente chaque fonctionnalité. Pendant
 une longue analyse, une barre de progression montre où elle en est.
 
 Depuis la barre des menus, Nucleus propose un nettoyage quand vous supprimez une application dans le Finder. Il peut aussi
@@ -139,6 +140,7 @@ nucleus clean --dry-run
 nucleus uninstall "Nom de l'application"
 nucleus duplicates ~/Downloads --dry-run
 nucleus hosts
+nucleus log
 ```
 
 Elle suit les exclusions et le mode simulation de l'application, et demande une confirmation avant de supprimer ou de
@@ -214,6 +216,8 @@ Nucleus supprime des fichiers : la prudence passe avant l'exhaustivité.
 - Un processus de macOS ou d'un autre utilisateur ne peut pas être arrêté depuis Nucleus.
 - Un `Brewfile` peut contenir du code. Nucleus refuse toute ligne qui n'est pas une simple déclaration de paquet.
 - Les mises à jour sont signées. Une version modifiée est refusée avant même d'être ouverte.
+- Le journal reste sur votre Mac, lisible par vous seul, et s'efface après 90 jours. Les mots de passe et les jetons reconnus y
+  sont masqués. À l'export, votre dossier personnel est remplacé par `~`.
 - Aucune donnée n'est collectée. Nucleus ne contacte que GitHub, pour chercher ses mises à jour. Si vous activez
   l'affichage des domaines dans **Réseau**, il interroge aussi votre serveur DNS.
 

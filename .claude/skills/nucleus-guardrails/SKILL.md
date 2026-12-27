@@ -23,6 +23,7 @@ description: Garde-fous de securite, architecture Swift 6, Design System Pollux 
 - **Processus** : passe par `ProcessStopService`, apres confirmation. Les processus de macOS et des autres utilisateurs sont proteges.
 - **Metadonnees** : cree une copie, ne touche jamais a l'original et refuse les programmes, archives et installateurs.
 - **Cles et variables** : n'affiche jamais le contenu d'une cle privee et masque les variables qui ressemblent a un secret.
+- **Journal des operations** : enregistre chaque action et simulation dans `ActivityLog`, sans aucun secret. Toute sortie passe par `LogReport`, qui masque le dossier personnel.
 
 ## 3. Execution de processus externes
 - Passe toujours les arguments a `Process` sous forme de tableau `[String]`.

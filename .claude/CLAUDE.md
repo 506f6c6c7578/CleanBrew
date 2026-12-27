@@ -39,9 +39,9 @@ La barre latérale suit `AppSectionGroup`, dans cet ordre :
 3. **Système et démarrage** : `LaunchAgents`, `LaunchDaemons` et éléments de session, processus actifs, réseau, batterie et veille, extensions et polices, Spotlight.
 4. **Homebrew** : paquets et casks, dépendances, services et dépôts tiers, profils `Brewfile`.
 5. **Développement** : environnement du terminal (`PATH` et variables), fichier hosts, clés SSH et certificats.
-6. **Sécurité et audit** : autorisations TCC, signatures, métadonnées des fichiers à partager, historique (suppressions et modifications système) et quarantaine.
+6. **Sécurité et audit** : autorisations TCC, signatures, métadonnées des fichiers à partager, historique (suppressions et modifications système), journal des opérations et quarantaine.
 
-Une nouvelle rubrique s'ajoute dans `AppSection` (titre, symbole, résumé, groupe) : la barre latérale, l'aide, la recherche globale et le réglage Rubriques la reprennent. Ajoute aussi ses onglets à `GlobalSearchView`, et une commande au CLI si elle a un sens dans un terminal.
+Une nouvelle rubrique s'ajoute dans `AppSection` (titre, symbole, résumé, groupe) : la barre latérale, l'aide, la recherche globale et le réglage Rubriques la reprennent. Garde l'onglet affiché dans `AppState` et ajoute-le à `AppPage`, pour que les flèches de navigation le retrouvent. Ajoute aussi ses onglets à `GlobalSearchView`, et une commande au CLI si elle a un sens dans un terminal.
 
 ## Analyse de l'existant
 
@@ -65,6 +65,7 @@ Avant toute modification :
     - Rouge corail (`#EF4444`) : certitude 40 % / risque ou critique.
 - Utilise `SF Pro` pour l'interface et `SF Mono` pour les chemins de fichiers, identifiants UTI, hashes et sorties techniques.
 - Respecte le thème choisi dans les réglages (`AppTheme` : clair, sombre ou celui de macOS, par défaut) et vérifie chaque écran dans les deux apparences.
+- Le fond de la fenêtre principale devient flou derrière chaque feuille, alerte ou confirmation : `blursBehindModals()` s'en charge pour toute la fenêtre depuis `MainView`, barre de titre comprise, sans rien ajouter dans les vues.
 - Maintiens la cohérence de la `NavigationSplitView` et de ses 6 groupes, des rubriques masquables, des badges dynamiques, de la recherche globale (`⌘K`) et de la barre d'état basse (espace libérable estimé et action principale).
 
 ### Progression des tâches longues
@@ -73,6 +74,12 @@ Avant toute modification :
 - Utilise `WorkProgress` : le service le reçoit en paramètre facultatif (`progress: WorkProgress? = nil`), `concurrentCompactMap(progress:)` le fait avancer, `Activity(title:progress:)` ou `WorkProgressView` l'affiche, et `Terminal.tracking` le montre dans le CLI.
 - Un pourcentage doit être honnête : sans total fiable, laisse la barre indéterminée et affiche seulement le nombre d'éléments traités.
 - Une analyse longue doit s'arrêter dès que sa tâche est annulée (`Task.isCancelled`).
+
+### Journal des opérations
+
+- Toute action qui modifie quelque chose, simulation comprise, est enregistrée dans `ActivityLog` : `AppState.track` ou `AppState.performOrSimulate` dans l'application, `Context.record` dans le CLI. Une erreur hors opération passe par `AppState.report`.
+- Le service reçoit l'opération en paramètre facultatif (`log: LogOperation? = nil`) et écrit chaque ligne dès qu'elle est connue. N'enregistre pas les simples analyses.
+- `ActivityLog` informe, `OperationJournal` et `ConfigurationService` restaurent : ne les mélange pas.
 
 ## Qualité du code et conventions Swift 6
 
@@ -138,7 +145,8 @@ Nucleus manipule des fichiers système, des binaires, des services et des config
 - Lance un shell interactif uniquement avec `SessionRunner` : avec `ProcessRunner`, macOS le suspend quand Nucleus tourne dans un terminal.
 - Respecte les autorisations macOS existantes (Accès complet au disque, Automatisation, Notifications) et gère proprement les refus ou absences d'autorisation (avec redirection claire vers les Réglages Système si nécessaire).
 - N'introduis aucune télémétrie, requête réseau non sollicitée ni collecte de données personnelles.
-- Ne journalise jamais de chemins sensibles, d'identifiants utilisateur ou d'informations privées.
+- Le journal reste local (dossier `0700`, fichiers `0600`, 90 jours) et peut contenir des chemins complets, jamais de secret : `LogLine` les masque avant l'écriture. Tout ce qui en sort (export, copie, `nucleus log`) passe par `LogReport`, qui remplace le dossier personnel par `~`.
+- Ne journalise jamais de chemins, d'identifiants utilisateur ou d'informations privées ailleurs, notamment dans le journal unifié de macOS.
 - Préserve l'intégrité des mises à jour signées via Sparkle.
 - Signale clairement toute limite, hypothèse ou risque de sécurité que tu ne peux pas éliminer complètement.
 - Ne prétends jamais pouvoir garantir l'absence absolue de toute faille.

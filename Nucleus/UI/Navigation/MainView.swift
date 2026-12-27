@@ -28,6 +28,7 @@ struct MainView: View {
                 .animates(state.section.showsStorageBar)
             }
             .frame(minWidth: 760, minHeight: 600)
+            .toolbar { ToolbarItem(placement: .navigation) { HistoryButtons() } }
             .navigationTitle(Text(state.section.title))
             .toolbarBackground(.hidden, for: .windowToolbar)
         }
@@ -51,12 +52,14 @@ struct MainView: View {
                     .disabled(state.isLoading || state.isCleaning)
             }
         }
+        .blursBehindModals()
         .alert(item: $state.alert) { alert in
             Alert(title: alert.title, message: alert.message)
         }
         .sheet(isPresented: $state.isSearching) { GlobalSearchView() }
         .sheet(isPresented: $state.isShowingAccessGuide) { FullDiskAccessGuide() }
         .sheet(isPresented: $presenter.isPresented) { UpdateView(presenter: state.updates.presenter) }
+        .onChange(of: state.page, initial: true) { state.recordPage() }
         .onChange(of: state.opensReleaseNotes, initial: true) { _, isRequested in
             guard isRequested else { return }
             state.opensReleaseNotes = false
@@ -95,6 +98,22 @@ struct MainView: View {
         case .help: HelpView()
         case .about: AboutView()
         }
+    }
+}
+
+private struct HistoryButtons: View {
+    @Environment(AppState.self) private var state
+
+    var body: some View {
+        ControlGroup {
+            Button("Page précédente", systemImage: "chevron.left", action: state.goBack)
+                .help("Page précédente (⌘[)")
+                .disabled(!state.canGoBack)
+            Button("Page suivante", systemImage: "chevron.right", action: state.goForward)
+                .help("Page suivante (⌘])")
+                .disabled(!state.canGoForward)
+        }
+        .controlGroupStyle(.navigation)
     }
 }
 

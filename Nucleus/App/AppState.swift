@@ -29,8 +29,10 @@ final class AppState {
     var section: AppSection
     var packageSearch = ""
     var packageTab = PackageTab.casks
+    var servicesTab = ServicesTab.services
     var networkTab = NetworkTab.ports
     var extensionsTab = ExtensionsTab.extensions
+    var settingsTab = SettingsTab.general
     var helpTab = HelpTab.features
     var environmentTab = EnvironmentTab.path
     var keysTab = KeysTab.ssh
@@ -41,6 +43,7 @@ final class AppState {
     var isShowingAccessGuide = false
     var opensReleaseNotes = false
     var highlightedLaunchItem: LaunchItem.ID?
+    private(set) var history = NavigationHistory()
     private(set) var inventory = BrewInventory.empty
     private(set) var catalog = AppCatalog.empty
     private(set) var applications: [InstalledApp] = []
@@ -53,6 +56,7 @@ final class AppState {
     @ObservationIgnored let runtime: any ApplicationRuntime = SystemApplicationRuntime()
     @ObservationIgnored let brew: HomebrewService
     @ObservationIgnored let journal: OperationJournal
+    @ObservationIgnored let log = ActivityLog(source: .application)
     @ObservationIgnored let launchItems = LaunchItemService()
     @ObservationIgnored let containers = ContainerEngine.allCases.map { ContainerService(engine: $0) }
     @ObservationIgnored let configuration = ConfigurationService()
@@ -208,6 +212,56 @@ final class AppState {
         section = .packages
     }
 
+    var page: AppPage {
+        switch section {
+        case .storage: .storage(settings.storageTab)
+        case .network: .network(networkTab)
+        case .extensions: .extensions(extensionsTab)
+        case .packages: .packages(packageTab)
+        case .services: .services(servicesTab)
+        case .environment: .environment(environmentTab)
+        case .keys: .keys(keysTab)
+        case .activity: .activity(activityTab)
+        case .settings: .settings(settingsTab)
+        case .help: .help(helpTab)
+        default: .section(section)
+        }
+    }
+
+    var canGoBack: Bool { !isCleaning && history.canGoBack(isReachable) }
+    var canGoForward: Bool { !isCleaning && history.canGoForward(isReachable) }
+
+    func recordPage() {
+        history.visit(page)
+    }
+
+    func goBack() {
+        if let page = history.goBack(isReachable) { show(page) }
+    }
+
+    func goForward() {
+        if let page = history.goForward(isReachable) { show(page) }
+    }
+
+    private func isReachable(_ page: AppPage) -> Bool { settings.isVisible(page.section) }
+
+    private func show(_ page: AppPage) {
+        switch page {
+        case .section: break
+        case let .storage(tab): settings.storageTab = tab
+        case let .network(tab): networkTab = tab
+        case let .extensions(tab): extensionsTab = tab
+        case let .packages(tab): packageTab = tab
+        case let .services(tab): servicesTab = tab
+        case let .environment(tab): environmentTab = tab
+        case let .keys(tab): keysTab = tab
+        case let .activity(tab): activityTab = tab
+        case let .settings(tab): settingsTab = tab
+        case let .help(tab): helpTab = tab
+        }
+        section = page.section
+    }
+
     func show(_ tab: NetworkTab) {
         networkTab = tab
         section = .network
@@ -257,21 +311,27 @@ final class AppState {
         if target?.app.id == app.id { target = nil }
     }
 
-    func clean(_ files: [CleanableFile], origin: String) async -> [CleaningOutcome]? {
+    func clean(_ files: [CleanableFile], origin: String, refused: [CleaningOutcome] = []) async -> [CleaningOutcome]? {
         let progress = WorkProgress()
-        return await perform(Activity(title: settings.isDryRun ? "Simulation en cours..." : "Mise à la Corbeille...", progress: progress)) {
-            try await self.cleaner.clean(files, origin: origin, safety: self.safety, dryRun: self.settings.isDryRun, progress: progress)
+        let isDryRun = settings.isDryRun
+        let activity = Activity(title: isDryRun ? "Simulation en cours..." : "Mise à la Corbeille...", progress: progress)
+        return await perform(activity, .cleaning, origin, isSimulation: isDryRun) { log in
+            await log.write(refused)
+            return try await self.cleaner.clean(
+                files, origin: origin, safety: self.safety, dryRun: isDryRun, progress: progress, log: log
+            ) + refused
         }
     }
 
     func uninstall(_ request: UninstallRequest) async -> [CleaningOutcome]? {
         let console = console
         let title: LocalizedStringResource = settings.isDryRun ? "Simulation en cours..." : "Suppression de \(request.app.displayName)..."
-        return await perform(Activity(title: title)) {
+        return await perform(Activity(title: title), .uninstall, request.app.displayName, isSimulation: settings.isDryRun) { log in
             let outcomes = try await self.uninstaller.uninstall(
                 request,
                 safety: self.safety,
-                options: self.settings.cleaningOptions
+                options: self.settings.cleaningOptions,
+                log: log
             ) { line in
                 await console.append(line)
                 await self.describeActivity(line)
@@ -285,7 +345,8 @@ final class AppState {
     }
 
     func restore(_ entry: JournalEntry) async {
-        await perform(Activity(title: "Restauration en cours...")) {
+        await perform(Activity(title: "Restauration en cours..."), .restore, entry.origin) { log in
+            await log.write(entry.sourcePath)
             try await self.cleaner.restore(entry, safety: self.safety)
             self.launchTracker.acknowledgeAll()
             await self.refreshAfterChange()
@@ -293,25 +354,30 @@ final class AppState {
     }
 
     func perform(_ actions: [BrewAction]) {
-        runHomebrew(managesServices: actions.allSatisfy(\.isService)) { brew, dryRun, onLine in
+        let commands = actions.compactMap { try? $0.arguments(dryRun: false).joined(separator: " ") }
+        runHomebrew(commands.joined(separator: ", "), managesServices: actions.allSatisfy(\.isService)) { brew, dryRun, onLine in
             for action in actions { try await brew.perform(action, dryRun: dryRun, onLine: onLine) }
         }
     }
 
     func install(_ brewfile: Brewfile) {
-        runHomebrew { brew, dryRun, onLine in try await brew.install(brewfile, dryRun: dryRun, onLine: onLine) }
+        runHomebrew("Brewfile") { brew, dryRun, onLine in try await brew.install(brewfile, dryRun: dryRun, onLine: onLine) }
     }
 
     @discardableResult
-    func performOrSimulate(title: LocalizedStringResource, simulation: LocalizedStringResource, _ operation: () async throws -> Void) async -> Bool {
+    func performOrSimulate(
+        _ category: LogCategory, _ subject: String, title: LocalizedStringResource, simulation: LocalizedStringResource,
+        _ operation: () async throws -> Void
+    ) async -> Bool {
         guard !settings.isDryRun else {
+            await log.record(category, subject, isSimulation: true) { await $0.write(String(localized: simulation)) }
             alert = AlertContent(
                 title: "Simulation",
                 reason: [String(localized: simulation), String(localized: "Rien n'a été modifié.")].joined(separator: " ")
             )
             return false
         }
-        return await perform(Activity(title: title)) {
+        return await perform(Activity(title: title), category, subject) { _ in
             try await operation()
             return true
         } ?? false
@@ -319,13 +385,26 @@ final class AppState {
 
     func prune(_ resource: ContainerResource, of service: ContainerService) {
         let dryRun = settings.isDryRun
-        console.start { [console] in
-            try await service.prune(resource, dryRun: dryRun) { line in await console.append(line) }
+        startCommand(.containers, service.engine.name, isSimulation: dryRun) { onLine in
+            try await service.prune(resource, dryRun: dryRun, onLine: onLine)
+        }
+    }
+
+    func track<Result: Sendable>(
+        _ category: LogCategory, _ subject: String, isSimulation: Bool = false, failure title: LocalizedStringResource = "Opération impossible",
+        _ operation: (LogOperation) async throws -> Result
+    ) async -> Result? {
+        do {
+            return try await log.record(category, subject, isSimulation: isSimulation, operation)
+        } catch {
+            show(error, title: title)
+            return nil
         }
     }
 
     func report(_ error: any Error, title: LocalizedStringResource = "Opération impossible") {
-        alert = AlertContent(title: title, reason: error.localizedDescription)
+        show(error, title: title)
+        Task { [log] in await log.record(error, subject: String(localized: title)) }
     }
 
     private var canRestartUnattended: Bool {
@@ -334,17 +413,36 @@ final class AppState {
 
     private nonisolated static func readBattery() async -> BatteryStatus? { .current() }
 
+    private func show(_ error: any Error, title: LocalizedStringResource) {
+        alert = AlertContent(title: title, reason: error.localizedDescription)
+    }
+
+    private func startCommand(
+        _ category: LogCategory, _ subject: String, isSimulation: Bool,
+        _ operation: @escaping @MainActor (@escaping @Sendable (String) async -> Void) async throws -> Void
+    ) {
+        console.start { [console, log] in
+            try await log.record(category, subject, isSimulation: isSimulation) { log in
+                try await operation { line in
+                    await log.write(line)
+                    await console.append(line)
+                }
+            }
+        }
+    }
+
     private func runHomebrew(
+        _ subject: String,
         managesServices: Bool = false,
         _ operation: @escaping @Sendable (HomebrewService, Bool, @escaping @Sendable (String) async -> Void) async throws -> Void
     ) {
         let dryRun = settings.isDryRun
-        console.start { [brew, console] in
+        startCommand(.homebrew, subject, isSimulation: dryRun) { [brew] onLine in
             defer {
                 if managesServices { self.launchTracker.acknowledgeAll() }
                 Task { await self.refreshAfterChange() }
             }
-            try await operation(brew, dryRun) { line in await console.append(line) }
+            try await operation(brew, dryRun, onLine)
         }
     }
 
@@ -360,7 +458,10 @@ final class AppState {
     @discardableResult
     private func perform<Result: Sendable>(
         _ activity: Activity,
-        _ operation: @MainActor () async throws -> Result
+        _ category: LogCategory,
+        _ subject: String,
+        isSimulation: Bool = false,
+        _ operation: @MainActor (LogOperation) async throws -> Result
     ) async -> Result? {
         guard !isCleaning else { return nil }
         self.activity = activity
@@ -368,12 +469,7 @@ final class AppState {
             self.activity = nil
             forgetRemovedLaunchItems()
         }
-        do {
-            return try await operation()
-        } catch {
-            report(error)
-            return nil
-        }
+        return await track(category, subject, isSimulation: isSimulation, operation)
     }
 
     private func reload() async {

@@ -51,6 +51,12 @@ struct NucleusApp: App {
                 Button("Actualiser") { Task { await state.refresh() } }
                     .keyboardShortcut("r")
                     .disabled(state.isLoading)
+                Button("Page précédente", action: state.goBack)
+                    .keyboardShortcut("[")
+                    .disabled(!state.canGoBack)
+                Button("Page suivante", action: state.goForward)
+                    .keyboardShortcut("]")
+                    .disabled(!state.canGoForward)
             }
             CommandGroup(replacing: .help) {
                 Button("Aide de Nucleus") {
@@ -222,7 +228,7 @@ private struct LaunchVeil: NSViewRepresentable {
     func updateNSView(_ view: VeilView, context: Context) {}
 }
 
-private extension NSWindow {
+extension NSWindow {
     var isMainApplicationWindow: Bool { identifier?.rawValue.hasPrefix(WindowIdentifier.main) == true }
 }
 

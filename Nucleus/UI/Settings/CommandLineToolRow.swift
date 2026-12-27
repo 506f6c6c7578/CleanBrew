@@ -23,10 +23,9 @@ struct CommandLineToolRow: View {
     }
 
     private func toggle() async {
-        do {
+        let subject = link == nil ? String(localized: "Installation") : String(localized: "Retrait")
+        await state.track(.commandLine, subject) { _ in
             if link == nil { try await Self.tool.install() } else { try await Self.tool.uninstall() }
-        } catch {
-            state.report(error)
         }
         link = Self.tool.installedLink
     }

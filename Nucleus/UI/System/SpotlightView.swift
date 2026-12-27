@@ -65,6 +65,7 @@ struct SpotlightView: View {
 
     private func rebuild(_ volume: SpotlightVolume) async {
         let isRebuilding = await state.performOrSimulate(
+            .spotlight, volume.name,
             title: "Demande de reconstruction...",
             simulation: "L'index de \(volume.name) serait effacé, puis reconstruit par macOS."
         ) { try await service.rebuildIndex(of: volume) }

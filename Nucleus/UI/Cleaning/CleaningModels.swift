@@ -22,8 +22,8 @@ final class OrphansModel {
         let refused = files.filter { !stillOrphaned.contains($0) && FileInspector.exists($0.url.path) }.map {
             CleaningOutcome(url: $0.url, result: .refused(String(localized: "N'est plus considéré comme orphelin")))
         }
-        guard let outcomes = await state.clean(files.filter(stillOrphaned.contains), origin: String(localized: "Orphelins")) else { return }
-        cleanup.apply(outcomes + refused)
+        guard let outcomes = await state.clean(files.filter(stillOrphaned.contains), origin: String(localized: "Orphelins"), refused: refused) else { return }
+        cleanup.apply(outcomes)
     }
 }
 
@@ -45,8 +45,8 @@ final class CachesModel {
         let refused = cleanup.items.filter { selected.contains($0.file) }.compactMap { $0.refusal(runtime: state.runtime) }
         let refusedURLs = Set(refused.map(\.url))
         let files = selected.filter { !refusedURLs.contains($0.url) }
-        guard let outcomes = await state.clean(Array(files), origin: String(localized: "Caches")) else { return }
-        cleanup.apply(outcomes + refused)
+        guard let outcomes = await state.clean(Array(files), origin: String(localized: "Caches"), refused: refused) else { return }
+        cleanup.apply(outcomes)
     }
 }
 
@@ -83,9 +83,9 @@ final class ProjectArtifactsModel {
         let files = cleanup.selectedFiles
         let tracked = await ProjectArtifactInventory(safety: state.safety).trackedFiles(among: files)
         let refused = tracked.map { CleaningOutcome(url: $0.url, result: .refused(String(localized: "Ce dossier est suivi par Git"))) }
-        guard let outcomes = await state.clean(files.filter { !tracked.contains($0) }, origin: String(localized: "Dépendances de projets"))
+        guard let outcomes = await state.clean(files.filter { !tracked.contains($0) }, origin: String(localized: "Dépendances de projets"), refused: refused)
         else { return }
-        cleanup.apply(outcomes + refused)
+        cleanup.apply(outcomes)
     }
 }
 
@@ -153,8 +153,8 @@ final class ToolchainsModel {
         let refused = files.filter(locked.contains).map {
             CleaningOutcome(url: $0.url, result: .refused(String(localized: "Cette version sert maintenant")))
         }
-        guard let outcomes = await state.clean(files.filter { !locked.contains($0) }, origin: String(localized: "Node et Python")) else { return }
-        cleanup.apply(outcomes + refused)
+        guard let outcomes = await state.clean(files.filter { !locked.contains($0) }, origin: String(localized: "Node et Python"), refused: refused) else { return }
+        cleanup.apply(outcomes)
     }
 }
 
@@ -188,6 +188,7 @@ final class SimulatorsModel {
     private func delete(named name: String, _ state: AppState, _ operation: (SimulatorService) async throws -> Void) async {
         guard let service = state.simulators else { return }
         await state.performOrSimulate(
+            .simulators, name,
             title: "Suppression du simulateur...",
             simulation: "Suppression définitive prévue : \(name)."
         ) { try await operation(service) }
@@ -220,6 +221,7 @@ final class SnapshotsModel {
 
     func delete(_ snapshots: [TimeMachineSnapshot], _ state: AppState) async {
         await state.performOrSimulate(
+            .snapshots, snapshots.map(\.id).joined(separator: ", "),
             title: "Suppression des instantanés...",
             simulation: "Suppression définitive prévue : \(snapshots.count) instantanés."
         ) { try await service.delete(snapshots) }
@@ -245,26 +247,30 @@ final class LaunchItemsModel {
     }
 
     func setEnabled(_ isEnabled: Bool, _ item: LaunchItem, _ state: AppState) async {
-        await perform(on: item, state) { try await state.launchItems.setEnabled(isEnabled, for: item) }
+        await perform(on: item, state) {
+            await state.track(.launchItems, item.label) { log in
+                await log.write(isEnabled ? String(localized: "Activé") : String(localized: "Désactivé"))
+                try await state.launchItems.setEnabled(isEnabled, for: item)
+            }
+        }
     }
 
     func remove(_ item: LaunchItem, _ state: AppState) async {
         await perform(on: item, state) {
             let failures = state.settings.isDryRun ? [] : await state.launchItems.unload([item.file], layout: .system)
-            let outcomes = failures.isEmpty
-                ? await state.clean([item.file], origin: item.ownerName ?? item.label) ?? []
-                : failures
+            let files = failures.isEmpty ? [item.file] : []
+            let outcomes = await state.clean(files, origin: item.ownerName ?? item.label, refused: failures) ?? []
             if let problem = outcomes.compactMap(\.problem).first {
                 state.alert = AlertContent(title: "Suppression impossible", reason: problem)
             }
         }
     }
 
-    private func perform(on item: LaunchItem, _ state: AppState, _ operation: () async throws -> Void) async {
+    private func perform(on item: LaunchItem, _ state: AppState, _ operation: () async -> Void) async {
         guard pendingID == nil else { return }
         pendingID = item.id
         defer { pendingID = nil }
-        do { try await operation() } catch { state.report(error) }
+        await operation()
         await load(state)
     }
 }

@@ -116,7 +116,7 @@ enum AppSection: String, CaseIterable, Identifiable {
         case .privacy: "Montre quelles applications ont accès au disque, à l'écran ou au clavier."
         case .integrity: "Identifie l'éditeur de chaque application et vérifie que ses fichiers n'ont pas été modifiés."
         case .metadata: "Crée des copies de vos photos et fichiers sans position GPS ni autres informations cachées, avant un partage."
-        case .activity: "Restaure ce que Nucleus a mis à la Corbeille, annule ses modifications système et montre l'origine des fichiers téléchargés."
+        case .activity: "Restaure ce que Nucleus a mis à la Corbeille, annule ses modifications système, garde le journal complet de ses opérations et montre l'origine des fichiers téléchargés."
         case .settings: "Apparence, langue, rubriques affichées, mode simulation, exclusions, surveillance et commande du terminal."
         case .help: "Présente les fonctionnalités, les commandes du terminal et les raccourcis."
         case .about: "Version, mises à jour et nouveautés de Nucleus."

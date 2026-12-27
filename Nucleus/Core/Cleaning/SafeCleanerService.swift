@@ -55,7 +55,8 @@ package actor SafeCleanerService {
         origin: String,
         safety: SafetyGuard,
         dryRun: Bool,
-        progress: WorkProgress? = nil
+        progress: WorkProgress? = nil,
+        log: LogOperation? = nil
     ) async throws -> [CleaningOutcome] {
         if !dryRun { try await journal.ensureWritable() }
         var outcomes: [CleaningOutcome] = []
@@ -65,13 +66,17 @@ package actor SafeCleanerService {
         for file in files {
             try Task.checkCancellation()
             if let result = await clean(file, origin: origin, safety: safety, dryRun: dryRun) {
-                outcomes.append(CleaningOutcome(url: file.url, result: result))
+                let outcome = CleaningOutcome(url: file.url, result: result)
+                await log?.write([outcome])
+                outcomes.append(outcome)
                 progress?.advance()
             } else {
                 protectedFiles.append(file)
             }
         }
-        return outcomes + (await cleanAsAdministrator(protectedFiles, origin: origin))
+        let protectedOutcomes = await cleanAsAdministrator(protectedFiles, origin: origin)
+        await log?.write(protectedOutcomes)
+        return outcomes + protectedOutcomes
     }
 
     package func restore(_ entry: JournalEntry, safety: SafetyGuard) async throws {
@@ -127,17 +132,17 @@ package actor SafeCleanerService {
     ) async -> CleaningOutcome.Result {
         switch destination {
         case let .success(url):
-            let isLogged = await log(file, origin: origin, destination: url, status: .trashed)
+            let isLogged = await addToJournal(file, origin: origin, destination: url, status: .trashed)
             return isLogged ? .trashed : .failed(String(localized: "Déplacé dans la Corbeille, mais absent du journal"))
         case let .failure(error):
             let message = error.localizedDescription
-            await log(file, origin: origin, detail: message, status: .failed)
+            await addToJournal(file, origin: origin, detail: message, status: .failed)
             return .failed(message)
         }
     }
 
     @discardableResult
-    private func log(
+    private func addToJournal(
         _ file: CleanableFile,
         origin: String,
         destination: URL? = nil,
