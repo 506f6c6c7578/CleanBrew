@@ -135,6 +135,7 @@ Nucleus manipule des fichiers système, des binaires, des services et des config
 - **Audit TCC, signatures et quarantaine** : reste strictement en lecture seule sur les bases/états TCC, la vérification `codesign` et la lecture `xattr` ; n'altère jamais silencieusement `com.apple.quarantine` ni les bases TCC sans action explicite, documentée et confirmée de l'utilisateur.
 - Valide et normalise tous les chemins (`URL`, résolution des liens symboliques, prévention des traversées de chemins et échappements hors des répertoires autorisés).
 - Évite toute injection de commande lors de l'exécution de processus externes (`Process` pour `brew`, `codesign`, `xattr`, `docker`, `xcrun`, `lsregister`, AppleScript) : passe toujours les arguments sous forme de tableau `[String]`, jamais via une chaîne shell interpolée.
+- Lance un shell interactif uniquement avec `SessionRunner` : avec `ProcessRunner`, macOS le suspend quand Nucleus tourne dans un terminal.
 - Respecte les autorisations macOS existantes (Accès complet au disque, Automatisation, Notifications) et gère proprement les refus ou absences d'autorisation (avec redirection claire vers les Réglages Système si nécessaire).
 - N'introduis aucune télémétrie, requête réseau non sollicitée ni collecte de données personnelles.
 - Ne journalise jamais de chemins sensibles, d'identifiants utilisateur ou d'informations privées.
@@ -183,4 +184,5 @@ Avant de considérer la tâche terminée :
 - Vérifie les cas limites (absence de Homebrew/Docker/Xcode, permissions TCC refusées, apps protégées par SIP, liens symboliques, fichiers verrouillés, espaces dans les chemins, mode simulation).
 - Vérifie la lisibilité en mode Clair et en mode Sombre.
 - Lance `swift test` et `Scripts/check-localization.sh`.
+- Essaie les commandes du CLI et les tests dans un vrai terminal ou un pseudo-terminal, pas seulement avec une entrée redirigée.
 - Vérifie que les notes de version, les README et les images décrivent bien le résultat.

@@ -96,7 +96,7 @@ struct LineBuffer {
 }
 
 package struct ProcessRunner: CommandRunning {
-    private static let queue = DispatchQueue(label: "Nucleus.ProcessRunner", attributes: .concurrent)
+    static let queue = DispatchQueue(label: "Nucleus.ProcessRunner", attributes: .concurrent)
 
     package init() {}
 
@@ -137,7 +137,7 @@ package struct ProcessRunner: CommandRunning {
         }
     }
 
-    private static func forward(
+    static func forward(
         _ handle: FileHandle,
         in completion: DispatchGroup,
         _ yield: @escaping @Sendable (Data) -> Void

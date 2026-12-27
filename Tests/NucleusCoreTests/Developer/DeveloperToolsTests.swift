@@ -37,6 +37,27 @@ import Testing
         }
     }
 
+    @Test func runsShellOutsideTerminal() async throws {
+        let shell = URL(filePath: "/bin/sh")
+        let result = try await SessionRunner().run(Command(executable: shell, arguments: ["-c", "echo \"$NAME\"; echo bruit >&2; exit 3"], environment: ["NAME": "a b"]))
+        #expect(result.outputText == "a b\n")
+        #expect(result.errorText == "bruit\n")
+        #expect(result.status == 3)
+
+        var identifier: pid_t?
+        for try await event in SessionRunner().events(for: Command(executable: shell, arguments: ["-c", "echo $$; exec /bin/sleep 30"])) {
+            guard case let .output(data) = event else { continue }
+            let process = try #require(pid_t(String(decoding: data, as: UTF8.self).trimmingCharacters(in: .newlines)))
+            #expect(getsid(process) == process)
+            identifier = process
+            break
+        }
+        let process = try #require(identifier)
+        let deadline = ContinuousClock.now + .seconds(5)
+        while kill(process, 0) == 0, ContinuousClock.now < deadline { try await Task.sleep(for: .milliseconds(20)) }
+        #expect(kill(process, 0) == -1)
+    }
+
     @Test func describesSSHKeys() async throws {
         let folder = sandbox.layout.home.appending(path: ".ssh")
         try sandbox.makeFile(folder.appending(path: "config"))

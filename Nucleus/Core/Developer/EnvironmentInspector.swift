@@ -73,7 +73,7 @@ package struct EnvironmentInspector: Sendable {
 
     package init(
         layout: FileSystemLayout = .system,
-        runner: any CommandRunning = ProcessRunner(),
+        runner: any CommandRunning = SessionRunner(),
         shell: URL = EnvironmentInspector.loginShell(),
         timeout: Duration = .seconds(15)
     ) {
