@@ -27,9 +27,7 @@ struct ConsoleView: View {
                 withAnimation(reducesMotion ? nil : .snappy) { console.isExpanded.toggle() }
             } label: {
                 HStack(spacing: 8) {
-                    Image(systemName: "chevron.right")
-                        .font(.caption.weight(.semibold))
-                        .rotationEffect(.degrees(console.isExpanded ? 90 : 0))
+                    DisclosureChevron(isExpanded: console.isExpanded)
                     Text("Console").fontWeight(.medium)
                     if !console.isExpanded, let line = console.lines.last {
                         Text(line.text).font(.caption.monospaced()).foregroundStyle(.secondary).lineLimit(1)

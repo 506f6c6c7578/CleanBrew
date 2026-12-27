@@ -11,6 +11,7 @@ extension ScanModel where Value == [CrashingProgram] {
 struct CrashesView: View {
     @Environment(AppState.self) private var state
     @Environment(ScanModel<[CrashingProgram]>.self) private var model
+    @Environment(\.accessibilityReduceMotion) private var reducesMotion
     @State private var showsMacOS = false
     @State private var expanded: Set<CrashingProgram.ID> = []
 
@@ -33,10 +34,9 @@ struct CrashesView: View {
             List {
                 CrashChart(reports: programs.flatMap(\.reports)).listRowSeparator(.hidden)
                 ForEach(programs) { program in
-                    DisclosureGroup(isExpanded: isExpanded(program)) {
+                    row(for: program)
+                    if expanded.contains(program.id) {
                         ForEach(program.reports, content: row)
-                    } label: {
-                        row(for: program)
                     }
                 }
             }
@@ -46,20 +46,25 @@ struct CrashesView: View {
 
     private var programs: [CrashingProgram] { (model.value ?? []).filter { showsMacOS || !$0.isFromMacOS } }
 
-    private func isExpanded(_ program: CrashingProgram) -> Binding<Bool> {
-        Binding { expanded.contains(program.id) } set: { if $0 { expanded.insert(program.id) } else { expanded.remove(program.id) } }
+    private func toggle(_ program: CrashingProgram) {
+        withAnimation(reducesMotion ? nil : .snappy) { expanded.formSymmetricDifference([program.id]) }
     }
 
     private func row(for program: CrashingProgram) -> some View {
-        ItemRow(icon: program.location.map { .file($0) } ?? .symbol("terminal", .secondary), title: program.name) {
-            if program.isFrequent() { Badge(text: "Fréquent", color: .caution) }
-        } detail: {
-            Text("dernier plantage le \(program.lastDate.formatted(date: .abbreviated, time: .shortened))")
-        } trailing: {
-            Text("\(program.reports.count) plantages").monospacedDigit().foregroundStyle(.secondary)
+        let isExpanded = expanded.contains(program.id)
+        return Button { toggle(program) } label: {
+            ItemRow(icon: program.location.map { .file($0) } ?? .symbol("terminal", .secondary), title: program.name) {
+                DisclosureChevron(isExpanded: isExpanded).foregroundStyle(.secondary)
+                if program.isFrequent() { Badge(text: "Fréquent", color: .caution) }
+            } detail: {
+                Text("dernier plantage le \(program.lastDate.formatted(date: .abbreviated, time: .shortened))")
+            } trailing: {
+                Text("\(program.reports.count) plantages").monospacedDigit().foregroundStyle(.secondary)
+            }
+            .contentShape(.rect)
         }
-        .contentShape(.rect)
-        .onTapGesture { isExpanded(program).wrappedValue.toggle() }
+        .buttonStyle(.plain)
+        .accessibilityValue(isExpanded ? Text("Déplié") : Text("Replié"))
         .contextMenu { if let location = program.location { FinderButton(url: location) } }
     }
 
@@ -77,6 +82,8 @@ struct CrashesView: View {
         .font(.callout)
         .lineLimit(1)
         .padding(.vertical, 2)
+        .padding(.leading, RowIconView.length + RowIconView.spacing)
+        .alignmentGuide(.listRowSeparatorLeading) { _ in RowIconView.length + RowIconView.spacing }
         .contextMenu { FinderButton(url: report.url) }
     }
 }

@@ -63,6 +63,17 @@ struct ItemRow<Badges: View, Detail: View, Trailing: View>: View {
     }
 }
 
+struct DisclosureChevron: View {
+    let isExpanded: Bool
+
+    var body: some View {
+        Image(systemName: "chevron.right")
+            .font(.caption.weight(.semibold))
+            .rotationEffect(.degrees(isExpanded ? 90 : 0))
+            .accessibilityHidden(true)
+    }
+}
+
 struct FinderButton: View {
     let url: URL
 

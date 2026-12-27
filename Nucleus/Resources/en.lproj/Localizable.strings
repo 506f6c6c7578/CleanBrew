@@ -348,6 +348,7 @@
 "Dépendances indisponibles" = "Dependencies unavailable";
 "Déplacez d'abord Nucleus dans le dossier Applications" = "Move Nucleus to the Applications folder first";
 "Déplacé dans la Corbeille, mais absent du journal" = "Moved to the Trash, but missing from the history";
+"Déplié" = "Expanded";
 "Dépôts Git" = "Git Repositories";
 "Dépôts Git de votre dossier personnel, lus sans rien modifier ni contacter de serveur. Un commit non envoyé n'existe que sur ce Mac." = "Git repositories in your home folder, read without changing anything or contacting a server. An unpushed commit only exists on this Mac.";
 "Dépôts indisponibles" = "Taps unavailable";
@@ -876,6 +877,7 @@
 "Relancer l'analyse" = "Scan Again";
 "Relancez Nucleus si macOS ne le propose pas." = "Relaunch Nucleus if macOS does not offer to.";
 "Repère les logiciels conçus pour les Mac Intel, que macOS 28 ne prendra presque plus en charge." = "Finds software built for Intel Macs, which macOS 28 will barely support anymore.";
+"Replié" = "Collapsed";
 "Restauration" = "Restoration";
 "Restauration en cours..." = "Restoring...";
 "Restaure ce que Nucleus a mis à la Corbeille, annule ses modifications système, garde le journal complet de ses opérations et montre l'origine des fichiers téléchargés." = "Restores what Nucleus moved to the Trash, undoes its system changes, keeps a complete log of its operations and shows where downloaded files came from.";
