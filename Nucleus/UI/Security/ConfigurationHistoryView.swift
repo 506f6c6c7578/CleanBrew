@@ -28,7 +28,7 @@ struct ConfigurationHistoryView: View {
             EmptyStateView(
                 title: "Aucune modification système",
                 symbol: "slider.horizontal.3",
-                message: "Les changements du fichier hosts et des agents de démarrage apparaîtront ici et pourront être annulés."
+                message: "Les changements du fichier hosts, des agents de démarrage et du PATH apparaîtront ici et pourront être annulés."
             )
         } else {
             List(changes, rowContent: row).listStyle(.inset)
@@ -66,6 +66,7 @@ private extension ConfigurationChange.Target {
         switch self {
         case .hosts: "Fichier hosts"
         case .launchAgent: "Agent de démarrage"
+        case .shellProfile: "Configuration du terminal"
         }
     }
 
@@ -73,6 +74,7 @@ private extension ConfigurationChange.Target {
         switch self {
         case .hosts: "list.bullet.rectangle"
         case .launchAgent: "power"
+        case .shellProfile: "terminal"
         }
     }
 }

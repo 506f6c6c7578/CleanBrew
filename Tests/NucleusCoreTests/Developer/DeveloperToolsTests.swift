@@ -19,7 +19,7 @@ import Testing
         let report = try await EnvironmentInspector(layout: sandbox.layout, runner: runner, shell: URL(filePath: "/bin/zsh")).report()
 
         #expect(report.path.map(\.status) == [.valid, .valid, .missing, .notDirectory, .relative, .duplicate(of: "\(home.path)/bin")])
-        #expect(report.path.map(\.origin?.label) == ["~/.zshrc:2", "\(sandbox.layout.root.path)/etc/paths:1", nil, nil, nil, "~/.zshrc:2"])
+        #expect(report.path.map(\.originLabel) == ["~/.zshrc:2", "\(sandbox.layout.root.path)/etc/paths:1", nil, nil, nil, "~/.zshrc:2"])
         #expect(report.variables.map(\.name) == ["API_TOKEN", "EMPTY", "MULTI", "URL"])
         #expect(report.variables.map(\.isSensitive) == [true, false, false, true])
         #expect(report.variables[0].origin?.line == 3)

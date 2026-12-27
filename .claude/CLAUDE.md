@@ -146,7 +146,8 @@ Nucleus manipule des fichiers système, des binaires, des services et des config
 - **Dépôts Git** : lis-les avec les options de `RepositoryInventory`, qui empêchent un dépôt de lancer ses propres commandes ou de contacter un serveur. N'écris jamais dans un dépôt.
 - **Protections de macOS et rapports de plantage** : lecture seule. Une information absente s'affiche comme inconnue, jamais comme sûre.
 - **Doublons** : garde toujours un exemplaire verrouillé et vérifie qu'il est intact juste avant de supprimer les copies.
-- **Fichiers système** : seuls `/etc/hosts` et les agents de l'utilisateur (`~/Library/LaunchAgents`) peuvent être modifiés, et uniquement par `ConfigurationService`, qui garde une copie, refuse d'écrire si le fichier a changé entre-temps et permet l'annulation.
+- **Fichiers système** : seuls `/etc/hosts`, les agents de l'utilisateur (`~/Library/LaunchAgents`) et une ligne du `PATH` dans ses fichiers de shell peuvent être modifiés, et uniquement par `ConfigurationService`, qui garde une copie, refuse d'écrire si le fichier a changé entre-temps et permet l'annulation.
+- **PATH** : passe par `PathRepairService`, qui ne supprime qu'une ligne simple ajoutant un seul dossier introuvable ou en double (`ShellProfile`), relance le shell et remet le fichier si le reste du `PATH` a changé.
 - **Processus** : un arrêt passe par `ProcessStopService`, après confirmation. Ceux de macOS et des autres utilisateurs restent protégés.
 - **Métadonnées** : travaille sur une copie, jamais sur l'original. Refuse les programmes, archives et installateurs, pour que cet outil ne serve pas à contourner la quarantaine.
 - **Clés et variables** : n'affiche et ne copie jamais le contenu d'une clé privée, et masque les variables qui ressemblent à un secret.

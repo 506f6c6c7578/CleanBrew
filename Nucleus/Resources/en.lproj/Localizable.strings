@@ -232,6 +232,7 @@
 "Cet élément a changé depuis l'analyse. Rien n'a été supprimé." = "This item has changed since the scan. Nothing was deleted.";
 "Cette app n'active pas le « hardened runtime », qui limite l'injection de code" = "This app does not enable the hardened runtime, which limits code injection";
 "Cette extension se gère dans les Réglages Système" = "This extension is managed in System Settings";
+"Cette ligne sera supprimée de %@ :\n\n%@\n\nNucleus garde une copie du fichier, puis relance votre shell. Si le reste du PATH a changé, le fichier est remis comme avant. Les fenêtres de terminal déjà ouvertes ne changent pas." = "This line will be deleted from %@:\n\n%@\n\nNucleus keeps a copy of the file, then runs your shell again. If the rest of the PATH has changed, the file is put back as it was. Terminal windows that are already open do not change.";
 "Cette opération exige un administrateur" = "This operation requires an administrator";
 "Cette opération ne peut pas être restaurée" = "This operation cannot be restored";
 "Cette suppression est définitive : vous ne pourrez plus retrouver un fichier tel qu'il était à cette date sans votre disque Time Machine. Les sauvegardes de ce disque ne changent pas." = "This deletion is permanent: without your Time Machine disk, you will no longer be able to recover a file as it was on that date. The backups on that disk do not change.";
@@ -276,6 +277,7 @@
 "Composant embarqué, commun à l'éditeur" = "Component shared by the developer's apps";
 "Composant manquant" = "Missing component";
 "Confidentialité" = "Privacy";
+"Configuration du terminal" = "Terminal configuration";
 "Connexions" = "Connections";
 "Conserver" = "Keep";
 "Conservé" = "Kept";
@@ -328,7 +330,7 @@
 "Dossier personnel" = "Home Folder";
 "Dossiers exclus" = "Excluded folders";
 "Dossiers non analysés, faute d'autorisation : %@." = "Folders not scanned because access is missing: %@.";
-"Dossiers où votre terminal cherche les commandes, dans l'ordre. Nucleus lance votre shell avec sa configuration pour les lire, sans rien modifier." = "Folders where your terminal looks for commands, in order. Nucleus runs your shell with its configuration to read them, without changing anything.";
+"Dossiers où votre terminal cherche les commandes, dans l'ordre. Nucleus lance votre shell avec sa configuration pour les lire, sans rien modifier. Un dossier introuvable ou en double est ignoré par le terminal : vous pouvez le laisser, ou le retirer quand une simple ligne de vos fichiers l'ajoute." = "Folders where your terminal looks for commands, in order. Nucleus runs your shell with its configuration to read them, without changing anything. The terminal ignores a missing or duplicate folder: you can leave it, or remove it when a simple line in your files adds it.";
 "Dossiers que vos outils recréent à partir du fichier de verrouillage du projet. Ceux que Git suit ne sont jamais proposés." = "Folders your tools recreate from the project's lockfile. Those tracked by Git are never listed.";
 "Doublon" = "Duplicate";
 "Doublons" = "Duplicates";
@@ -518,6 +520,7 @@
 "La Corbeille est inaccessible" = "The Trash cannot be accessed";
 "La fenêtre de Nucleus est réduite dans le Dock." = "The Nucleus window is minimized to the Dock.";
 "La ligne %lld contient une instruction que Nucleus ne sait pas vérifier. Rien n'a été installé." = "Line %lld contains an instruction Nucleus cannot verify. Nothing was installed.";
+"La ligne serait supprimée après sauvegarde du fichier." = "The line would be deleted after a backup of the file.";
 "La mesure dure de quelques secondes à une minute selon le nombre de fichiers." = "Measuring takes from a few seconds to a minute, depending on the number of files.";
 "La nouvelle langue s'affichera au prochain lancement." = "The new language will appear at the next launch.";
 "La prochaine compilation sera plus longue" = "The next build will take longer";
@@ -560,6 +563,7 @@
 "Le port %u est de nouveau occupé" = "Port %u is in use again";
 "Le programme de ce processus est introuvable" = "The program of this process cannot be found";
 "Le projet ne permet plus de recréer ce dossier" = "The project can no longer recreate this folder";
+"Le reste du PATH aurait changé : votre fichier a été remis comme avant." = "The rest of the PATH would have changed: your file was put back as it was.";
 "Lecture de Homebrew..." = "Reading Homebrew...";
 "Lecture de la quarantaine..." = "Reading quarantine...";
 "Lecture de votre environnement..." = "Reading your environment...";
@@ -584,7 +588,7 @@
 "Les apps ouvertes à la connexion se gèrent dans les Réglages Système" = "Apps that open at login are managed in System Settings";
 "Les caches sélectionnés iront dans la Corbeille. Certaines applications seront plus lentes au prochain lancement." = "The selected caches will go to the Trash. Some applications will be slower the next time they launch.";
 "Les caches sélectionnés iront dans la Corbeille. Fermez d'abord les compilations en cours." = "The selected caches will go to the Trash. Close any running builds first.";
-"Les changements du fichier hosts et des agents de démarrage apparaîtront ici et pourront être annulés." = "Changes to the hosts file and launch agents will appear here and can be undone.";
+"Les changements du fichier hosts, des agents de démarrage et du PATH apparaîtront ici et pourront être annulés." = "Changes to the hosts file, launch agents and PATH will appear here and can be undone.";
 "Les connexions entrantes non autorisées sont refusées." = "Unauthorized incoming connections are refused.";
 "Les conteneurs d'apps ne peuvent pas être nettoyés." = "App containers cannot be cleaned.";
 "Les copies sélectionnées iront dans la Corbeille. L'exemplaire conservé est vérifié juste avant. Si les fichiers sont dans iCloud Drive, les copies disparaîtront aussi de vos autres appareils." = "The selected copies will go to the Trash. The copy you keep is checked just before. If the files are in iCloud Drive, the copies will also disappear from your other devices.";
@@ -656,6 +660,7 @@
 "Mode simulation" = "Simulation mode";
 "Mode simulation : aucun fichier ne sera modifié." = "Simulation mode: no file will be changed.";
 "Modification de l'agent..." = "Changing the agent...";
+"Modification du PATH..." = "Changing the PATH...";
 "Modification du fichier hosts..." = "Changing the hosts file...";
 "Modifications non enregistrées. macOS demandera votre mot de passe." = "Unsaved changes. macOS will ask for your password.";
 "Modifications système" = "System Changes";
@@ -885,6 +890,7 @@
 "Restauré" = "Restored";
 "Retirer" = "Remove";
 "Retirer %@ ?" = "Remove %@?";
+"Retirer ce dossier du PATH ?" = "Remove this folder from the PATH?";
 "Retirer les opérations qui ne peuvent plus être restaurées" = "Remove the operations that can no longer be restored";
 "Retirer..." = "Remove...";
 "Retiré de la Corbeille" = "Removed from Trash";
@@ -1086,6 +1092,7 @@
 "Vos paquets viennent tous des dépôts officiels." = "All your packages come from the official repositories.";
 "Vos suppressions apparaîtront ici et pourront être restaurées." = "Your deletions will appear here and can be restored.";
 "Votre Mac est passé en revue..." = "Reviewing your Mac...";
+"Votre PATH a changé entre-temps. Actualisez, puis recommencez." = "Your PATH has changed in the meantime. Refresh, then try again.";
 "Votre Trousseau ne contient aucun certificat." = "Your keychain contains no certificates.";
 "Votre dossier personnel est remplacé par ~ et les secrets sont masqués." = "Your home folder is replaced with ~ and secrets are hidden.";
 "Votre session s'ouvre sans mot de passe au démarrage du Mac." = "Your session opens without a password when the Mac starts up.";

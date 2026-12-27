@@ -111,7 +111,7 @@ attention, avec un lien vers la bonne page. Il montre des faits, sans donner de 
 | Section | Ce qu'elle fait |
 | --- | --- |
 | **Dépôts Git** | Signale les modifications et les commits qui n'existent que sur ce Mac |
-| **Environnement** | Vérifie le `PATH` de votre terminal et montre quel fichier définit chaque variable |
+| **Environnement** | Vérifie le `PATH` de votre terminal, montre quel fichier définit chaque variable et retire les dossiers introuvables ou en double |
 | **Fichier hosts** | Active ou désactive des lignes de `/etc/hosts`, une par une ou par profil |
 | **Clés et certificats** | Liste vos clés SSH et les certificats qui expirent bientôt |
 
@@ -224,8 +224,10 @@ Nucleus supprime des fichiers : la prudence passe avant l'exhaustivité.
 
 **Quand un fichier système change**
 
-- Seuls le fichier hosts et vos propres agents de démarrage peuvent être modifiés. Nucleus en garde une copie avant chaque
-  changement, que vous pouvez annuler depuis l'historique.
+- Seuls le fichier hosts, vos propres agents de démarrage et les lignes du `PATH` dans vos fichiers de terminal peuvent être
+  modifiés. Nucleus en garde une copie avant chaque changement, que vous pouvez annuler depuis l'historique.
+- Une ligne du `PATH` n'est supprimée que si elle n'ajoute qu'un dossier introuvable ou en double. Nucleus relance ensuite votre
+  shell, et remet le fichier si le reste du `PATH` a changé.
 - Si le fichier a changé entre-temps, Nucleus s'arrête sans rien écrire.
 
 **Le reste du temps**

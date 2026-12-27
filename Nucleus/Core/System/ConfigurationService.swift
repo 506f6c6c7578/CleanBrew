@@ -5,6 +5,7 @@ package struct ConfigurationChange: Codable, Identifiable, Hashable, Sendable {
     package enum Target: String, Codable, Sendable {
         case hosts
         case launchAgent
+        case shellProfile
     }
 
     package let id: UUID
@@ -95,6 +96,13 @@ package actor ConfigurationService {
         )
     }
 
+    package func remove(_ removal: PathRemoval, dryRun: Bool) async throws -> ConfigurationChange? {
+        let expected = try contents(of: removal.file, .shellProfile)
+        guard let text = String(data: expected, encoding: .utf8) else { throw ConfigurationError.unreadable }
+        guard let updated = ShellProfile(text: text).removing(removal) else { throw ConfigurationError.changed }
+        return try await replace(removal.file, .shellProfile, expected: expected, with: Data(updated.utf8), detail: "- " + removal.text, dryRun: dryRun)
+    }
+
     package func undo(_ change: ConfigurationChange, dryRun: Bool) async throws {
         let url = URL(filePath: change.path)
         guard let backup = try? Data(contentsOf: backupURL(of: change.id)), Self.digest(of: backup) == change.previousDigest else {
@@ -122,11 +130,12 @@ package actor ConfigurationService {
         }
     }
 
+    @discardableResult
     private func replace(
         _ url: URL, _ target: ConfigurationChange.Target, expected: Data, with updated: Data, detail: String, dryRun: Bool
-    ) async throws {
+    ) async throws -> ConfigurationChange? {
         guard try contents(of: url, target) == expected else { throw ConfigurationError.changed }
-        guard updated != expected, !dryRun else { return }
+        guard updated != expected, !dryRun else { return nil }
         let change = ConfigurationChange(
             id: UUID(), date: .now, target: target, path: url.path, detail: detail,
             previousDigest: Self.digest(of: expected), currentDigest: Self.digest(of: updated), isUndone: false
@@ -144,12 +153,13 @@ package actor ConfigurationService {
             throw error
         }
         removeForgottenBackups()
+        return change
     }
 
     private func write(_ updated: Data, over current: Data, to url: URL, _ target: ConfigurationChange.Target) async throws {
         switch target {
         case .hosts: try await writeHosts(updated, over: current)
-        case .launchAgent: try updated.write(to: url, options: .atomic)
+        case .launchAgent, .shellProfile: try updated.write(to: url, options: .atomic)
         }
         guard try contents(of: url, target) == updated else { throw ConfigurationError.notWritten }
         if target == .launchAgent { try await launchItems.reloadAgent(at: url) }
@@ -195,6 +205,7 @@ package actor ConfigurationService {
             let agents = layout.directory(for: .launchAgents, isShared: false).url
             return url.deletingLastPathComponent().path == agents.path && url.pathExtension == "plist"
                 && !LibraryEntryName(url.lastPathComponent).isApple
+        case .shellProfile: return ShellProfile.isEditable(url, in: layout)
         }
     }
 

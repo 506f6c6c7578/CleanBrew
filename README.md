@@ -111,7 +111,7 @@ with a link to the right page. It shows facts, without giving a grade, and does 
 | Section | What it does |
 | --- | --- |
 | **Git Repositories** | Points out the changes and commits that only exist on this Mac |
-| **Environment** | Checks the `PATH` of your terminal and shows which file defines each variable |
+| **Environment** | Checks the `PATH` of your terminal, shows which file defines each variable and removes missing or duplicate folders |
 | **Hosts File** | Turns lines of `/etc/hosts` on or off, one by one or by profile |
 | **Keys and Certificates** | Lists your SSH keys and the certificates about to expire |
 
@@ -219,8 +219,10 @@ Nucleus deletes files: caution comes before completeness.
 
 **When a system file changes**
 
-- Only the hosts file and your own launch agents can be changed. Nucleus keeps a copy before each change, and you can undo it
-  from the history.
+- Only the hosts file, your own launch agents and the `PATH` lines in your terminal files can be changed. Nucleus keeps a copy
+  before each change, and you can undo it from the history.
+- A `PATH` line is only deleted if all it does is add a missing or duplicate folder. Nucleus then runs your shell again, and puts
+  the file back if the rest of the `PATH` has changed.
 - If the file changed in the meantime, Nucleus stops without writing anything.
 
 **The rest of the time**

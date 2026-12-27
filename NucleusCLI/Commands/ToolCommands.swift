@@ -64,7 +64,7 @@ struct ToolCommands {
 
     func environment() async throws {
         let report = try await EnvironmentInspector().report()
-        for entry in report.path { Terminal.printColumns(String(localized: entry.status.label), entry.path, entry.origin?.label ?? "") }
+        for entry in report.path { Terminal.printColumns(String(localized: entry.status.label), entry.path, entry.originLabel ?? "") }
         print("")
         for variable in report.variables { Terminal.printColumns(variable.name, variable.displayedValue, variable.origin?.label ?? "") }
     }

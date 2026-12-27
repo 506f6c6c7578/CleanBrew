@@ -24,7 +24,8 @@ description: Garde-fous de securite, architecture Swift 6, Design System Pollux 
 - **Depots Git** : lecture seule avec les options de `RepositoryInventory`, sans serveur contacte ni commande du depot lancee.
 - **Protections de macOS et rapports de plantage** : lecture seule. Une information absente s'affiche comme inconnue.
 - **Node et Python** : verrouille les versions par defaut, en cours d'utilisation ou contenant des environnements pyenv.
-- **Fichier hosts et agents de demarrage** : passe uniquement par `ConfigurationService` (copie avant ecriture, refus si le fichier a change, annulation depuis l'historique). Aucun autre fichier systeme n'est modifiable.
+- **Fichier hosts et agents de demarrage** : passe uniquement par `ConfigurationService` (copie avant ecriture, refus si le fichier a change, annulation depuis l'historique). Aucun autre fichier systeme n'est modifiable, sauf une ligne du `PATH` dans les fichiers de shell de l'utilisateur.
+- **PATH** : passe par `PathRepairService` : une seule ligne simple, un seul dossier introuvable ou en double, puis verification du `PATH` et retour en arriere si le reste a change.
 - **Processus** : passe par `ProcessStopService`, apres confirmation. Les processus de macOS et des autres utilisateurs sont proteges.
 - **Metadonnees** : cree une copie, ne touche jamais a l'original et refuse les programmes, archives et installateurs.
 - **Cles et variables** : n'affiche jamais le contenu d'une cle privee et masque les variables qui ressemblent a un secret.

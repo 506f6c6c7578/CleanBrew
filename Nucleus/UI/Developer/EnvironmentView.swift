@@ -17,9 +17,11 @@ enum EnvironmentTab: String, CaseIterable, Identifiable {
 
 struct EnvironmentView: View {
     @Environment(AppState.self) private var state
+    @Environment(SettingsStore.self) private var settings
     @State private var report: EnvironmentReport?
     @State private var isLoading = true
     @State private var search = ""
+    @State private var pendingRemoval: PathEntry?
 
     var body: some View {
         @Bindable var state = state
@@ -39,21 +41,34 @@ struct EnvironmentView: View {
         }
         .searchable(text: $search, prompt: "Chemin ou variable")
         .task { await load() }
+        .confirmationDialog(
+            "Retirer ce dossier du PATH ?",
+            isPresented: Binding { pendingRemoval != nil } set: { if !$0 { pendingRemoval = nil } },
+            presenting: pendingRemoval
+        ) { entry in
+            Button(settings.isDryRun ? "Simuler" : "Retirer", role: .destructive) { Task { await remove(entry) } }
+            Button("Annuler", role: .cancel) {}
+        } message: { entry in
+            Text("Cette ligne sera supprimée de \(entry.originLabel ?? "") :\n\n\(entry.removal?.text ?? "")\n\nNucleus garde une copie du fichier, puis relance votre shell. Si le reste du PATH a changé, le fichier est remis comme avant. Les fenêtres de terminal déjà ouvertes ne changent pas.")
+        }
     }
 
     private var path: some View {
         List {
-            ListExplanation(text: "Dossiers où votre terminal cherche les commandes, dans l'ordre. Nucleus lance votre shell avec sa configuration pour les lire, sans rien modifier.")
+            ListExplanation(text: "Dossiers où votre terminal cherche les commandes, dans l'ordre. Nucleus lance votre shell avec sa configuration pour les lire, sans rien modifier. Un dossier introuvable ou en double est ignoré par le terminal : vous pouvez le laisser, ou le retirer quand une simple ligne de vos fichiers l'ajoute.")
             ForEach((report?.path ?? []).filter { matches($0.path) }) { entry in
                 HStack(spacing: 10) {
                     Text(verbatim: "\(entry.id + 1)").font(.caption).monospacedDigit().foregroundStyle(.tertiary).frame(width: 24, alignment: .trailing)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(entry.path).font(.callout.monospaced()).textSelection(.enabled)
-                        Text(entry.origin?.label ?? String(localized: "Origine non trouvée")).font(.technical).foregroundStyle(.secondary)
+                        Text(entry.originLabel ?? String(localized: "Origine non trouvée")).font(.technical).foregroundStyle(.secondary)
                     }
                     .lineLimit(1)
                     .truncationMode(.middle)
                     Spacer(minLength: 8)
+                    if entry.removal != nil {
+                        Button("Retirer...") { pendingRemoval = entry }.controlSize(.small).disabled(state.isBusy || isLoading)
+                    }
                     if entry.status != .valid { Badge(text: entry.status.label, color: entry.status.color).help(entry.status.explanation) }
                 }
                 .padding(.vertical, 2)
@@ -84,6 +99,15 @@ struct EnvironmentView: View {
     }
 
     private func matches(_ text: String) -> Bool { search.isEmpty || text.localizedCaseInsensitiveContains(search) }
+
+    private func remove(_ entry: PathEntry) async {
+        await state.performOrSimulate(
+            .environment, entry.path, title: "Modification du PATH...", simulation: "La ligne serait supprimée après sauvegarde du fichier."
+        ) {
+            try await PathRepairService(configuration: state.configuration).remove(entry, dryRun: false)
+        }
+        await load()
+    }
 
     private func load() async {
         isLoading = true

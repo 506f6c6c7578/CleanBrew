@@ -11,6 +11,7 @@ package enum LogCategory: String, CaseIterable, Codable, Identifiable, Sendable 
     case extensions
     case associations
     case hosts
+    case environment
     case simulators
     case snapshots
     case backups
@@ -110,6 +111,7 @@ extension LogCategory {
         case .extensions: "Extensions"
         case .associations: "Associations"
         case .hosts: "Fichier hosts"
+        case .environment: "Environnement"
         case .simulators: "Simulateurs"
         case .snapshots: "Instantanés Time Machine"
         case .backups: "Exclusions Time Machine"
