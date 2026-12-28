@@ -1,8 +1,15 @@
+import CoreGraphics
 import Foundation
 
 package enum LoginSession {
     private static let startupPeriod: TimeInterval = 120
     private static let consoleLine = "console"
+    private static let lockKey = "CGSSessionScreenIsLocked"
+
+    package static var isInUse: Bool {
+        guard let session = CGSessionCopyCurrentDictionary() as? [String: Any] else { return false }
+        return session[kCGSessionOnConsoleKey as String] as? Bool == true && session[lockKey] as? Bool != true
+    }
 
     package static func hasJustStarted(at date: Date = .now) -> Bool {
         startDate().map { date.timeIntervalSince($0) < startupPeriod } ?? false

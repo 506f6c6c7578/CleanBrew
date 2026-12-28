@@ -21,7 +21,7 @@ Nucleus est un centre de contrôle système et de sécurité natif pour macOS (m
 | --- | --- |
 | `Applications` | Applications installées, fichiers résiduels, orphelins, compatibilité Intel et associations |
 | `Cleaning` | Caches, projets, gros fichiers, versions de Node et Python, modèles d'IA, Docker et Podman, simulateurs, instantanés, exclusions Time Machine, sauvegardes d'iPhone, Corbeille et historique |
-| `System` | Bilan, éléments de démarrage, processus, plantages, batterie, extensions, polices, Spotlight et `ConfigurationService` |
+| `System` | Bilan, éléments de démarrage, processus, plantages, batterie, extensions, polices, Spotlight, nettoyage du clavier et `ConfigurationService` |
 | `Network` | Ports et connexions |
 | `Files` | Carte du disque, doublons et métadonnées |
 | `Developer` | Dépôts Git, fichier hosts, environnement, clés SSH et certificats |
@@ -36,7 +36,7 @@ La barre latérale commence par le **Bilan** (`ReviewService`), qui rassemble le
 
 1. **Applications** : désinstalleur avec score de certitude (100 %, 70 %, 40 %), fichiers orphelins, compatibilité (logiciels Intel et Rosetta), associations UTI et réinitialisation de Launch Services.
 2. **Stockage** : espace disque (caches, Dev Cleaner, Docker et Podman, projets, gros fichiers, Node et Python, modèles d'IA, simulateurs), carte du disque, doublons et sauvegardes (instantanés, dossiers exclus, iPhone et iPad).
-3. **Système et démarrage** : `LaunchAgents`, `LaunchDaemons` et éléments de session, processus actifs, plantages, réseau, batterie et veille, extensions et polices, Spotlight.
+3. **Système et démarrage** : `LaunchAgents`, `LaunchDaemons` et éléments de session, processus actifs, plantages, réseau, batterie et veille, extensions et polices, Spotlight, nettoyage du clavier.
 4. **Homebrew** : paquets et casks, dépendances, services et dépôts tiers, profils `Brewfile`.
 5. **Développement** : dépôts Git, environnement du terminal (`PATH` et variables), fichier hosts, clés SSH et certificats.
 6. **Sécurité et audit** : protection du Mac, autorisations TCC, signatures, métadonnées des fichiers à partager, historique (suppressions et modifications système), journal des opérations et quarantaine.
@@ -149,6 +149,7 @@ Nucleus manipule des fichiers système, des binaires, des services et des config
 - **Fichiers système** : seuls `/etc/hosts`, les agents de l'utilisateur (`~/Library/LaunchAgents`) et une ligne du `PATH` dans ses fichiers de shell peuvent être modifiés, et uniquement par `ConfigurationService`, qui garde une copie, refuse d'écrire si le fichier a changé entre-temps et permet l'annulation.
 - **PATH** : passe par `PathRepairService`, qui ne supprime qu'une ligne simple ajoutant un seul dossier introuvable ou en double (`ShellProfile`), relance le shell et remet le fichier si le reste du `PATH` a changé.
 - **Processus** : un arrêt passe par `ProcessStopService`, après confirmation. Ceux de macOS et des autres utilisateurs restent protégés.
+- **Nettoyage du clavier** : seul `InputBlocker` bloque les entrées, jamais sans limite de temps. Il s'arrête avec ⌘ et esc (`UnlockGesture`), au verrouillage de la session et quand une application réserve le clavier. N'enregistre et ne journalise jamais les touches reçues.
 - **Métadonnées** : travaille sur une copie, jamais sur l'original. Refuse les programmes, archives et installateurs, pour que cet outil ne serve pas à contourner la quarantaine.
 - **Clés et variables** : n'affiche et ne copie jamais le contenu d'une clé privée, et masque les variables qui ressemblent à un secret.
 - **Audit TCC, signatures et quarantaine** : reste strictement en lecture seule sur les bases/états TCC, la vérification `codesign` et la lecture `xattr` ; n'altère jamais silencieusement `com.apple.quarantine` ni les bases TCC sans action explicite, documentée et confirmée de l'utilisateur.

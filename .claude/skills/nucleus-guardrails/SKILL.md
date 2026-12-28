@@ -27,6 +27,7 @@ description: Garde-fous de securite, architecture Swift 6, Design System Pollux 
 - **Fichier hosts et agents de demarrage** : passe uniquement par `ConfigurationService` (copie avant ecriture, refus si le fichier a change, annulation depuis l'historique). Aucun autre fichier systeme n'est modifiable, sauf une ligne du `PATH` dans les fichiers de shell de l'utilisateur.
 - **PATH** : passe par `PathRepairService` : une seule ligne simple, un seul dossier introuvable ou en double, puis verification du `PATH` et retour en arriere si le reste a change.
 - **Processus** : passe par `ProcessStopService`, apres confirmation. Les processus de macOS et des autres utilisateurs sont proteges.
+- **Nettoyage du clavier** : passe uniquement par `InputBlocker`, toujours avec une limite de temps, le geste `UnlockGesture` et l'arret au verrouillage de la session. Ne garde et ne journalise jamais les touches recues.
 - **Metadonnees** : cree une copie, ne touche jamais a l'original et refuse les programmes, archives et installateurs.
 - **Cles et variables** : n'affiche jamais le contenu d'une cle privee et masque les variables qui ressemblent a un secret.
 - **Journal des operations** : enregistre chaque action et simulation dans `ActivityLog`, sans aucun secret. Toute sortie passe par `LogReport`, qui masque le dossier personnel.

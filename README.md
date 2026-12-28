@@ -78,6 +78,7 @@ with a link to the right page. It shows facts, without giving a grade, and does 
 | **Battery and Sleep** | Shows battery wear, cycles and temperature, and which applications keep your Mac from sleeping |
 | **Extensions and Fonts** | Lists the modules added to Finder, Safari, Quick Look or the system, and the fonts you have added, including duplicates |
 | **Spotlight** | Shows whether your disks are indexed and rebuilds the index when search misses files |
+| **Keyboard Cleaning** | Blocks the keyboard, trackpad and mouse and turns the screens black while you clean your Mac |
 
 <div align="center">
 
@@ -186,6 +187,7 @@ They are all optional.
 | Permission | Purpose |
 | --- | --- |
 | Full Disk Access | Clean application containers, read the permissions you have granted and iPhone and iPad backups |
+| Accessibility | Block the keyboard, trackpad and mouse during **Keyboard Cleaning** |
 | Automation | Let Homebrew quit an application while uninstalling it |
 | Notifications | Report an application deleted from Finder, inactive projects or a Nucleus update |
 | Desktop, Documents, Downloads | Look for large files, duplicates, Git repositories and your project dependencies there |
@@ -234,6 +236,9 @@ Nucleus deletes files: caution comes before completeness.
 - Metadata is removed from a copy: the original stays intact. Programs, archives and installers are refused, so that this tool
   cannot be used to bypass the checks of macOS.
 - A process that belongs to macOS or to another user cannot be stopped from Nucleus.
+- **Keyboard Cleaning** blocks the keys without recording them. Holding `⌘` and `esc` for 3 seconds ends it. It also ends by
+  itself after the time you choose, when your Mac is locked or when a password is requested. Touch ID and the power button
+  cannot be blocked.
 - A `Brewfile` can contain code. Nucleus rejects any line that is not a simple package declaration.
 - Updates are signed. A modified version is rejected before it is even opened.
 - The log stays on your Mac, readable only by you, and is removed after 90 days. Recognized passwords and tokens are hidden in

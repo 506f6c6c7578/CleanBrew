@@ -1,3 +1,4 @@
+import ApplicationServices
 import Foundation
 
 package struct PermissionManager: Sendable {
@@ -8,6 +9,12 @@ package struct PermissionManager: Sendable {
             layout.sharedLibrary.appending(path: "Application Support/com.apple.TCC/TCC.db").path,
             layout.trash.path,
         ]
+    }
+
+    package static var hasAccessibility: Bool { AXIsProcessTrusted() }
+
+    package static func requestAccessibility() {
+        AXIsProcessTrustedWithOptions(["AXTrustedCheckOptionPrompt": true] as CFDictionary)
     }
 
     package func hasFullDiskAccess() -> Bool {

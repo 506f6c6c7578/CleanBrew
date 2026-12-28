@@ -60,7 +60,7 @@ Without Xcode, add `SDKROOT=/Library/Developer/CommandLineTools/SDKs/MacOSX26.sd
 | --- | --- |
 | `Applications` | Installed applications, leftover files, orphaned files, compatibility and associations |
 | `Cleaning` | Caches, projects, large files, AI models, simulators, backups, Trash and history of deletions |
-| `System` | Overview, startup items, processes, crashes, battery, extensions, fonts and Spotlight |
+| `System` | Overview, startup items, processes, crashes, battery, extensions, fonts, Spotlight and keyboard cleaning |
 | `Network` | Ports and connections |
 | `Files` | Disk map, duplicates and metadata |
 | `Developer` | Git repositories, hosts file, environment, SSH keys and certificates |

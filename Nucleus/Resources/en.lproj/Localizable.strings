@@ -109,6 +109,8 @@
 "Applications sans éditeur reconnu" = "Applications without a recognized publisher";
 "Archives" = "Archives";
 "Arrêt après une erreur" = "Stopped after an error";
+"Arrêt automatique" = "Automatic stop";
+"Arrêt automatique dans %@" = "Stops automatically in %@";
 "Arrêt d'un processus" = "Stopping a Process";
 "Arrêt impossible" = "Could Not Stop";
 "Arrête un processus" = "Stops a process";
@@ -180,6 +182,7 @@
 "Aussi présente dans :\n%@" = "Also found in:\n%@";
 "Auteur" = "Author";
 "Autorisation administrateur refusée" = "Administrator authorization denied";
+"Autorisation nécessaire" = "Permission needed";
 "Autorisations" = "Permissions";
 "Autorisations illisibles" = "Permissions unreadable";
 "Autoriser l'accès complet au disque" = "Allow Full Disk Access";
@@ -193,6 +196,7 @@
 "Batterie et veille" = "Battery and Sleep";
 "Batterie usée" = "Worn battery";
 "Bilan" = "Overview";
+"Bloque le clavier, le trackpad et la souris et assombrit l'écran, le temps de nettoyer votre Mac." = "Blocks the keyboard, trackpad and mouse and darkens the screen while you clean your Mac.";
 "Branchée, sans charger" = "Plugged in, not charging";
 "Brewfile refusé" = "Brewfile Rejected";
 "Bun" = "Bun";
@@ -240,6 +244,7 @@
 "Cette suppression est définitive. Xcode pourra télécharger à nouveau cette version." = "This deletion is permanent. Xcode can download this version again.";
 "Cette version de Nucleus ne contient pas la commande" = "This version of Nucleus does not include the command";
 "Cette version sert maintenant" = "This version is now in use";
+"Ceux de votre Mac comme ceux que vous avez branchés ou connectés en Bluetooth." = "Those of your Mac and those you plugged in or connected over Bluetooth.";
 "Chaque fichier analysé est unique." = "Every scanned file is unique.";
 "Chaque rectangle occupe une surface proportionnelle à sa taille. Cliquez sur un dossier pour y entrer. Rien n'est modifié." = "The area of each rectangle is proportional to its size. Click a folder to open it. Nothing is changed.";
 "Charge" = "Charge";
@@ -255,6 +260,7 @@
 "Choisissez un paquet pour savoir ce que sa suppression entraînerait. « Libre » : aucun autre paquet n'en a besoin." = "Choose a package to see what removing it would affect. \"Free\": no other package needs it.";
 "Choisit l'application qui ouvre chaque type de fichier et répare le menu Ouvrir avec." = "Chooses which application opens each file type and repairs the Open With menu.";
 "Clair" = "Light";
+"Clavier, trackpad et souris bloqués" = "Keyboard, trackpad and mouse blocked";
 "Clé publique seule" = "Public key only";
 "Clés SSH" = "SSH Keys";
 "Clés SSH à protéger" = "SSH keys to protect";
@@ -269,6 +275,7 @@
 "Commande lancée par un outil d'Apple, contenu non vérifié" = "Command run by an Apple tool, content not verified";
 "Commandes du terminal" = "Terminal Commands";
 "Comme macOS" = "Same as macOS";
+"Commencer" = "Start";
 "Compatibilité" = "Compatibility";
 "Compilation Rust" = "Rust build";
 "Compilation Swift" = "Swift build";
@@ -311,6 +318,7 @@
 "Créer les copies" = "Make Copies";
 "Cycles" = "Cycles";
 "D'après la dernière recherche. Vous pouvez la relancer depuis la barre d'outils." = "Based on the last check. You can run it again from the toolbar.";
+"Dans Réglages Système > Confidentialité et sécurité > Accessibilité, activez Nucleus. S'il est absent de la liste, glissez-y l'icône ci-contre." = "In System Settings > Privacy & Security > Accessibility, turn on Nucleus. If it is not in the list, drag the icon shown here into it.";
 "Dans l'agent SSH" = "In SSH agent";
 "Dans la Corbeille" = "In Trash";
 "Date" = "Date";
@@ -435,6 +443,7 @@
 "Fréquent" = "Frequent";
 "Garde l'écran allumé" = "Keeps the display on";
 "Garder celui-ci" = "Keep This One";
+"Gardez ⌘ et esc enfoncées pendant %@, sans toucher d'autre touche. Un cercle montre l'avancée." = "Keep ⌘ and esc pressed for %@, without touching any other key. A circle shows the progress.";
 "Gatekeeper contrôle les applications téléchargées avant leur première ouverture." = "Gatekeeper checks downloaded applications before they are first opened.";
 "Gatekeeper est désactivé : une application téléchargée s'ouvre sans aucun contrôle." = "Gatekeeper is turned off: a downloaded application opens without any check.";
 "Gestion à distance" = "Remote management";
@@ -634,6 +643,7 @@
 "Liste les processus qui sollicitent le plus votre Mac" = "Lists the processes that use your Mac the most";
 "Liste vos clés SSH et les certificats expirés de votre Trousseau." = "Lists your SSH keys and the expired certificates in your keychain.";
 "Logiciels conçus pour les Mac Intel" = "Software built for Intel Macs";
+"Maintenir deux touches" = "Hold two keys";
 "Manuelle" = "Manual";
 "Masquer" = "Hide";
 "Masquez ce qui ne vous sert pas. Les rubriques masquées disparaissent de la barre latérale, de l'aide et de la recherche." = "Hide what you do not use. Hidden sections disappear from the sidebar, help and search.";
@@ -689,6 +699,8 @@
 "Ne s'ouvre plus" = "No longer opens";
 "Ne se lance que sur demande" = "Runs only on demand";
 "Nettoyage" = "Cleanup";
+"Nettoyage du clavier" = "Keyboard Cleaning";
+"Nettoyage impossible" = "Could Not Start Cleaning";
 "Nettoyer" = "Clean";
 "Nettoyer l'historique" = "Clean Up History";
 "Nettoyer l'historique ?" = "Clean up the history?";
@@ -796,6 +808,8 @@
 "Pas encore approuvée" = "Not approved yet";
 "Passe votre Mac en revue et liste ce qui mérite votre attention" = "Reviews your Mac and lists what deserves your attention";
 "Passe votre Mac en revue et montre ce qui mérite votre attention." = "Reviews your Mac and shows what deserves your attention.";
+"Passez un chiffon sur le clavier, le trackpad et l'écran sans rien taper ni ouvrir par accident." = "Wipe the keyboard, trackpad and screen without typing or opening anything by accident.";
+"Pendant le nettoyage" = "While You Clean";
 "Peut contenir vos données, à gérer dans %@" = "May contain your data, to be managed in %@";
 "Peut contrôler votre Mac : cliquer, saisir du texte et lire les fenêtres." = "Can control your Mac: click, type text and read windows.";
 "Peut enregistrer le son du micro." = "Can record sound from the microphone.";
@@ -822,6 +836,8 @@
 "Ports" = "Ports";
 "Position GPS" = "GPS location";
 "Pour information" = "For Information";
+"Pour terminer" = "To Finish Cleaning";
+"Pour terminer, maintenez ces deux touches pendant %@." = "To finish, hold these two keys for %@.";
 "Processeur" = "Processor";
 "Processus" = "Process";
 "Processus actifs" = "Active Processes";
@@ -847,6 +863,7 @@
 "Prépare des fichiers à partager. Vos originaux ne changent pas : Nucleus crée une copie à côté de chacun." = "Prepares files for sharing. Your originals do not change: Nucleus makes a copy next to each one.";
 "Présente les fonctionnalités, les commandes du terminal et les raccourcis." = "Presents the features, terminal commands and shortcuts.";
 "Prévue pour %@ cycles" = "Rated for %@ cycles";
+"Prêt pour le nettoyage" = "Ready to clean";
 "Publiée par Apple." = "Published by Apple.";
 "Puissance" = "Power";
 "Quand il se lance" = "When It Runs";
@@ -1031,9 +1048,11 @@
 "Time Machine n'occupe pas d'espace caché sur ce Mac." = "Time Machine does not use any hidden space on this Mac.";
 "Time Machine ne les copiera plus. Les dossiers restent sur votre Mac, et vous pourrez les inclure à nouveau ici." = "Time Machine will stop copying them. The folders stay on your Mac, and you can include them again here.";
 "Time Machine sauvegarde sur %@." = "Time Machine backs up to %@.";
+"Touch ID et bouton d'alimentation toujours actifs" = "Touch ID and power button still active";
 "Tous" = "All";
 "Tous vos dossiers personnels" = "All your personal folders";
 "Tous vos logiciels sont prévus pour Apple Silicon." = "All your software is built for Apple silicon.";
+"Tous vos écrans deviennent noirs, pour mieux voir les traces, et ne se mettent pas en veille." = "All your displays turn black, so that marks are easier to see, and do not go to sleep.";
 "Tout afficher" = "Show All";
 "Tout cocher ou tout décocher" = "Select or deselect all";
 "Tout est déjà propre." = "Everything is already clean.";
@@ -1043,6 +1062,7 @@
 "Tout le disque" = "Whole Disk";
 "Tout mettre à jour et nettoyer ?" = "Update and clean everything?";
 "Tout mettre à jour et nettoyer..." = "Update and Clean Everything...";
+"Tout se débloque après ce délai, même si vous ne faites rien." = "Everything is unblocked after this time, even if you do nothing.";
 "Tout supprimer..." = "Delete All...";
 "Tout sélectionner" = "Select all";
 "Toutes" = "All";
@@ -1061,6 +1081,7 @@
 "Un simulateur est ouvert. Fermez-le, puis réessayez." = "A simulator is open. Close it, then try again.";
 "Un élément existe déjà à l'emplacement d'origine" = "An item already exists at the original location";
 "Une adresse puis un ou plusieurs noms par ligne. Pour bloquer un site, utilisez l'adresse 0.0.0.0." = "One address then one or more names per line. To block a site, use the address 0.0.0.0.";
+"Une application réserve le clavier, sans doute pour un mot de passe. Fermez ce champ, puis recommencez." = "An application has reserved the keyboard, probably for a password. Close that field, then try again.";
 "Une fois par semaine, signale les dépendances des projets non modifiés depuis trois mois. Rien n'est supprimé sans vous." = "Once a week, reports the dependencies of projects not modified for three months. Nothing is deleted without you.";
 "Une opération est en cours" = "An operation is running";
 "Une version plus récente de ces paquets est disponible." = "A newer version of these packages is available.";
@@ -1086,6 +1107,7 @@
 "Voir quand il se lance et le contenu de son fichier" = "See when it runs and the contents of its file";
 "Voir..." = "View...";
 "Volumes" = "Volumes";
+"Vos applications restent ouvertes et vos tâches en cours continuent." = "Your applications stay open and running tasks continue.";
 "Vos données sont illisibles sans votre mot de passe." = "Your data cannot be read without your password.";
 "Vos fichiers ne sont pas modifiés. La recherche sera incomplète et votre Mac plus sollicité le temps de la reconstruction, qui peut durer plusieurs heures." = "Your files are not changed. Search will be incomplete and your Mac busier during the rebuild, which can take several hours.";
 "Vos outils savent recréer ces dossiers : les sauvegarder ralentit Time Machine et remplit son disque. Un outil qui supprime puis recrée un dossier efface aussi son exclusion." = "Your tools know how to recreate these folders: backing them up slows Time Machine down and fills its disk. A tool that deletes then recreates a folder also clears its exclusion.";
@@ -1154,6 +1176,7 @@
 "le %lld du mois" = "day %lld of the month";
 "macOS a besoin de cette ligne pour fonctionner" = "macOS needs this line to work";
 "macOS a conservé l'application précédente" = "macOS kept the previous application";
+"macOS a refusé de bloquer le clavier. Vérifiez que Nucleus est autorisé dans Réglages Système > Confidentialité et sécurité > Accessibilité." = "macOS refused to block the keyboard. Check that Nucleus is allowed in System Settings > Privacy & Security > Accessibility.";
 "macOS a refusé la modification" = "macOS refused the change";
 "macOS accorde cet accès application par application : celui de Nucleus ne s'étend pas au terminal. Sans lui, les analyses du terminal peuvent être incomplètes." = "macOS grants this access to each application separately: the one given to Nucleus does not extend to the terminal. Without it, scans run from the terminal may be incomplete.";
 "macOS bloque cette opération : donnez à Nucleus l'accès complet au disque" = "macOS is blocking this operation: give Nucleus Full Disk Access";
@@ -1175,6 +1198,7 @@
 "macOS ne connaît pas ce type de fichier" = "macOS does not know this file type";
 "macOS ne donne pas cette mesure pour ce processus" = "macOS does not provide this measurement for this process";
 "macOS ne laisse plus aucune application lire cette liste. Consultez-la dans les Réglages Système." = "macOS no longer lets any application read this list. View it in System Settings.";
+"macOS ne permet pas de les bloquer. Si un appui verrouille votre Mac, le nettoyage s'arrête pour vous laisser ouvrir votre session." = "macOS does not allow blocking them. If a press locks your Mac, cleaning stops so that you can log back in.";
 "macOS protège les données des applications. Cette autorisation permet de les mesurer et de les nettoyer." = "macOS protects application data. This permission lets Nucleus measure and clean it.";
 "macOS relira la liste de vos applications pour retirer les doublons et les apps disparues. Vos choix sont conservés." = "macOS will read the list of your applications again to remove duplicates and apps that are gone. Your choices are kept.";
 "mises à jour Homebrew" = "Homebrew updates";
@@ -1213,6 +1237,7 @@
 "Échec" = "Failed";
 "Échec : %@ (%@)" = "Failed: %@ (%@)";
 "Économiseur d'écran" = "Screen Saver";
+"Écrans noirs" = "Black screens";
 "Écriture disque" = "Disk writes";
 "Élément exclu dans les réglages" = "Item excluded in Settings";
 "Élément partagé ou sensible protégé" = "Shared or sensitive item, protected";

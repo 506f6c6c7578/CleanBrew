@@ -88,6 +88,7 @@ struct MainView: View {
         case .battery: BatteryView()
         case .extensions: ExtensionsAndFontsView()
         case .spotlight: SpotlightView()
+        case .keyboardCleaning: KeyboardCleaningView()
         case .packages: HomebrewContainer { PackagesView() }
         case .dependencies: HomebrewContainer { DependenciesView() }
         case .services: HomebrewContainer { ServicesAndTapsView() }

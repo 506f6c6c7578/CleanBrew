@@ -78,6 +78,7 @@ attention, avec un lien vers la bonne page. Il montre des faits, sans donner de 
 | **Batterie et veille** | Montre l'usure, les cycles et la température de la batterie, et les applications qui empêchent la mise en veille |
 | **Extensions et polices** | Liste les modules ajoutés au Finder, à Safari, à Coup d'œil ou au système, et les polices que vous avez ajoutées, doublons compris |
 | **Spotlight** | Montre si vos disques sont indexés et reconstruit l'index quand la recherche oublie des fichiers |
+| **Nettoyage du clavier** | Bloque le clavier, le trackpad et la souris et rend les écrans noirs, le temps de nettoyer votre Mac |
 
 <div align="center">
 
@@ -187,6 +188,7 @@ Elles sont toutes facultatives.
 | Autorisation | Utilité |
 | --- | --- |
 | Accès complet au disque | Nettoyer les conteneurs d'applications, lire les autorisations accordées et les sauvegardes d'iPhone et d'iPad |
+| Accessibilité | Bloquer le clavier, le trackpad et la souris pendant le **Nettoyage du clavier** |
 | Automatisation | Laisser Homebrew fermer une application pendant sa désinstallation |
 | Notifications | Signaler une application supprimée depuis le Finder, des projets inactifs ou une mise à jour de Nucleus |
 | Bureau, Documents, Téléchargements | Y chercher les gros fichiers, les doublons, les dépôts Git et les dépendances de vos projets |
@@ -240,6 +242,9 @@ Nucleus supprime des fichiers : la prudence passe avant l'exhaustivité.
 - Les métadonnées sont retirées d'une copie : l'original reste intact. Les programmes, les archives et les installateurs sont
   refusés, pour que cet outil ne serve pas à contourner les contrôles de macOS.
 - Un processus de macOS ou d'un autre utilisateur ne peut pas être arrêté depuis Nucleus.
+- **Nettoyage du clavier** bloque les touches sans les enregistrer. Maintenir `⌘` et `esc` pendant 3 secondes y met fin. Il
+  s'arrête aussi de lui-même après la durée choisie, quand votre Mac est verrouillé ou quand un mot de passe est demandé.
+  Touch ID et le bouton d'alimentation ne peuvent pas être bloqués.
 - Un `Brewfile` peut contenir du code. Nucleus refuse toute ligne qui n'est pas une simple déclaration de paquet.
 - Les mises à jour sont signées. Une version modifiée est refusée avant même d'être ouverte.
 - Le journal reste sur votre Mac, lisible par vous seul, et s'efface après 90 jours. Les mots de passe et les jetons reconnus y

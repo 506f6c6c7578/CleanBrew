@@ -17,6 +17,7 @@ enum AppSection: String, CaseIterable, Identifiable {
     case battery
     case extensions
     case spotlight
+    case keyboardCleaning
     case packages
     case dependencies
     case services
@@ -54,6 +55,7 @@ enum AppSection: String, CaseIterable, Identifiable {
         case .battery: "Batterie et veille"
         case .extensions: "Extensions et polices"
         case .spotlight: "Spotlight"
+        case .keyboardCleaning: "Nettoyage du clavier"
         case .packages: "Paquets et casks"
         case .dependencies: "Dépendances"
         case .services: "Services et dépôts"
@@ -91,6 +93,7 @@ enum AppSection: String, CaseIterable, Identifiable {
         case .battery: "battery.75percent"
         case .extensions: "puzzlepiece.extension"
         case .spotlight: "sparkle.magnifyingglass"
+        case .keyboardCleaning: "keyboard"
         case .packages: "shippingbox"
         case .dependencies: "point.3.connected.trianglepath.dotted"
         case .services: "gearshape.2"
@@ -128,6 +131,7 @@ enum AppSection: String, CaseIterable, Identifiable {
         case .battery: "Affiche l'usure et la charge de la batterie, et ce qui empêche votre Mac de se mettre en veille."
         case .extensions: "Liste les modules ajoutés au Finder, à Safari ou au système, et les polices que vous avez ajoutées."
         case .spotlight: "Reconstruit l'index d'un disque quand la recherche de macOS oublie des fichiers."
+        case .keyboardCleaning: "Bloque le clavier, le trackpad et la souris et assombrit l'écran, le temps de nettoyer votre Mac."
         case .packages: "Installe, met à jour et désinstalle les paquets Homebrew."
         case .dependencies: "Montre pourquoi un paquet est installé et ce qui en a besoin."
         case .services: "Démarre et arrête les services Homebrew, ajoute et retire des dépôts tiers."
@@ -179,7 +183,7 @@ enum AppSectionGroup: String, CaseIterable, Identifiable {
         switch self {
         case .applications: [.uninstaller, .orphans, .compatibility, .associations]
         case .storage: [.storage, .diskMap, .duplicates, .backups]
-        case .system: [.launchItems, .processes, .crashes, .network, .battery, .extensions, .spotlight]
+        case .system: [.launchItems, .processes, .crashes, .network, .battery, .extensions, .spotlight, .keyboardCleaning]
         case .homebrew: [.packages, .dependencies, .services, .profiles]
         case .developer: [.repositories, .environment, .hosts, .keys]
         case .security: [.protection, .privacy, .integrity, .metadata, .activity]

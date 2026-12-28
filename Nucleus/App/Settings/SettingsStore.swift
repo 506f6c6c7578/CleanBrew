@@ -11,6 +11,7 @@ final class SettingsStore {
         static let remindsProjects = "remindsProjects"
         static let lastProjectReminder = "lastProjectReminder"
         static let storageTab = "storageTab"
+        static let keyboardCleaningLimit = "keyboardCleaningLimit"
         static let theme = "theme"
         static let opensReducedAtLogin = "opensReducedAtLogin"
         static let hiddenSections = "hiddenSections"
@@ -23,6 +24,9 @@ final class SettingsStore {
     var remindsProjects: Bool { didSet { defaults.set(remindsProjects, forKey: Key.remindsProjects) } }
     var lastProjectReminder: Date? { didSet { defaults.set(lastProjectReminder, forKey: Key.lastProjectReminder) } }
     var storageTab: StorageTab { didSet { defaults.set(storageTab.rawValue, forKey: Key.storageTab) } }
+    var keyboardCleaningLimit: KeyboardCleaningLimit {
+        didSet { defaults.set(keyboardCleaningLimit.rawValue, forKey: Key.keyboardCleaningLimit) }
+    }
     var opensReducedAtLogin: Bool { didSet { defaults.set(opensReducedAtLogin, forKey: Key.opensReducedAtLogin) } }
     var theme: AppTheme {
         didSet {
@@ -61,6 +65,7 @@ final class SettingsStore {
         remindsProjects = defaults.bool(forKey: Key.remindsProjects)
         lastProjectReminder = defaults.object(forKey: Key.lastProjectReminder) as? Date
         storageTab = defaults.string(forKey: Key.storageTab).flatMap(StorageTab.init) ?? .applications
+        keyboardCleaningLimit = KeyboardCleaningLimit(rawValue: defaults.integer(forKey: Key.keyboardCleaningLimit)) ?? .fiveMinutes
         opensReducedAtLogin = defaults.bool(forKey: Key.opensReducedAtLogin)
         theme = defaults.string(forKey: Key.theme).flatMap(AppTheme.init) ?? .system
         hiddenSections = Set((defaults.stringArray(forKey: Key.hiddenSections) ?? []).compactMap(AppSection.init).filter(\.canBeHidden))
