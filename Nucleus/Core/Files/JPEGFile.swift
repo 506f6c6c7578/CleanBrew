@@ -20,7 +20,7 @@ struct JPEGFile {
 
     let contents: Data
 
-    func mainImage() -> Data? {
+    func mainImage(keepsExif: Bool = true) -> Data? {
         contents.withUnsafeBytes { bytes in
             guard bytes.count > 4, bytes[0] == Marker.prefix, bytes[1] == Marker.start else { return nil }
             var result = Data(bytes[..<2])
@@ -36,7 +36,7 @@ struct JPEGFile {
                 var end = position + length
                 guard length >= 2, end <= bytes.count else { return nil }
                 if marker == Marker.scan { end = Self.scanEnd(in: bytes, from: end) }
-                if Self.isNeeded(marker, UnsafeRawBufferPointer(rebasing: bytes[payload ..< position + length])) {
+                if marker != Marker.exif || keepsExif, Self.isNeeded(marker, UnsafeRawBufferPointer(rebasing: bytes[payload ..< position + length])) {
                     result.append(contentsOf: [Marker.prefix, marker])
                     result.append(contentsOf: bytes[position ..< end])
                 }

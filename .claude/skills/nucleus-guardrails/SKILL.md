@@ -32,7 +32,7 @@ description: Garde-fous de securite, architecture Swift 6, Design System Pollux 
 - **PATH** : passe par `PathRepairService` : une seule ligne simple, un seul dossier introuvable ou en double, puis verification du `PATH` et retour en arriere si le reste a change.
 - **Processus** : passe par `ProcessStopService`, apres confirmation. Les processus de macOS et des autres utilisateurs sont proteges.
 - **Nettoyage du clavier** : passe uniquement par `InputBlocker`, toujours avec une limite de temps, le geste `UnlockGesture` et l'arret au verrouillage de la session. Ne garde et ne journalise jamais les touches recues.
-- **Metadonnees** : cree une copie, ne touche jamais a l'original et refuse les programmes, archives et installateurs.
+- **Metadonnees** : cree une copie, ne touche jamais a l'original et refuse les programmes, archives et installateurs. Les PDF passent par `PDFSanitizer`, qui refuse ceux qui sont signes, chiffres ou inattendus. Un contenu non examine ne s'affiche jamais comme propre.
 - **Cles et variables** : n'affiche jamais le contenu d'une cle privee et masque les variables qui ressemblent a un secret.
 - **Diagnostic a partager** : passe par `DiagnosticReport`, sans aucun nom d'application, de fichier, de disque ou de certificat, et affiche en entier avant l'export.
 - **Mode simulation** : une action qui modifie le Mac est simulee, ou son bouton est desactive.

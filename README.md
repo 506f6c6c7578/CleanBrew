@@ -143,7 +143,7 @@ does not change anything. You can ignore a finding: it comes back if it gets wor
 | **Mac Protection** | Checks FileVault, SIP, Gatekeeper, the firewall, updates and the other macOS protections, with a link to the setting and to the explanation from Apple |
 | **Privacy** | Shows which applications can access the disk, the screen or the keyboard |
 | **Signatures** | Identifies the developer of each application, checks that its files have not been modified and brings together its signature, origin and permissions in one sheet |
-| **Metadata** | Makes copies of your photos and files without GPS location, device or author, before you share them |
+| **Metadata** | Makes copies of your photos and PDFs without GPS location, device, author, title or dates, before you share them. For videos, sounds and text files, only removes the attributes added by macOS |
 | **History and Quarantine** | Restores what Nucleus moved to the Trash, undoes its system changes, keeps a complete log of its operations and shows where downloaded files came from |
 
 ### Every day
@@ -257,7 +257,8 @@ Nucleus deletes files: caution comes before completeness.
 - Git repositories are read without contacting any server. A repository that runs its own commands is not scanned.
 - Excluding a folder from backups only adds a mark that Time Machine can read. You can remove it in the same place.
 - Metadata is removed from a copy: the original stays intact. Programs, archives and installers are refused, so that this tool
-  cannot be used to bypass the checks of macOS.
+  cannot be used to bypass the checks of macOS. The copy of a PDF is read again before it is kept. A PDF that is signed,
+  encrypted or whose structure is not recognized is refused.
 - A process that belongs to macOS or to another user cannot be stopped from Nucleus.
 - **Keyboard Cleaning** blocks the keys without recording them. Holding `⌘` and `esc` for 3 seconds ends it. It also ends by
   itself after the time you choose, when your Mac is locked or when a password is requested. Touch ID and the power button

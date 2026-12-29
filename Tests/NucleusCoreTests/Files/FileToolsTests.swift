@@ -171,7 +171,7 @@ import UniformTypeIdentifiers
         let before = try Data(contentsOf: photo)
         let cleaner = MetadataCleaner()
         let report = try cleaner.inspect(photo)
-        #expect(report.isImage)
+        #expect(report.isContentExamined)
         #expect(report.findings.contains(.location))
         #expect(report.findings.contains(.date))
         #expect(report.findings.contains(.device))

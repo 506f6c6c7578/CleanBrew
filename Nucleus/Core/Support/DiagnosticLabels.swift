@@ -83,9 +83,12 @@ extension MetadataReport.Finding {
     package var label: LocalizedStringResource {
         switch self {
         case .location: "Position GPS"
-        case .date: "Date de prise de vue"
+        case .date: "Dates"
         case .device: "Appareil"
+        case .software: "Logiciel"
         case .author: "Auteur"
+        case .description: "Titre ou description"
+        case .previousVersions: "Versions précédentes"
         case .other: "Autres détails"
         }
     }

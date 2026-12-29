@@ -143,7 +143,7 @@ vérifier et ne modifie rien. Vous pouvez ignorer un point : il revient s'il s'a
 | **Protection du Mac** | Vérifie FileVault, SIP, Gatekeeper, le coupe-feu, les mises à jour et les autres protections de macOS, avec un lien vers le réglage et vers l'explication d'Apple |
 | **Confidentialité** | Montre quelles applications ont accès au disque, à l'écran ou au clavier |
 | **Signatures** | Identifie l'éditeur de chaque application, vérifie que ses fichiers n'ont pas été modifiés et réunit sa signature, son origine et ses autorisations dans une fiche |
-| **Métadonnées** | Crée des copies de vos photos et fichiers sans position GPS, appareil ni auteur, avant un partage |
+| **Métadonnées** | Crée des copies de vos photos et de vos PDF sans position GPS, appareil, auteur, titre ni dates, avant un partage. Pour les vidéos, les sons et les textes, retire seulement les attributs ajoutés par macOS |
 | **Historique et quarantaine** | Restaure ce que Nucleus a mis à la Corbeille, annule ses modifications système, garde le journal complet de ses opérations et montre l'origine des fichiers téléchargés |
 
 ### Au quotidien
@@ -264,7 +264,8 @@ Nucleus supprime des fichiers : la prudence passe avant l'exhaustivité.
 - Exclure un dossier des sauvegardes ajoute seulement une marque que Time Machine sait lire. Vous pouvez la retirer au même
   endroit.
 - Les métadonnées sont retirées d'une copie : l'original reste intact. Les programmes, les archives et les installateurs sont
-  refusés, pour que cet outil ne serve pas à contourner les contrôles de macOS.
+  refusés, pour que cet outil ne serve pas à contourner les contrôles de macOS. La copie d'un PDF est relue avant d'être gardée.
+  Un PDF signé, chiffré ou dont la structure n'est pas reconnue est refusé.
 - Un processus de macOS ou d'un autre utilisateur ne peut pas être arrêté depuis Nucleus.
 - **Nettoyage du clavier** bloque les touches sans les enregistrer. Maintenir `⌘` et `esc` pendant 3 secondes y met fin. Il
   s'arrête aussi de lui-même après la durée choisie, quand votre Mac est verrouillé ou quand un mot de passe est demandé.

@@ -249,6 +249,8 @@
 "Ce dossier ne peut pas être lu" = "This folder cannot be read";
 "Ce fichier contient des conditions : Nucleus ne les modifie pas." = "This file contains conditions: Nucleus does not change them.";
 "Ce fichier est trop volumineux pour être un Brewfile" = "This file is too large to be a Brewfile";
+"Ce PDF est chiffré : ses métadonnées ne peuvent pas être retirées sans son mot de passe" = "This PDF is encrypted: its metadata cannot be removed without its password";
+"Ce PDF est signé : retirer ses métadonnées annulerait sa signature" = "This PDF is signed: removing its metadata would invalidate its signature";
 "Ce processus appartient à macOS" = "This process belongs to macOS";
 "Ce processus appartient à un autre utilisateur" = "This process belongs to another user";
 "Ce processus est Nucleus" = "This process is Nucleus";
@@ -328,7 +330,7 @@
 "Consultez les nouveautés avant de l'installer." = "See what's new before installing it.";
 "Conteneurs" = "Containers";
 "Contenu du fichier" = "File Contents";
-"Contenu non modifié" = "Contents unchanged";
+"Contenu non examiné" = "Contents not examined";
 "Contient des environnements" = "Contains environments";
 "Continuer l'opération" = "Continue the operation";
 "Contrôle des applications" = "Application checks";
@@ -354,12 +356,12 @@
 "Créer les copies" = "Make Copies";
 "Cycles" = "Cycles";
 "D'après la dernière recherche. Vous pouvez la relancer depuis la barre d'outils." = "Based on the last check. You can run it again from the toolbar.";
+"Dates" = "Dates";
 "DNS" = "DNS";
 "Dans Réglages Système > Confidentialité et sécurité > Accessibilité, activez Nucleus. S'il est absent de la liste, glissez-y l'icône ci-contre." = "In System Settings > Privacy & Security > Accessibility, turn on Nucleus. If it is not in the list, drag the icon shown here into it.";
 "Dans l'agent SSH" = "In SSH agent";
 "Dans la Corbeille" = "In Trash";
 "Date" = "Date";
-"Date de prise de vue" = "Date taken";
 "Demande de reconstruction..." = "Requesting the rebuild...";
 "Dernière lecture à %@. Nucleus lit l'état de votre Mac sans rien modifier." = "Last read at %@. Nucleus reads the state of your Mac without changing anything.";
 "Dernière recherche : %@" = "Last check: %@";
@@ -615,6 +617,7 @@
 "La sauvegarde est introuvable ou a été modifiée" = "The backup cannot be found or was changed";
 "La signature de la mise à jour est invalide. Par sécurité, rien n'a été installé." = "The signature of the update is invalid. For your safety, nothing was installed.";
 "La signature prouve qui a publié l'app. « Vérifier » relit aussi tous ses fichiers pour détecter une modification." = "The signature proves who published the app. \"Check\" also reads all its files to detect any modification.";
+"La structure de ce PDF n'est pas reconnue : aucune copie ne sera créée" = "The structure of this PDF is not recognized: no copy will be made";
 "Laisser Homebrew supprimer les fichiers résiduels" = "Let Homebrew delete the leftover files";
 "Lance un programme de l'application" = "Launches one of its programs";
 "Lancer brew cleanup --prune=all" = "Run brew cleanup --prune=all";
@@ -726,6 +729,7 @@
 "Liste les ports en écoute et leur processus" = "Lists listening ports and their process";
 "Liste les processus qui sollicitent le plus votre Mac" = "Lists the processes that use your Mac the most";
 "Liste vos clés SSH et les certificats expirés de votre Trousseau." = "Lists your SSH keys and the expired certificates in your keychain.";
+"Logiciel" = "Software";
 "Logiciels conçus pour les Mac Intel" = "Software built for Intel Macs";
 "Maintenir deux touches" = "Hold two keys";
 "Manuelle" = "Manual";
@@ -900,6 +904,7 @@
 "Ouvrir le réglage..." = "Open Setting...";
 "Ouvrir les réglages" = "Open System Settings";
 "PATH" = "PATH";
+"Photos JPEG, PNG, HEIC et TIFF : position GPS, dates, appareil et auteur. PDF : titre, auteur, dates, logiciel et versions précédentes. Vidéos, sons et textes : seulement les attributs ajoutés par macOS, comme l'adresse de téléchargement." = "JPEG, PNG, HEIC and TIFF photos: GPS location, dates, device and author. PDFs: title, author, dates, software and previous versions. Videos, sounds and text files: only the attributes added by macOS, such as the download address.";
 "PID" = "PID";
 "Page précédente" = "Previous Page";
 "Page précédente (⌘[)" = "Previous page (⌘[)";
@@ -925,7 +930,6 @@
 "Peut lire vos fichiers, vos messages et les données des autres applications." = "Can read your files, your messages and the data of other applications.";
 "Peut utiliser la caméra." = "Can use the camera.";
 "Peut voir tout ce qui s'affiche à l'écran." = "Can see everything displayed on the screen.";
-"Photos JPEG, PNG, HEIC et TIFF : position GPS, dates, appareil et auteur. Vidéos, sons, PDF et textes : seulement les attributs ajoutés par macOS, comme l'adresse de téléchargement." = "JPEG, PNG, HEIC and TIFF photos: GPS location, dates, device and author. Videos, sounds, PDFs and text files: only the attributes added by macOS, such as the download address.";
 "Planifié" = "Scheduled";
 "Plantages" = "Crashes";
 "Plantages notés par macOS, qui efface lui-même les plus anciens. Si une application revient souvent, mettez-la à jour ou réinstallez-la." = "Crashes recorded by macOS, which deletes the oldest ones by itself. If an application comes up often, update or reinstall it.";
@@ -1077,6 +1081,7 @@
 "Résume l'espace disque, les caches et Homebrew" = "Summarizes disk space, caches and Homebrew";
 "Résume l'inventaire Homebrew" = "Summarizes the Homebrew inventory";
 "Résumé" = "Summary";
+"Seuls les attributs ajoutés par macOS sont retirés. Le contenu peut encore indiquer un auteur, une date ou un lieu." = "Only the attributes added by macOS are removed. The contents may still show an author, a date or a place.";
 "SIP est désactivé, en partie ou en totalité. Réactivez-le depuis le mode de récupération avec la commande csrutil enable." = "SIP is turned off, partly or completely. Turn it back on from Recovery mode with the csrutil enable command.";
 "Safari" = "Safari";
 "Sans dépôt distant" = "No Remote";
@@ -1178,6 +1183,7 @@
 "Time Machine n'occupe pas d'espace caché sur ce Mac." = "Time Machine does not use any hidden space on this Mac.";
 "Time Machine ne les copiera plus. Les dossiers restent sur votre Mac, et vous pourrez les inclure à nouveau ici." = "Time Machine will stop copying them. The folders stay on your Mac, and you can include them again here.";
 "Time Machine sauvegarde sur %@." = "Time Machine backs up to %@.";
+"Titre ou description" = "Title or description";
 "Touch ID et bouton d'alimentation toujours actifs" = "Touch ID and power button still active";
 "Tous vos dossiers personnels" = "All your personal folders";
 "Tous vos logiciels sont prévus pour Apple Silicon." = "All your software is built for Apple silicon.";
@@ -1222,6 +1228,7 @@
 "Usage : %@ <commande>" = "Usage: %@ <command>";
 "Utilisé" = "Used";
 "Utilisé par" = "Used By";
+"Versions précédentes" = "Previous versions";
 "VPN" = "VPN";
 "Valide" = "Valid";
 "Variables" = "Variables";

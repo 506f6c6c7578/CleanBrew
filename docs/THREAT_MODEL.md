@@ -33,6 +33,8 @@ command. Report a vulnerability as described in [SECURITY.md](../SECURITY.md).
 | A `Brewfile` contains code | Only simple package declarations are accepted | The packages themselves are trusted by the user |
 | A command hangs or floods its output | Read commands have a time limit, and captured output is capped | Homebrew and cleaning commands have no time limit, but can be followed or cancelled |
 | A container name, a domain or a file sent by Finder is crafted | Containers are read by their hexadecimal identifier, a domain must have a strict form, and files from Finder go through the same checks as in the window. Container output is capped | None known |
+| A crafted PDF is given to **Metadata** | It is read from a private copy, with limits on depth and decompressed size. Anything unexpected is refused, and the result is checked before it is kept | ImageIO and Core Graphics, from macOS, also read the file |
+| Metadata remains in a cleaned copy | Only the objects used by the document are written. The copy is examined again and dropped if anything is found | Visible text, attachments and photos other than JPEG inside a PDF are not cleaned |
 | A secret reaches the log or an export | Known formats are masked before writing, and in the messages of containers. The diagnostic report only contains states and titles | An unknown format may not be recognized: read an export before sharing it |
 | Private keys are exposed | Only the type, size and fingerprint are shown | None known |
 | Another process uses the permissions of Nucleus | Hardened runtime, and no service left running in the background with administrator rights | Library validation is disabled so that Sparkle can load without a Developer ID |

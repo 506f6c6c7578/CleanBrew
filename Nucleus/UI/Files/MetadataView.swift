@@ -106,7 +106,7 @@ struct MetadataView: View {
             EmptyStateView(
                 title: "Glissez des fichiers ici",
                 symbol: AppSection.metadata.symbol,
-                message: "Photos JPEG, PNG, HEIC et TIFF : position GPS, dates, appareil et auteur. Vidéos, sons, PDF et textes : seulement les attributs ajoutés par macOS, comme l'adresse de téléchargement."
+                message: "Photos JPEG, PNG, HEIC et TIFF : position GPS, dates, appareil et auteur. PDF : titre, auteur, dates, logiciel et versions précédentes. Vidéos, sons et textes : seulement les attributs ajoutés par macOS, comme l'adresse de téléchargement."
             )
         } else {
             List(model.reports, rowContent: row).listStyle(.inset)
@@ -140,13 +140,16 @@ struct MetadataView: View {
                         Badge(text: "\(report.attributes.count) attributs macOS", color: .secondary).help(report.attributes.joined(separator: "\n"))
                     }
                     if report.isClean { Badge(text: "Rien à retirer", color: .safe) }
-                    if !report.isImage { Text("Contenu non modifié").font(.caption).foregroundStyle(.secondary) }
+                    if !report.isContentExamined {
+                        Badge(text: "Contenu non examiné", color: .caution)
+                            .help("Seuls les attributs ajoutés par macOS sont retirés. Le contenu peut encore indiquer un auteur, une date ou un lieu.")
+                    }
                 }
             }
             .lineLimit(1)
             Spacer(minLength: 8)
             if let copy = model.copies[report.id] {
-                Label("Copie créée", systemImage: "checkmark.circle.fill").foregroundStyle(.safe)
+                Label("Copie créée", systemImage: "checkmark.circle.fill").foregroundStyle(report.isContentExamined ? .safe : .secondary)
                 FinderButton(url: copy).controlSize(.small)
             }
         }

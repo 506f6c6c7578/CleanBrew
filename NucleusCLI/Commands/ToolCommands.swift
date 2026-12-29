@@ -259,6 +259,7 @@ struct ToolCommands {
         let cleaner = MetadataCleaner()
         let report = try cleaner.inspect(file)
         let removed = report.findings.map { String(localized: $0.label) } + report.attributes
+            + (report.isContentExamined ? [] : [String(localized: "Contenu non examiné")])
         let copy = isSimulation ? cleaner.plannedCopy(of: file) : try cleaner.makeCleanCopy(of: file)
         Terminal.printColumns(copy.path, removed.joined(separator: ", "))
         return copy
