@@ -44,6 +44,8 @@ package enum BackupExclusionError: DescribedError, Sendable {
 package struct BackupExclusionService: Sendable {
     private static let tmutil = URL(filePath: "/usr/bin/tmutil")
     private static let batchSize = 200
+    private static let maximumAttempts = 4
+    private static let settlingDelay = Duration.milliseconds(50)
 
     private let runner: any CommandRunning
 
@@ -63,14 +65,18 @@ package struct BackupExclusionService: Sendable {
         .sorted { $0.size > $1.size }
     }
 
-    package func setExcluded(_ isExcluded: Bool, _ folder: BackupFolder, safety: SafetyGuard) throws {
+    package func setExcluded(_ isExcluded: Bool, _ folder: BackupFolder, safety: SafetyGuard) async throws {
         guard folder.status != .excludedByMacOS else { throw BackupExclusionError.managedByMacOS }
         try safety.validate(folder.file)
         var url = folder.file.url
         var values = URLResourceValues()
         values.isExcludedFromBackup = isExcluded
-        try url.setResourceValues(values)
-        guard Self.isMarked(url) == isExcluded else { throw BackupExclusionError.notChanged }
+        for _ in 0 ..< Self.maximumAttempts {
+            try url.setResourceValues(values)
+            try await Task.sleep(for: Self.settlingDelay)
+            if Self.isMarked(url) == isExcluded { return }
+        }
+        throw BackupExclusionError.notChanged
     }
 
     static func parse(_ data: Data) -> Set<String>? {
@@ -96,7 +102,7 @@ package struct BackupExclusionService: Sendable {
         var excluded: Set<String> = []
         for start in stride(from: 0, to: paths.count, by: Self.batchSize) {
             let batch = paths[start ..< min(start + Self.batchSize, paths.count)]
-            let result = try await runner.run(Command(executable: Self.tmutil, arguments: ["isexcluded", "-X"] + batch))
+            let result = try await runner.run(Command(executable: Self.tmutil, arguments: ["isexcluded", "-X"] + batch, timeout: .seconds(60)))
             guard result.status == 0, let found = Self.parse(result.output) else { throw BackupExclusionError.unavailable }
             excluded.formUnion(found)
         }

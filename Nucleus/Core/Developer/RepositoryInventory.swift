@@ -136,7 +136,8 @@ package struct RepositoryInventory: Sendable {
         let command = Command(
             executable: executable,
             arguments: Self.isolation + ["-C", url.path] + arguments,
-            environment: ["HOME": safety.layout.home.path, "GIT_TERMINAL_PROMPT": "0", "GIT_NO_LAZY_FETCH": "1"]
+            environment: ["HOME": safety.layout.home.path, "GIT_TERMINAL_PROMPT": "0", "GIT_NO_LAZY_FETCH": "1"],
+            timeout: .seconds(60)
         )
         guard let result = try? await runner.run(command), result.status == 0 else { return nil }
         return result.outputText

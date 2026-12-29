@@ -102,13 +102,13 @@ package struct SSHKeyInspector: Sendable {
     }
 
     private func description(of url: URL) async -> Description? {
-        let command = Command(executable: Self.keygen, arguments: ["-l", "-f", url.path])
+        let command = Command(executable: Self.keygen, arguments: ["-l", "-f", url.path], timeout: .seconds(10))
         return (try? await runner.run(command)).flatMap { Self.parse($0.outputText).first }
     }
 
     private func agentFingerprints() async -> Set<String> {
         guard let socket = ProcessInfo.processInfo.environment[Self.agentVariable] else { return [] }
-        let command = Command(executable: Self.agentClient, arguments: ["-l"], environment: [Self.agentVariable: socket])
+        let command = Command(executable: Self.agentClient, arguments: ["-l"], environment: [Self.agentVariable: socket], timeout: .seconds(10))
         let output = (try? await runner.run(command))?.outputText ?? ""
         return Set(Self.parse(output).map(\.fingerprint))
     }

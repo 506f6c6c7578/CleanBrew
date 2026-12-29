@@ -89,11 +89,16 @@ struct FilterTiles: View {
 struct CardSection<Item: Identifiable, Row: View>: View {
     let title: LocalizedStringResource
     let items: [Item]
+    var showAll: (() -> Void)?
     @ViewBuilder let row: (Item) -> Row
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(title).font(.headline)
+            HStack {
+                Text(title).font(.headline)
+                Spacer(minLength: 8)
+                if let showAll { Button("Tout afficher", action: showAll).controlSize(.small) }
+            }
             VStack(spacing: 0) {
                 ForEach(items) { item in
                     VStack(spacing: 0) {
@@ -112,6 +117,7 @@ struct CardRow<Trailing: View>: View {
     let color: Color
     let title: String
     let detail: String
+    var detailLimit: Int?
     @ViewBuilder let trailing: Trailing
 
     var body: some View {
@@ -119,7 +125,12 @@ struct CardRow<Trailing: View>: View {
             SymbolTile(symbol: symbol, color: color)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).fontWeight(.medium)
-                Text(detail).font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                Text(detail)
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .lineLimit(detailLimit)
+                    .truncationMode(.middle)
             }
             Spacer(minLength: 8)
             trailing

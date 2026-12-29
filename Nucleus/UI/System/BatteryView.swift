@@ -1,4 +1,3 @@
-import Charts
 import NucleusCore
 import SwiftUI
 
@@ -78,14 +77,19 @@ private struct BatteryTiles: View {
 }
 
 private struct HealthHistory: View {
-    @State private var selectedDate: Date?
     let samples: [BatterySample]
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Évolution de la capacité").font(.headline)
             if samples.count > 1 {
-                chart
+                HistoryChart(
+                    points: samples.map { HistoryChart.Point(date: $0.date, value: $0.health) },
+                    domain: lowerBound ... 1,
+                    label: "Capacité restante",
+                    axisFormat: { $0.formatted(.percent.precision(.fractionLength(0))) },
+                    valueFormat: { $0.formatted(.percent.precision(.fractionLength(1))) }
+                )
             } else {
                 Text("Nucleus note la capacité une fois par jour, quand il est ouvert. La courbe apparaîtra dès le deuxième relevé.")
                     .font(.callout)
@@ -94,51 +98,9 @@ private struct HealthHistory: View {
         }
     }
 
-    private var chart: some View {
-        Chart {
-            ForEach(samples) { sample in
-                LineMark(x: .value(Self.dateLabel, sample.date), y: .value(Self.capacityLabel, sample.health))
-                    .lineStyle(StrokeStyle(lineWidth: 2))
-                    .foregroundStyle(.brandSoft)
-            }
-            if let selected {
-                RuleMark(x: .value(Self.dateLabel, selected.date))
-                    .foregroundStyle(.secondary.opacity(0.4))
-                    .annotation(position: .top, overflowResolution: .init(x: .fit(to: .chart), y: .disabled)) { annotation(for: selected) }
-                PointMark(x: .value(Self.dateLabel, selected.date), y: .value(Self.capacityLabel, selected.health))
-                    .symbolSize(70)
-                    .foregroundStyle(.brandSoft)
-            }
-        }
-        .chartXSelection(value: $selectedDate)
-        .chartYScale(domain: lowerBound ... 1)
-        .chartYAxis { AxisMarks(format: FloatingPointFormatStyle<Double>.Percent.percent.precision(.fractionLength(0))) }
-        .frame(height: 190)
-        .padding(.top, 28)
-    }
-
-    private static let dateLabel = String(localized: "Date")
-    private static let capacityLabel = String(localized: "Capacité restante")
-
-    private var selected: BatterySample? {
-        selectedDate.flatMap { date in
-            samples.min { abs($0.date.timeIntervalSince(date)) < abs($1.date.timeIntervalSince(date)) }
-        }
-    }
-
     private var lowerBound: Double {
         let minimum = samples.map(\.health).min() ?? 0
         return max(0, (minimum * 10 - 0.5).rounded(.down) / 10)
-    }
-
-    private func annotation(for sample: BatterySample) -> some View {
-        let values = [sample.date.formatted(date: .abbreviated, time: .omitted), sample.health.formatted(.percent.precision(.fractionLength(1)))]
-        return Text(values.joined(separator: " · "))
-            .font(.caption)
-            .monospacedDigit()
-            .padding(.horizontal, 8)
-            .padding(.vertical, 4)
-            .card(cornerRadius: 6)
     }
 }
 

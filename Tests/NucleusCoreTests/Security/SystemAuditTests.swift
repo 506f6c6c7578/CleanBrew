@@ -113,6 +113,27 @@ import Testing
         #expect(audit.hiddenPermissions == [.camera, .microphone])
     }
 
+    @Test func gathersWhatIsKnownAboutAnApplication() async throws {
+        let sandbox = try Sandbox()
+        let identity = try sandbox.makeApp("Acme", identifier: "com.acme.app")
+        let app = InstalledApp(identity: identity, version: "1", isFromAppStore: false, lastUsed: nil)
+        let runtime = StubRuntime(installed: ["com.acme.app": [identity.bundleURL], "com.autre.app": [URL(filePath: "/Applications/Autre.app")]])
+        let privacy = PrivacyAuditService(layout: sandbox.layout, runtime: runtime)
+        let hidden = await ApplicationTrust.inspect(app, privacy: privacy)
+        #expect(hidden.permissions == nil)
+        #expect(hidden.signature.trust == .unsigned)
+        #expect(hidden.quarantine == nil)
+
+        try FileManager.default.createDirectory(at: sandbox.library("Application Support"), withIntermediateDirectories: true)
+        try makePermissionDatabase(sandbox.sharedLibrary("Application Support/com.apple.TCC/TCC.db"), rows: [
+            "('kTCCServiceScreenCapture', 'com.acme.app', 0, 2)", "('kTCCServiceSystemPolicyAllFiles', 'com.acme.app', 0, 2)",
+            "('kTCCServiceAccessibility', 'com.autre.app', 0, 2)",
+        ])
+        let readable = await ApplicationTrust.inspect(app, privacy: privacy)
+        #expect(readable.permissions == [.fullDiskAccess, .screenCapture])
+        #expect(readable.hiddenPermissions == [.camera, .microphone])
+    }
+
     @Test func reportsInaccessiblePermissions() async throws {
         let sandbox = try Sandbox()
         await #expect(throws: PrivacyAuditError.inaccessible) {

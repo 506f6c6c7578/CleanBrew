@@ -51,6 +51,7 @@ Without Xcode, add `SDKROOT=/Library/Developer/CommandLineTools/SDKs/MacOSX26.sd
 | `NucleusCLI` | `nucleus` command, shipped in the application as `nucleus-cli` |
 | `Tests` | Tests of `Nucleus/Core` |
 | `ReleaseNotes` | What is new in each version, in each language |
+| `docs` | [Architecture](docs/ARCHITECTURE.md), [interface guidelines](docs/UX_GUIDELINES.md), [threat model](docs/THREAT_MODEL.md) and [decisions](docs/DECISIONS) |
 | `docs/images` | Pictures of the READMEs, in each language, light and dark |
 | `Scripts` | Build, translation check, publication and uninstallation |
 
@@ -60,21 +61,24 @@ Without Xcode, add `SDKROOT=/Library/Developer/CommandLineTools/SDKs/MacOSX26.sd
 | --- | --- |
 | `Applications` | Installed applications, leftover files, orphaned files, compatibility and associations |
 | `Cleaning` | Caches, projects, large files, AI models, simulators, backups, Trash and history of deletions |
-| `System` | Overview, startup items, processes, crashes, battery, extensions, fonts, Spotlight and keyboard cleaning |
+| `System` | Overview, diagnostic report, system load, startup items, processes, crashes, battery, extensions, fonts, Spotlight and keyboard cleaning |
 | `Network` | Ports and connections |
-| `Files` | Disk map, duplicates and metadata |
+| `Files` | Disk map, storage breakdown and history, duplicates and metadata |
 | `Developer` | Git repositories, hosts file, environment, SSH keys and certificates |
 | `Homebrew` | Packages, services, taps and profiles |
-| `Security` | `SafetyGuard`, macOS protections, permissions, signatures and quarantine |
+| `Security` | `SafetyGuard`, macOS protections, permissions, signatures, trust sheet and quarantine |
 
 `Core/Support` and `UI/Components` contain what several domains use, `UI/DesignSystem` the colors and animations.
 
 Reuse the shared components: `ItemRow` and `RowIcon` for list rows, `FilterTiles`, `StatTile` and `CardSection` for summaries,
-`FinderButton` to show a file, and `ScanModel` for a read-only scan. It keeps its result when the page changes and shows its
-progress.
+`SegmentBar` for the parts of a whole, `HistoryChart` for a change over time, `FinderButton` to show a file, and `ScanModel` for a
+read-only scan. It keeps its result when the page changes and shows its progress.
 
 Every deletion must go through `SafetyGuard`, and every change to a system file through `ConfigurationService`, which keeps a copy
 to undo it. A new detection rule must come with a test.
+
+A command that only reads must set the `timeout` of its `Command`, and show an unknown state or an error if it does not answer. A
+command that changes something has no time limit.
 
 A task that can last more than a few seconds must show its progress. Pass a `WorkProgress` to the service, to
 `Activity(title:progress:)` in the application and to `Terminal.tracking` in the command. Without a known total, the bar stays
@@ -83,6 +87,9 @@ indeterminate and only the count is shown.
 Every action that changes something must be recorded in `ActivityLog`, with `AppState.track` in the application and
 `Context.record` in the command. Pass the `LogOperation` to the service so that each line is written as it happens. The log is
 separate from `OperationJournal`, which is only used to restore deletions.
+
+Record an important technical choice in `docs/DECISIONS`, and update [ROADMAP.md](ROADMAP.md) when a step is done: it is the only
+place that tracks progress.
 
 Nucleus was called CleanBrew until version 1.1.1, and its identifier was `com.pollux.CleanBrew` until version 2.0.0.
 `PreferencesMigration` takes over the settings of the old identifier, and `Scripts/publish.sh` announces it in the update feed:

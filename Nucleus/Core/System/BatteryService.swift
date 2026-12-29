@@ -53,7 +53,7 @@ package struct BatteryStatus: Hashable, Sendable {
     }
 }
 
-package struct BatterySample: Codable, Hashable, Identifiable, Sendable {
+package struct BatterySample: DailySample, Hashable, Identifiable {
     package let date: Date
     package let health: Double
     package let cycleCount: Int
@@ -61,25 +61,16 @@ package struct BatterySample: Codable, Hashable, Identifiable, Sendable {
     package var id: Date { date }
 }
 
-package actor BatteryHistory {
-    private static let maximumSamples = 1500
+package typealias BatteryHistory = DailyHistory<BatterySample>
 
-    private var store: EntryStore<BatterySample>
+extension DailyHistory<BatterySample> {
+    private static var maximumSamples: Int { 1500 }
 
-    package init(fileURL: URL = BatteryHistory.defaultURL()) {
-        store = EntryStore(fileURL: fileURL, maximumEntries: Self.maximumSamples)
-    }
-
-    package static func defaultURL(layout: FileSystemLayout = .system) -> URL {
-        layout.dataFolder.appending(path: "battery.json")
-    }
-
-    package func samples() -> [BatterySample] {
-        store.entries().reversed()
+    package init(layout: FileSystemLayout = .system) {
+        self.init(fileURL: layout.dataFolder.appending(path: "battery.json"), maximumSamples: Self.maximumSamples)
     }
 
     package func record(_ status: BatteryStatus, at date: Date = .now, calendar: Calendar = .current) throws {
-        if let latest = store.entries().first, calendar.isDate(latest.date, inSameDayAs: date) { return }
-        try store.insert(BatterySample(date: date, health: status.health, cycleCount: status.cycleCount))
+        try record(BatterySample(date: date, health: status.health, cycleCount: status.cycleCount), calendar: calendar)
     }
 }

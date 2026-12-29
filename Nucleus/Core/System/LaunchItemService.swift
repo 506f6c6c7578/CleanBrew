@@ -173,7 +173,7 @@ package struct LaunchItemService: Sendable {
     }
 
     private func output(_ arguments: [String]) async -> String? {
-        guard let result = try? await runner.run(Command(executable: Self.launchctl, arguments: arguments)),
+        guard let result = try? await runner.run(Command(executable: Self.launchctl, arguments: arguments, timeout: .seconds(20))),
               result.status == 0
         else { return nil }
         return result.outputText

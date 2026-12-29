@@ -2,6 +2,7 @@ import NucleusCore
 import SwiftUI
 
 enum StorageTab: String, CaseIterable, Identifiable {
+    case summary
     case applications
     case development
     case projects
@@ -14,6 +15,7 @@ enum StorageTab: String, CaseIterable, Identifiable {
 
     var title: LocalizedStringResource {
         switch self {
+        case .summary: "Résumé"
         case .applications: "Applications"
         case .development: "Développement"
         case .projects: "Projets"
@@ -38,11 +40,12 @@ struct StorageView: View {
     var body: some View {
         VStack(spacing: 0) {
             SectionBar(tabs: state.storageTabs, selection: Binding { tab } set: { state.settings.storageTab = $0 }, title: \.title) {
-                Button("Relancer l'analyse", systemImage: "arrow.clockwise") { Task { await rescan() } }
+                Button(tab == .summary ? "Tout analyser" : "Relancer l'analyse", systemImage: "arrow.clockwise") { Task { await rescan() } }
                     .disabled(isScanning || state.isCleaning)
             }
             Group {
                 switch tab {
+                case .summary: StorageSummaryView(survey: survey)
                 case .applications: CachesView()
                 case .development: DeveloperCachesView()
                 case .projects: ProjectArtifactsView()
@@ -57,17 +60,22 @@ struct StorageView: View {
     }
 
     private var tab: StorageTab {
-        state.storageTabs.contains(state.settings.storageTab) ? state.settings.storageTab : .applications
+        state.storageTabs.contains(state.settings.storageTab) ? state.settings.storageTab : .summary
+    }
+
+    private var survey: StorageSurvey {
+        StorageSurvey(
+            caches: caches, developerCaches: developerCaches, projects: projects, largeFiles: largeFiles, toolchains: toolchains, models: models
+        )
     }
 
     private var isScanning: Bool {
-        caches.cleanup.isScanning || developerCaches.cleanup.isScanning || projects.cleanup.isScanning
-            || largeFiles.cleanup.isScanning || toolchains.cleanup.isScanning || models.cleanup.isScanning
-            || simulators.isLoading
+        survey.isScanning || simulators.isLoading
     }
 
     private func rescan() async {
         switch tab {
+        case .summary: await survey.scan(state)
         case .applications: await caches.scan(state)
         case .development: await developerCaches.scan(state)
         case .projects: await projects.scan(state)

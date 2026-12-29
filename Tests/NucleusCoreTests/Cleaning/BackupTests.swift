@@ -30,10 +30,10 @@ import Testing
         let folder = try #require(await service().folders(safety: safety).first { $0.file.url.path == url.path })
         #expect(folder.name == "mon site")
         #expect(folder.status == .included)
-        try service().setExcluded(true, folder, safety: safety)
+        try await service().setExcluded(true, folder, safety: safety)
         let excluded = try #require(await service(excluding: [url.path]).folders(safety: safety).first { $0.id == folder.id })
         #expect(excluded.status == .excluded)
-        try service().setExcluded(false, excluded, safety: safety)
+        try await service().setExcluded(false, excluded, safety: safety)
         #expect(try await service().folders(safety: safety).first { $0.id == folder.id }?.status == .included)
     }
 
@@ -41,7 +41,7 @@ import Testing
         let url = try makeProject()
         let folder = try #require(await service(excluding: [url.path]).folders(safety: safety).first { $0.id == url.path })
         #expect(folder.status == .excludedByMacOS)
-        #expect(throws: BackupExclusionError.managedByMacOS) { try service().setExcluded(false, folder, safety: safety) }
+        await #expect(throws: BackupExclusionError.managedByMacOS) { try await service().setExcluded(false, folder, safety: safety) }
     }
 
     @Test func refusesAFolderReplacedSinceTheScan() async throws {
@@ -49,7 +49,7 @@ import Testing
         let folder = try #require(await service().folders(safety: safety).first { $0.id == url.path })
         try FileManager.default.moveItem(at: url, to: sandbox.layout.home.appending(path: "Dev/ailleurs"))
         try FileManager.default.createSymbolicLink(at: url, withDestinationURL: sandbox.layout.home.appending(path: "Dev/ailleurs"))
-        #expect(throws: SafetyViolation.self) { try service().setExcluded(true, folder, safety: safety) }
+        await #expect(throws: SafetyViolation.self) { try await service().setExcluded(true, folder, safety: safety) }
     }
 
     @Test func reportsAnUnreadableAnswer() async throws {

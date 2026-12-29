@@ -29,7 +29,7 @@ package struct TimeMachineSnapshotService: Sendable {
     }
 
     package func snapshots() async throws -> [TimeMachineSnapshot] {
-        let result = try await runner.run(Command(executable: Self.tmutil, arguments: ["listlocalsnapshotdates", "/"]))
+        let result = try await runner.run(Command(executable: Self.tmutil, arguments: ["listlocalsnapshotdates", "/"], timeout: .seconds(30)))
         guard result.status == 0 else { throw TimeMachineSnapshotError.unavailable }
         return Self.parse(result.outputText)
     }

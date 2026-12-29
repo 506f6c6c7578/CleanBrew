@@ -19,18 +19,27 @@ struct OverviewView: View {
     @Environment(AppState.self) private var state
     @Environment(SettingsStore.self) private var settings
     @Environment(ScanModel<Review>.self) private var model
+    @State private var isShowingReport = false
 
     var body: some View {
         VStack(spacing: 0) {
             SectionHeader(explanation: explanation) {
+                Button("Diagnostic...", systemImage: "doc.text.magnifyingglass") { isShowingReport = true }
+                    .help("Prépare un résumé anonyme à joindre à une demande d'aide")
+                    .disabled(model.value == nil)
                 Button("Actualiser", systemImage: "arrow.clockwise") { Task { await model.scan(state) } }.disabled(model.isScanning)
             }
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
-                    StorageSummary(capacity: model.value?.capacity)
                     if let review = model.value {
-                        OverviewTiles(review: review)
-                        findings(review.findings.filter { settings.isVisible($0.subject.page.section) })
+                        let findings = review.findings.filter { settings.isVisible($0.subject.page.section) }
+                        VStack(spacing: 12) {
+                            ReviewStatus(findings: findings, unverified: review.unverified)
+                            StorageSummary(capacity: review.capacity)
+                            OverviewTiles(review: review)
+                        }
+                        if settings.isVisible(.activity) { RecentActivity() }
+                        if !findings.isEmpty { ReviewFindings(findings: findings) }
                     }
                 }
                 .padding(16)
@@ -39,73 +48,45 @@ struct OverviewView: View {
             .loading(model.isScanning && !model.hasScanned ? Activity(title: "Votre Mac est passé en revue...", progress: model.progress) : nil)
         }
         .task { if model.isStale { await model.scan(state) } }
+        .sheet(isPresented: $isShowingReport) {
+            if let review = model.value { DiagnosticReportSheet(review: review) }
+        }
     }
 
     private var explanation: LocalizedStringResource {
         guard let date = model.value?.date else { return "Nucleus lit l'état de votre Mac sans rien modifier." }
         return "Dernière lecture à \(date.formatted(date: .omitted, time: .shortened)). Nucleus lit l'état de votre Mac sans rien modifier."
     }
-
-    @ViewBuilder
-    private func findings(_ findings: [ReviewFinding]) -> some View {
-        if findings.isEmpty {
-            HStack(spacing: 14) {
-                SymbolTile(symbol: "checkmark", color: .safe, length: 40)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Rien à signaler").font(.headline)
-                    Text("Aucun des points vérifiés ne demande votre attention.").foregroundStyle(.secondary)
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(16)
-            .card()
-        } else {
-            CardSection(title: "À examiner", items: findings) { finding in
-                Button { state.show(finding.subject.page) } label: {
-                    CardRow(symbol: finding.subject.symbol, color: finding.severity.color, title: finding.title, detail: finding.detail) {
-                        Badge(text: finding.severity.label, color: finding.severity.color)
-                        Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.tertiary).accessibilityHidden(true)
-                    }
-                }
-                .buttonStyle(.plain)
-                .accessibilityHint("Ouvre cette section")
-            }
-        }
-    }
 }
 
-private struct StorageSummary: View {
-    @Environment(AppState.self) private var state
-    @Environment(CachesModel.self) private var caches
-    @Environment(DeveloperCachesModel.self) private var developerCaches
+private struct ReviewStatus: View {
     @State private var machine: MachineInfo?
-    let capacity: VolumeCapacity?
+    let findings: [ReviewFinding]
+    let unverified: [String]
 
     var body: some View {
-        let space = ReclaimableSpace(caches: caches, developerCaches: developerCaches)
-        VStack(alignment: .leading, spacing: 14) {
-            HStack(spacing: 14) {
-                SymbolTile(symbol: "internaldrive", length: 40)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(availability).font(.title3.weight(.semibold))
-                    Text(description).foregroundStyle(.secondary)
+        HStack(spacing: 14) {
+            SymbolTile(symbol: findings.isEmpty ? "checkmark" : "list.bullet.clipboard", color: color, length: 48)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(.title3.weight(.semibold))
+                if findings.isEmpty { Text("Aucun des points vérifiés ne demande votre attention.").foregroundStyle(.secondary) }
+                Text(description).foregroundStyle(.secondary)
+                if !unverified.isEmpty {
+                    Label("Non vérifié : \(unverified.formatted(.list(type: .and)))", systemImage: "questionmark.circle")
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
                 }
-                .lineLimit(1)
-                Spacer(minLength: 8)
-                ReclaimButton(space: space)
             }
-            if let capacity {
-                CapacityBar(capacity: capacity, reclaimable: space.size ?? 0)
-            }
+            Spacer(minLength: 0)
         }
         .padding(16)
         .card()
+        .accessibilityElement(children: .combine)
         .task { machine = .current() }
     }
 
-    private var availability: String {
-        capacity.map { String(localized: "\($0.available.formatted(.byteCount(style: .file))) disponibles sur le disque") } ?? "—"
-    }
+    private var title: LocalizedStringResource { findings.isEmpty ? "Rien à signaler" : "\(findings.count) points à examiner" }
+    private var color: Color { findings.map(\.severity).min()?.color ?? .safe }
 
     private var description: String {
         guard let machine else { return " " }
@@ -113,60 +94,92 @@ private struct StorageSummary: View {
     }
 }
 
-private struct CapacityBar: View {
-    private struct Part: Identifiable {
-        let id: Int
-        let title: LocalizedStringResource
-        let size: Int64
-        let color: Color
-    }
-
-    private static let gap: CGFloat = 2
-
-    let capacity: VolumeCapacity
-    let reclaimable: Int64
+private struct ReviewFindings: View {
+    @Environment(AppState.self) private var state
+    let findings: [ReviewFinding]
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            GeometryReader { geometry in
-                HStack(spacing: Self.gap) {
-                    ForEach(parts) { part in
-                        Rectangle().fill(part.color).frame(width: width(of: part, in: geometry.size.width))
-                    }
+        CardSection(title: "À examiner", items: findings) { finding in
+            Button { state.show(finding.subject.page) } label: {
+                CardRow(symbol: finding.subject.symbol, color: finding.severity.color, title: finding.title, detail: finding.detail) {
+                    Badge(text: finding.severity.label, color: finding.severity.color)
+                    RowChevron()
                 }
             }
-            .frame(height: 10)
-            .clipShape(.capsule)
-            .accessibilityHidden(true)
-            HStack(spacing: 16) {
-                ForEach(parts) { part in
-                    HStack(spacing: 6) {
-                        Circle().fill(part.color).frame(width: 8, height: 8).accessibilityHidden(true)
-                        Text(part.title)
-                        Text(part.size.formatted(.byteCount(style: .file))).foregroundStyle(.secondary).monospacedDigit()
-                    }
-                    .accessibilityElement(children: .combine)
-                }
-            }
-            .font(.caption)
+            .buttonStyle(.plain)
+            .accessibilityHint("Ouvre cette section")
         }
-        .animates(reclaimable)
+    }
+}
+
+private struct RecentActivity: View {
+    private static let maximumRecords = 3
+
+    @Environment(AppState.self) private var state
+    @State private var records: [LogRecord] = []
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            if records.isEmpty {
+                Text("Activité récente").font(.headline)
+                Text("Les suppressions, les commandes et les modifications faites avec Nucleus apparaîtront ici.")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+            } else {
+                CardSection(title: "Activité récente", items: records, showAll: { state.show(ActivityTab.log) }) { row(for: $0) }
+            }
+        }
+        .task(id: state.isBusy) { records = Array(await state.log.records().prefix(Self.maximumRecords)) }
     }
 
-    private var parts: [Part] {
-        let used = max(0, capacity.total - capacity.available)
+    private func row(for record: LogRecord) -> some View {
+        CardRow(
+            symbol: record.status.symbol, color: record.status.color, title: String(localized: record.category.title),
+            detail: record.subject, detailLimit: 1
+        ) {
+            if record.isSimulation { Badge(text: "Simulation", color: .brandSoft) }
+            if record.status != .succeeded { Badge(text: record.status.label, color: record.status.color) }
+            Text(record.date.formatted(.relative(presentation: .named))).font(.callout).foregroundStyle(.secondary)
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+private struct StorageSummary: View {
+    @Environment(CachesModel.self) private var caches
+    @Environment(DeveloperCachesModel.self) private var developerCaches
+    let capacity: VolumeCapacity?
+
+    var body: some View {
+        let space = ReclaimableSpace(caches: caches, developerCaches: developerCaches)
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 14) {
+                SymbolTile(symbol: "internaldrive", length: 40)
+                Text(capacity?.availableLabel ?? "—").font(.title3.weight(.semibold)).lineLimit(1)
+                Spacer(minLength: 8)
+                ReclaimButton(space: space)
+            }
+            if let capacity { SegmentBar(parts: capacity.parts(reclaimable: space.size ?? 0)) }
+        }
+        .padding(16)
+        .card()
+    }
+}
+
+extension VolumeCapacity {
+    var used: Int64 { max(0, total - available) }
+    var availableLabel: String { String(localized: "\(available.formatted(.byteCount(style: .file))) disponibles sur le disque") }
+
+    func parts(reclaimable: Int64) -> [SegmentBar.Part] {
         let caches = min(reclaimable, used)
         return [
-            Part(id: 0, title: "Utilisé", size: used - caches, color: .brand),
-            Part(id: 1, title: "Caches libérables", size: caches, color: .caution),
-            Part(id: 2, title: "Disponible", size: capacity.available, color: .secondary.opacity(0.25)),
-        ].filter { $0.size > 0 }
+            SegmentBar.Part(title: "Utilisé", size: used - caches, color: .brand),
+            SegmentBar.Part(title: "Caches libérables", size: caches, color: .caution),
+            availablePart,
+        ]
     }
 
-    private func width(of part: Part, in length: CGFloat) -> CGFloat {
-        let available = length - Self.gap * CGFloat(parts.count - 1)
-        return max(3, available * CGFloat(part.size) / CGFloat(max(1, capacity.total)))
-    }
+    var availablePart: SegmentBar.Part { SegmentBar.Part(title: "Disponible", size: available, color: .secondary.opacity(0.25)) }
 }
 
 private struct OverviewTiles: View {
@@ -175,13 +188,20 @@ private struct OverviewTiles: View {
     let review: Review
 
     var body: some View {
-        TileGrid(minimumWidth: 200) {
+        TileGrid(minimumWidth: 230) {
             if settings.isVisible(.protection) {
+                ForEach(review.protections.filter { [.diskEncryption, .systemUpdates].contains($0.kind) }) { check in
+                    TileButton { state.section = .protection } tile: {
+                        StatTile(
+                            title: check.kind.title, value: String(localized: check.summary), detail: check.detail,
+                            symbol: check.kind.symbol, color: check.level.color
+                        )
+                    }
+                    .help(check.detail)
+                }
                 tile(.protection, value: "\(activeProtections) / \(review.protections.count)", detail: "protections actives", color: protectionColor)
             }
-            if settings.isVisible(.uninstaller) {
-                tile(.uninstaller, value: state.applications.count.formatted(), detail: "applications installées")
-            }
+            if settings.isVisible(.processes) { TileButton { state.section = .processes } tile: { SystemLoadTile() } }
             if settings.isVisible(.packages), state.isBrewInstalled {
                 let outdated = state.inventory.outdated.count
                 tile(.packages, value: outdated.formatted(), detail: "mises à jour Homebrew", color: outdated > 0 ? .caution : .safe)
@@ -202,6 +222,19 @@ private struct OverviewTiles: View {
     }
 }
 
+private extension ProtectionCheck {
+    var summary: LocalizedStringResource {
+        switch (kind, level) {
+        case (_, .unknown): "Inconnu"
+        case (.diskEncryption, .safe): "Activé"
+        case (.diskEncryption, .information): "En cours"
+        case (.diskEncryption, _): "Désactivé"
+        case (.systemUpdates, .safe): "À jour"
+        default: level.label
+        }
+    }
+}
+
 extension ReviewFinding.Severity {
     var color: Color {
         switch self {
@@ -216,7 +249,7 @@ extension ReviewFinding.Subject {
     var page: AppPage {
         switch self {
         case .protection: .section(.protection)
-        case .diskSpace: .storage(.applications)
+        case .diskSpace: .storage(.summary)
         case .battery: .section(.battery)
         case .brokenLaunchItems, .untrustedLaunchItems: .section(.launchItems)
         case .untrustedApplications: .section(.integrity)

@@ -38,6 +38,7 @@ struct IntegrityView: View {
     @State private var search = ""
     @State private var progress = WorkProgress()
     @State private var isLoading = true
+    @State private var selected: Report?
 
     var body: some View {
         VStack(spacing: 0) {
@@ -50,6 +51,9 @@ struct IntegrityView: View {
         }
         .searchable(text: $search, prompt: "Nom, éditeur ou identifiant")
         .task(id: state.catalog.applications) { await load() }
+        .sheet(item: $selected) { report in
+            TrustView(app: report.app) { verification(of: report.app) }
+        }
     }
 
     @ViewBuilder
@@ -95,6 +99,8 @@ struct IntegrityView: View {
                 .textSelection(.enabled)
         } trailing: {
             verification(of: report.app)
+            Button("Détails...") { selected = report }
+                .accessibilityLabel("Détails : \(report.app.identity.displayName)")
         }
         .contextMenu { FinderButton(url: report.app.identity.bundleURL) }
     }
@@ -129,19 +135,5 @@ struct IntegrityView: View {
 
     private nonisolated static func integrityProblem(of url: URL) async -> String? {
         SignatureInspector.integrityProblem(of: url)
-    }
-}
-
-private extension AppSignature.Trust {
-    var explanation: LocalizedStringResource {
-        switch self {
-        case .invalid: "L'app ne correspond plus à sa signature. Réinstallez-la depuis sa source officielle."
-        case .unsigned: "Rien ne permet de savoir qui a publié cette app."
-        case .unidentified: "Signée sans certificat de développeur reconnu par Apple."
-        case .developerID: "Développeur identifié par Apple, mais aucune preuve de notarisation n'est présente sur ce Mac."
-        case .notarized: "Développeur identifié et app analysée par Apple."
-        case .appStore: "Vérifiée et distribuée par l'App Store."
-        case .apple: "Publiée par Apple."
-        }
     }
 }

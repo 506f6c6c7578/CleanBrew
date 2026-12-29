@@ -163,7 +163,7 @@ private struct LogRow: View {
             }
             Spacer(minLength: 8)
             Text(record.date.formatted(date: .abbreviated, time: .standard)).font(.caption).foregroundStyle(.secondary)
-            Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.tertiary).accessibilityHidden(true)
+            RowChevron()
         }
         .padding(.vertical, 3)
         .contentShape(.rect)
@@ -243,7 +243,16 @@ private struct LogEntryRow: View {
     }
 }
 
-private extension LogRecord.Status {
+extension LogRecord.Status {
+    var symbol: String {
+        switch self {
+        case .succeeded: "checkmark"
+        case .partial, .unfinished: "exclamationmark"
+        case .failed: "xmark"
+        case .cancelled: "stop"
+        }
+    }
+
     var color: Color {
         switch self {
         case .succeeded: .safe

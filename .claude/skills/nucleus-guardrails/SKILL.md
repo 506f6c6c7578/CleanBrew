@@ -30,11 +30,14 @@ description: Garde-fous de securite, architecture Swift 6, Design System Pollux 
 - **Nettoyage du clavier** : passe uniquement par `InputBlocker`, toujours avec une limite de temps, le geste `UnlockGesture` et l'arret au verrouillage de la session. Ne garde et ne journalise jamais les touches recues.
 - **Metadonnees** : cree une copie, ne touche jamais a l'original et refuse les programmes, archives et installateurs.
 - **Cles et variables** : n'affiche jamais le contenu d'une cle privee et masque les variables qui ressemblent a un secret.
+- **Diagnostic a partager** : passe par `DiagnosticReport`, sans aucun nom d'application, de fichier, de disque ou de certificat, et affiche en entier avant l'export.
+- **Mode simulation** : une action qui modifie le Mac est simulee, ou son bouton est desactive.
 - **Journal des operations** : enregistre chaque action et simulation dans `ActivityLog`, sans aucun secret. Toute sortie passe par `LogReport`, qui masque le dossier personnel.
 
 ## 3. Execution de processus externes
 - Passe toujours les arguments a `Process` sous forme de tableau `[String]`.
 - Interdiction totale d'interpoler une entree utilisateur ou un chemin dans une commande shell (`/bin/sh -c`, `zsh -c`).
+- Donne un `timeout` a chaque `Command` en lecture seule, jamais a une commande qui modifie quelque chose. Sans reponse, l'etat est inconnu, jamais sur.
 - Utilise des chemins absolus ou resolus proprement pour `brew`, `codesign`, `xattr`, `docker`, `xcrun` et `lsregister`.
 
 ## 4. Concurrence Swift 6 et Performance

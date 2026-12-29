@@ -72,6 +72,49 @@ import UniformTypeIdentifiers
         await #expect(throws: DiskScannerError.self) { try await DiskScanner().scan(folder.appending(path: "absent")) }
     }
 
+    @Test func ignoresSpecialFilesWhileMeasuring() async throws {
+        let folder = sandbox.layout.home.appending(path: "mesure")
+        try sandbox.makeFile(folder.appending(path: "a"), contents: Data(count: 2_000_000))
+        #expect(mkfifo(folder.appending(path: "tube").path, 0o600) == 0)
+        try FileManager.default.createSymbolicLink(at: folder.appending(path: "boucle"), withDestinationURL: folder)
+        try FileManager.default.createSymbolicLink(at: folder.appending(path: "casse"), withDestinationURL: folder.appending(path: "absent"))
+        let scan = try await DiskScanner().scan(folder)
+        #expect(scan.root.size == FileInspector.size(of: folder))
+        #expect(scan.unreadableCount == 0)
+    }
+
+    @Test func sortsTheDiskByCategory() async throws {
+        let sizes = [
+            "Applications/Demo.app/a": 3_000_000, "Users/test/Documents/b": 2_000_000, "Users/test/Pictures/c": 2_000_000,
+            "Users/test/Library/d": 5_000_000, "Users/test/Dev/e": 4_000_000, "Users/test/Applications/f": 1_000_000,
+        ]
+        for (path, size) in sizes { try sandbox.makeFile(sandbox.layout.root.appending(path: path), contents: Data(count: size)) }
+        let applications = try await DiskScanner().scan(sandbox.layout.root.appending(path: "Applications"))
+        let home = try await DiskScanner().scan(sandbox.layout.home)
+        let measured = applications.root.size + home.root.size
+        let capacity = VolumeCapacity(total: measured + 9_000_000, available: 6_000_000, purgeable: 0)
+        let breakdown = StorageBreakdown(applications: applications, home: home, capacity: capacity)
+        #expect(breakdown.parts.map(\.category) == [.applications, .personalFiles, .applicationData, .otherFolders, .remainder])
+        #expect(breakdown.parts.last?.size == 3_000_000)
+        #expect(breakdown.parts.reduce(0) { $0 + $1.size } == measured + 3_000_000)
+        #expect(!breakdown.isPartial)
+        let full = VolumeCapacity(total: 10, available: 0, purgeable: 0)
+        #expect(StorageBreakdown(applications: applications, home: home, capacity: full).parts.last?.category == .otherFolders)
+    }
+
+    @Test func keepsOneCapacitySamplePerDay() async throws {
+        let history = CapacityHistory(layout: sandbox.layout)
+        let capacity = VolumeCapacity(total: 100, available: 40, purgeable: 0)
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .gmt
+        let day = Date(timeIntervalSince1970: 1_700_000_000)
+        for offset in [0, 60, 86400] { try await history.record(capacity, at: day.addingTimeInterval(TimeInterval(offset)), calendar: calendar) }
+        #expect(await history.samples().map(\.date) == [day, day.addingTimeInterval(86400)])
+        try await history.removeAll()
+        #expect(await history.samples().isEmpty)
+        try await history.removeAll()
+    }
+
     @Test func measuresLockedFoldersAsAdministrator() async throws {
         let folder = sandbox.layout.home.appending(path: "mesure")
         let locked = ["privé/l'un", "privé/deux", "privé/vide"].map { folder.appending(path: $0) }

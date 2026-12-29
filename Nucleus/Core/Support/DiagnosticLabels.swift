@@ -124,6 +124,70 @@ extension ProtectionCheck.Kind {
     }
 }
 
+extension ProtectionCheck.Kind {
+    package var documentationURL: URL? {
+        let page = switch self {
+        case .diskEncryption: "guide/mac-help/protect-data-on-your-mac-with-filevault-mh11785/mac"
+        case .systemIntegrity: "102149"
+        case .applicationControl: "guide/security/gatekeeper-and-runtime-protection-sec5599b66df/web"
+        case .malwareProtection: "guide/security/protecting-against-malware-sec469d47bd8/web"
+        case .firewall: "guide/mac-help/block-connections-to-your-mac-with-a-firewall-mh34041/mac"
+        case .screenLock: "guide/mac-help/require-a-password-after-waking-your-mac-mchlp2270/mac"
+        case .automaticLogin: "102316"
+        case .systemUpdates: "108382"
+        case .securityFixes: "101591"
+        case .remoteAccess: "guide/mac-help/change-sharing-settings-mchl26e04309/mac"
+        case .backup: "104984"
+        }
+        return URL(string: "https://support.apple.com/" + page)
+    }
+}
+
+extension AppSignature.Trust {
+    package var label: LocalizedStringResource {
+        switch self {
+        case .invalid: "Signature invalide"
+        case .unsigned: "Sans signature"
+        case .unidentified: "Développeur non identifié"
+        case .developerID: "Notarisation non confirmée"
+        case .notarized: "Notariée"
+        case .appStore: "App Store"
+        case .apple: "Apple"
+        }
+    }
+
+    package var explanation: LocalizedStringResource {
+        switch self {
+        case .invalid: "L'app ne correspond plus à sa signature. Réinstallez-la depuis sa source officielle."
+        case .unsigned: "Rien ne permet de savoir qui a publié cette app."
+        case .unidentified: "Signée sans certificat de développeur reconnu par Apple."
+        case .developerID: "Développeur identifié par Apple, mais aucune preuve de notarisation n'est présente sur ce Mac."
+        case .notarized: "Développeur identifié et app analysée par Apple."
+        case .appStore: "Vérifiée et distribuée par l'App Store."
+        case .apple: "Publiée par Apple."
+        }
+    }
+}
+
+extension QuarantineRecord {
+    package var origin: String {
+        let source = agent.map { String(localized: "Téléchargée par \($0)") } ?? String(localized: "Source inconnue")
+        return [source, date?.formatted(date: .abbreviated, time: .shortened)].compactMap { $0 }.joined(separator: " · ")
+    }
+}
+
+extension StorageBreakdown.Category {
+    package var title: LocalizedStringResource {
+        switch self {
+        case .applications: "Applications"
+        case .personalFiles: "Vos fichiers"
+        case .applicationData: "Données des applications"
+        case .otherFolders: "Autres dossiers personnels"
+        case .remainder: "macOS et le reste"
+        }
+    }
+}
+
 extension ProtectionCheck.Level {
     package var label: LocalizedStringResource {
         switch self {

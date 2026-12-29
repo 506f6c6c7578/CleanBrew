@@ -5,14 +5,38 @@ struct AuditCommands {
     let context: Context
 
     func review() async throws {
+        let review = try await currentReview()
+        for finding in review.findings { Terminal.printColumns(String(localized: finding.severity.label), finding.title, finding.detail) }
+        if review.findings.isEmpty { print(String(localized: "Rien à signaler.")) }
+        if !review.unverified.isEmpty { print(String(localized: "Non vérifié : \(review.unverified.formatted(.list(type: .and)))")) }
+    }
+
+    func report() async throws {
+        let review = try await currentReview()
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
+        let records = await Context.log.records()
+        print(DiagnosticReport(version: version, hasFullDiskAccess: context.hasFullDiskAccess, review: review, records: records).text, terminator: "")
+    }
+
+    func trust(named name: String) async throws {
+        let app = try await context.catalog(try await context.inventory()).application(named: name)
+        let trust = await ApplicationTrust.inspect(app)
+        let missing = String(localized: "Aucune information")
+        let permissions = trust.permissions.map { $0.isEmpty ? String(localized: "aucun") : $0.map { String(localized: $0.title) }.joined(separator: ", ") }
+        Terminal.printColumns(String(localized: "Application"), app.identity.displayName, app.version ?? "", app.identity.bundleURL.path)
+        Terminal.printColumns(String(localized: "Éditeur"), trust.signature.authority ?? missing, trust.signature.teamIdentifier ?? "")
+        Terminal.printColumns(String(localized: "Signature"), String(localized: trust.signature.trust.label), String(localized: trust.signature.trust.explanation))
+        Terminal.printColumns(String(localized: "Origine"), app.source.label, trust.quarantine?.origin ?? missing)
+        Terminal.printColumns(String(localized: "Accès sensibles accordés"), permissions ?? String(localized: "non accessibles sans l'accès complet au disque"))
+    }
+
+    private func currentReview() async throws -> Review {
         let inventory = try await context.inventory()
         let catalog = await context.catalog(inventory)
         let progress = WorkProgress()
-        let review = await Terminal.tracking(progress) {
+        return await Terminal.tracking(progress) {
             await ReviewService(safety: context.safety, launchItems: context.launchItems).review(catalog: catalog, inventory: inventory, progress: progress)
         }
-        guard !review.findings.isEmpty else { return print(String(localized: "Rien à signaler.")) }
-        for finding in review.findings { Terminal.printColumns(String(localized: finding.severity.label), finding.title, finding.detail) }
     }
 
     func architectures() async throws {

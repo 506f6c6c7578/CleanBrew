@@ -11,6 +11,7 @@ final class SettingsStore {
         static let remindsProjects = "remindsProjects"
         static let lastProjectReminder = "lastProjectReminder"
         static let storageTab = "storageTab"
+        static let tracksCapacity = "tracksCapacity"
         static let keyboardCleaningLimit = "keyboardCleaningLimit"
         static let theme = "theme"
         static let opensReducedAtLogin = "opensReducedAtLogin"
@@ -24,6 +25,7 @@ final class SettingsStore {
     var remindsProjects: Bool { didSet { defaults.set(remindsProjects, forKey: Key.remindsProjects) } }
     var lastProjectReminder: Date? { didSet { defaults.set(lastProjectReminder, forKey: Key.lastProjectReminder) } }
     var storageTab: StorageTab { didSet { defaults.set(storageTab.rawValue, forKey: Key.storageTab) } }
+    var tracksCapacity: Bool { didSet { defaults.set(tracksCapacity, forKey: Key.tracksCapacity) } }
     var keyboardCleaningLimit: KeyboardCleaningLimit {
         didSet { defaults.set(keyboardCleaningLimit.rawValue, forKey: Key.keyboardCleaningLimit) }
     }
@@ -64,7 +66,8 @@ final class SettingsStore {
         watchesRemovals = defaults.bool(forKey: Key.watchesRemovals)
         remindsProjects = defaults.bool(forKey: Key.remindsProjects)
         lastProjectReminder = defaults.object(forKey: Key.lastProjectReminder) as? Date
-        storageTab = defaults.string(forKey: Key.storageTab).flatMap(StorageTab.init) ?? .applications
+        storageTab = defaults.string(forKey: Key.storageTab).flatMap(StorageTab.init) ?? .summary
+        tracksCapacity = defaults.bool(forKey: Key.tracksCapacity)
         keyboardCleaningLimit = KeyboardCleaningLimit(rawValue: defaults.integer(forKey: Key.keyboardCleaningLimit)) ?? .fiveMinutes
         opensReducedAtLogin = defaults.bool(forKey: Key.opensReducedAtLogin)
         theme = defaults.string(forKey: Key.theme).flatMap(AppTheme.init) ?? .system

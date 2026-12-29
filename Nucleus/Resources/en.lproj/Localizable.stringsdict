@@ -34,6 +34,22 @@
             <string>%lld devices</string>
         </dict>
     </dict>
+    <key>%lld points à examiner</key>
+    <dict>
+        <key>NSStringLocalizedFormatKey</key>
+        <string>%#@count@</string>
+        <key>count</key>
+        <dict>
+            <key>NSStringFormatSpecTypeKey</key>
+            <string>NSStringPluralRuleType</string>
+            <key>NSStringFormatValueTypeKey</key>
+            <string>lld</string>
+            <key>one</key>
+            <string>%lld item to review</string>
+            <key>other</key>
+            <string>%lld items to review</string>
+        </dict>
+    </dict>
     <key>%lld attributs macOS</key>
     <dict>
         <key>NSStringLocalizedFormatKey</key>

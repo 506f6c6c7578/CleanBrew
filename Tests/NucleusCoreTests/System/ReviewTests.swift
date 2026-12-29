@@ -19,6 +19,41 @@ import Testing
         #expect(findings.map(\.severity) == [.critical, .attention])
     }
 
+    @Test func namesWhatCouldNotBeRead() {
+        let checks = [ProtectionService.firewall("(State = 1)"), ProtectionCheck.unknown(.backup)]
+        #expect(ReviewService.unverified(checks, hasReadCertificates: true).count == 1)
+        #expect(ReviewService.unverified(checks, hasReadCertificates: false).count == 2)
+        #expect(ReviewService.unverified([], hasReadCertificates: true).isEmpty)
+    }
+
+    @Test func leavesNamesOutOfTheReport() throws {
+        let review = Review(
+            date: .now,
+            findings: [try #require(ReviewFinding(.certificates, .attention, "Certificats bientôt expirés", names: ["Alex Martin"]))],
+            capacity: VolumeCapacity(total: 1000, available: 100, purgeable: 0),
+            battery: nil,
+            protections: [ProtectionCheck(.backup, .safe, "Time Machine sauvegarde sur Disque d'Alex.")],
+            unverified: ["Coupe-feu"]
+        )
+        var record = LogRecord(id: UUID(), date: .now, source: .application, category: .cleaning, subject: "/Users/alex/secret", isSimulation: true)
+        record.entries = [LogRecord.Entry(date: .now, line: LogLine(.removed, "/Users/alex/secret"))]
+        record.status = .succeeded
+        let machine = MachineInfo(processor: "Apple M4", memory: 1 << 34, systemVersion: "27.0")
+        let text = DiagnosticReport(version: "1.0", machine: machine, hasFullDiskAccess: false, review: review, records: [record]).text
+        for expected in ["Nucleus 1.0", "macOS 27.0", "Certificats bientôt expirés", "Coupe-feu"] { #expect(text.contains(expected)) }
+        for secret in ["Alex", "alex", "secret"] { #expect(!text.contains(secret)) }
+    }
+
+    @Test func limitsTheOperationsOfTheReport() {
+        let review = Review(date: .now, findings: [], capacity: nil, battery: nil, protections: [], unverified: [])
+        let records = (0 ..< 30).map { _ in
+            LogRecord(id: UUID(), date: .now, source: .terminal, category: .hosts, subject: "", isSimulation: false)
+        }
+        let machine = MachineInfo(processor: "", memory: 0, systemVersion: "")
+        let text = DiagnosticReport(version: nil, machine: machine, hasFullDiskAccess: true, review: review, records: records).text
+        #expect(text.split(separator: "\n").count { $0.contains(String(localized: LogCategory.hosts.title)) } == 20)
+    }
+
     @Test func warnsAboutLowDiskSpace() {
         let full = VolumeCapacity(total: 1000, available: 99, purgeable: 0)
         let roomy = VolumeCapacity(total: 1000, available: 100, purgeable: 0)

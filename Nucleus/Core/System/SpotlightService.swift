@@ -45,7 +45,7 @@ package struct SpotlightService: Sendable {
     }
 
     package func volumes() async throws -> [SpotlightVolume] {
-        let volumes = Self.parse(try await runner.run(Command(executable: Self.mdutil, arguments: ["-s", "-a"])).outputText)
+        let volumes = Self.parse(try await runner.run(Command(executable: Self.mdutil, arguments: ["-s", "-a"], timeout: .seconds(20))).outputText)
         guard !volumes.isEmpty else { throw SpotlightError.unavailable }
         return volumes
     }

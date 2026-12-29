@@ -32,7 +32,7 @@ struct QuarantineView: View {
     private func row(for item: Item) -> some View {
         ItemRow(icon: .file(item.app.identity.bundleURL), title: item.app.identity.displayName) {
         } detail: {
-            Text(origin(of: item.record))
+            Text(item.record.origin)
         } trailing: {
             Badge(
                 text: item.record.isApproved ? "Ouverture approuvée" : "Pas encore approuvée",
@@ -40,11 +40,6 @@ struct QuarantineView: View {
             )
         }
         .contextMenu { FinderButton(url: item.app.identity.bundleURL) }
-    }
-
-    private func origin(of record: QuarantineRecord) -> String {
-        let source = record.agent.map { String(localized: "Téléchargée par \($0)") } ?? String(localized: "Source inconnue")
-        return [source, record.date?.formatted(date: .abbreviated, time: .shortened)].compactMap { $0 }.joined(separator: " · ")
     }
 
     private func load() async {

@@ -4,11 +4,25 @@ package struct Command: Hashable, Sendable {
     package let executable: URL
     package let arguments: [String]
     package let environment: [String: String]
+    package let timeout: Duration?
 
-    package init(executable: URL, arguments: [String], environment: [String: String] = [:]) {
+    package init(executable: URL, arguments: [String], environment: [String: String] = [:], timeout: Duration? = nil) {
         self.executable = executable
         self.arguments = arguments
         self.environment = environment
+        self.timeout = timeout
+    }
+}
+
+package enum CommandError: DescribedError, Hashable, Sendable {
+    case timedOut(String)
+    case outputTooLarge(String)
+
+    package var message: LocalizedStringResource {
+        switch self {
+        case let .timedOut(name): "\(name) n'a pas répondu à temps"
+        case let .outputTooLarge(name): "\(name) a renvoyé trop de données"
+        }
     }
 }
 
@@ -38,7 +52,7 @@ package protocol CommandRunning: Sendable {
 }
 
 extension CommandRunning {
-    package func run(_ command: Command) async throws -> CommandResult {
+    package func run(_ command: Command, maximumOutput: Int = 64 << 20) async throws -> CommandResult {
         var output = Data()
         var error = Data()
         var status: Int32?
@@ -47,6 +61,9 @@ extension CommandRunning {
             case let .output(data): output.append(data)
             case let .error(data): error.append(data)
             case let .exit(code): status = code
+            }
+            guard output.count + error.count <= maximumOutput else {
+                throw CommandError.outputTooLarge(command.executable.lastPathComponent)
             }
         }
         guard let status else { throw CancellationError() }
@@ -133,6 +150,13 @@ package struct ProcessRunner: CommandRunning {
             }
             continuation.onTermination = { reason in
                 if case .cancelled = reason, process.isRunning { process.terminate() }
+            }
+            if let timeout = command.timeout {
+                Self.queue.asyncAfter(deadline: .now() + timeout / .seconds(1)) {
+                    guard process.isRunning else { return }
+                    process.terminate()
+                    continuation.finish(throwing: CommandError.timedOut(command.executable.lastPathComponent))
+                }
             }
         }
     }

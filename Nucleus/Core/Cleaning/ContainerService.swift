@@ -83,7 +83,7 @@ package struct ContainerService: Identifiable, Sendable {
     }
 
     package func usage() async -> [ContainerUsage]? {
-        guard let command = command(["system", "df", "--format", "json"]),
+        guard let command = command(["system", "df", "--format", "json"], timeout: .seconds(60)),
               let result = try? await runner.run(command), result.status == 0
         else { return nil }
         return Self.parseUsage(result.output)
@@ -119,12 +119,12 @@ package struct ContainerService: Identifiable, Sendable {
         }
     }
 
-    private func command(_ arguments: [String]) -> Command? {
+    private func command(_ arguments: [String], timeout: Duration? = nil) -> Command? {
         executable.map { executable in
             Command(executable: executable, arguments: arguments, environment: [
                 "HOME": FileManager.default.homeDirectoryForCurrentUser.path,
                 "PATH": executable.deletingLastPathComponent().path + ":/usr/bin:/bin",
-            ])
+            ], timeout: timeout)
         }
     }
 }

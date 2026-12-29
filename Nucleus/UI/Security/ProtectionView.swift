@@ -24,6 +24,7 @@ struct ProtectionView: View {
                         group("À vérifier", checks.filter { $0.level <= .unknown }.sorted { $0.level < $1.level })
                         group("Pour information", checks.filter { $0.level == .information })
                         group("Actives", checks.filter { $0.level == .safe })
+                        RelatedAudits()
                     }
                 }
                 .padding(16)
@@ -42,8 +43,50 @@ struct ProtectionView: View {
         if !checks.isEmpty {
             CardSection(title: title, items: checks) { check in
                 CardRow(symbol: check.kind.symbol, color: check.level.color, title: String(localized: check.kind.title), detail: check.detail) {
-                    if check.level != .safe { Badge(text: check.level.label, color: check.level.color) }
+                    if check.level == .safe {
+                        Label { Text(check.level.label) } icon: { Image(systemName: "checkmark.circle.fill") }
+                            .font(.callout)
+                            .foregroundStyle(check.level.color)
+                    } else {
+                        Badge(text: check.level.label, color: check.level.color)
+                    }
                     if let url = check.kind.settingsURL { Button("Ouvrir le réglage...") { openURL(url) }.controlSize(.small) }
+                    if let url = check.kind.documentationURL {
+                        Button("Explication d'Apple", systemImage: "questionmark.circle") { openURL(url) }
+                            .labelStyle(.iconOnly)
+                            .buttonStyle(.borderless)
+                            .help("Ouvre l'explication d'Apple dans votre navigateur")
+                    }
+                }
+            }
+        }
+    }
+}
+
+private struct RelatedAudits: View {
+    private struct Audit: Identifiable {
+        let page: AppPage
+        let detail: LocalizedStringResource
+
+        var id: AppPage { page }
+    }
+
+    private static let audits = [
+        Audit(page: .section(.privacy), detail: "Applications qui ont accès au disque, à l'écran ou au clavier"),
+        Audit(page: .section(.integrity), detail: "Éditeur, signature et origine de chaque application"),
+        Audit(page: .section(.launchItems), detail: "Programmes qui se lancent en arrière-plan"),
+    ]
+
+    @Environment(AppState.self) private var state
+
+    var body: some View {
+        let audits = Self.audits.filter { state.settings.isVisible($0.page.section) }
+        if !audits.isEmpty {
+            CardSection(title: "À contrôler aussi", items: audits) { audit in
+                CardRow(symbol: audit.page.section.symbol, color: .brandSoft, title: String(localized: audit.page.title), detail: String(localized: audit.detail)) {
+                    Button("Examiner") { state.show(audit.page) }
+                        .controlSize(.small)
+                        .accessibilityLabel("Examiner : \(String(localized: audit.page.title))")
                 }
             }
         }

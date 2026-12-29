@@ -64,6 +64,7 @@ final class AppState {
     @ObservationIgnored let containers = ContainerEngine.allCases.map { ContainerService(engine: $0) }
     @ObservationIgnored let configuration = ConfigurationService()
     @ObservationIgnored let batteryHistory = BatteryHistory()
+    @ObservationIgnored let capacityHistory = CapacityHistory()
     @ObservationIgnored let simulators = SimulatorService()
     @ObservationIgnored private let cleaner: SafeCleanerService
     @ObservationIgnored private let uninstaller: UninstallService
@@ -115,11 +116,17 @@ final class AppState {
         await refresh()
         updateWatcher()
         await recordBattery()
+        await recordCapacity()
     }
 
     func recordBattery() async {
         guard let status = await Self.readBattery() else { return }
         try? await batteryHistory.record(status)
+    }
+
+    func recordCapacity() async {
+        guard settings.tracksCapacity, let capacity = await Self.readCapacity() else { return }
+        try? await capacityHistory.record(capacity)
     }
 
     func refresh() async {
@@ -448,6 +455,8 @@ final class AppState {
     }
 
     private nonisolated static func readBattery() async -> BatteryStatus? { .current() }
+
+    private nonisolated static func readCapacity() async -> VolumeCapacity? { .current() }
 
     private func show(_ toast: Toast) {
         toasts.append(toast)

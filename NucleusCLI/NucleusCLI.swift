@@ -43,6 +43,8 @@ struct NucleusCLI {
         case .check: try await AuditCommands(context: context).review()
         case .rosetta: try await AuditCommands(context: context).architectures()
         case .protection: await AuditCommands(context: context).protections()
+        case .trust: try await AuditCommands(context: context).trust(named: invocation.name)
+        case .report: try await AuditCommands(context: context).report()
         case .crashes: await AuditCommands(context: context).crashes()
         case .repos: await AuditCommands(context: context).repositories()
         case .models: await AuditCommands(context: context).models()

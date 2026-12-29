@@ -30,7 +30,7 @@ extension ScanModel where Value == [BackupFolder] {
     }
 
     private nonisolated static func apply(_ isExcluded: Bool, _ folder: BackupFolder, _ safety: SafetyGuard) async throws {
-        try BackupExclusionService().setExcluded(isExcluded, folder, safety: safety)
+        try await BackupExclusionService().setExcluded(isExcluded, folder, safety: safety)
     }
 }
 

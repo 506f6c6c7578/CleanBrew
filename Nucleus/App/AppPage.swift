@@ -35,6 +35,7 @@ enum AppPage: Hashable {
 extension AppPage {
     var title: LocalizedStringResource {
         switch self {
+        case .storage(.summary): section.title
         case .storage(.applications): "Caches"
         case .storage(.development): "Caches de développement"
         case let .storage(tab): tab.title

@@ -66,7 +66,7 @@ struct ReclaimButton: View {
             } else if space.size == nil {
                 Button("Estimer l'espace libérable") { Task { await space.measure(state) } }.disabled(state.isLoading)
             } else {
-                Button("Libérer de l'espace...") { state.section = .storage }
+                Button("Libérer de l'espace...") { state.show(StorageTab.summary) }
             }
         }
         .prominent()

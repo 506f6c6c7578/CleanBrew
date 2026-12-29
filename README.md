@@ -28,14 +28,15 @@ and permission checks together in a single native application.
 
 ## Features
 
-Nucleus opens on an **Overview**: the available space, the active protections, the updates and what deserves your attention,
-with a link to the right page. It shows facts, without giving a grade, and does not change anything.
+Nucleus opens on an **Overview**: the available space, the active protections, the updates, the latest operations and what
+deserves your attention, with a link to the right page. It shows facts, without giving a grade, says what it could not check and
+does not change anything. **Diagnostics...** prepares an anonymous report to attach to a help request.
 
 <div align="center">
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/en/overview-dark.png">
-  <img src="docs/images/en/overview-light.png" width="860" alt="Overview: available space, active protections and what to review">
+  <img src="docs/images/en/overview-light.png" width="860" alt="Overview: available space, active protections, recent activity and what to review">
 </picture>
 
 </div>
@@ -53,7 +54,7 @@ with a link to the right page. It shows facts, without giving a grade, and does 
 
 | Section | What it does |
 | --- | --- |
-| **Disk Space** | Cleans the caches of applications, Xcode, npm, pnpm, pip, Cargo, Go or Gradle, those of Docker and Podman, and your project dependencies. Also finds large files, Node and Python versions installed by nvm and pyenv, Hugging Face, LM Studio and Ollama AI models, and Xcode simulators |
+| **Disk Space** | Shows how your disk is used and what can be recreated. Cleans the caches of applications, Xcode, npm, pnpm, pip, Cargo, Go or Gradle, those of Docker and Podman, and your project dependencies. Also finds large files, Node and Python versions installed by nvm and pyenv, Hugging Face, LM Studio and Ollama AI models, and Xcode simulators. Can keep a daily reading of the available space |
 | **Disk Map** | Draws what takes up space in a folder or on the whole disk. Click a folder to open it |
 | **Duplicates** | Finds identical files, whatever their names, and always keeps one copy |
 | **Backups** | Deletes Time Machine snapshots, excludes from your backups the folders that can be recreated and shows the space taken by iPhone and iPad backups |
@@ -63,6 +64,15 @@ with a link to the right page. It shows facts, without giving a grade, and does 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/en/map-dark.png">
   <img src="docs/images/en/map-light.png" width="860" alt="Disk map: the size of each folder, drawn as rectangles">
+</picture>
+
+</div>
+
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/en/storage-dark.png">
+  <img src="docs/images/en/storage-light.png" width="860" alt="Disk space: how the disk is used and what can be recreated">
 </picture>
 
 </div>
@@ -129,9 +139,9 @@ with a link to the right page. It shows facts, without giving a grade, and does 
 
 | Section | What it does |
 | --- | --- |
-| **Mac Protection** | Checks FileVault, SIP, Gatekeeper, the firewall, updates and the other macOS protections |
+| **Mac Protection** | Checks FileVault, SIP, Gatekeeper, the firewall, updates and the other macOS protections, with a link to the setting and to the explanation from Apple |
 | **Privacy** | Shows which applications can access the disk, the screen or the keyboard |
-| **Signatures** | Identifies the developer of each application and checks that its files have not been modified |
+| **Signatures** | Identifies the developer of each application, checks that its files have not been modified and brings together its signature, origin and permissions in one sheet |
 | **Metadata** | Makes copies of your photos and files without GPS location, device or author, before you share them |
 | **History and Quarantine** | Restores what Nucleus moved to the Trash, undoes its system changes, keeps a complete log of its operations and shows where downloaded files came from |
 
@@ -154,6 +164,8 @@ for its commands, without touching your configuration.
 ```sh
 nucleus check
 nucleus status
+nucleus trust "Application name"
+nucleus report
 nucleus clean --dry-run
 nucleus uninstall "Application name"
 nucleus duplicates ~/Downloads --dry-run
@@ -243,8 +255,16 @@ Nucleus deletes files: caution comes before completeness.
 - Updates are signed. A modified version is rejected before it is even opened.
 - The log stays on your Mac, readable only by you, and is removed after 90 days. Recognized passwords and tokens are hidden in
   it. When exported, your home folder is replaced with `~`.
+- The diagnostic report contains no application, file, disk or certificate name. You read it in full before saving it, and
+  Nucleus does not send it.
+- The readings of the available space are off by default. They stay on your Mac, for one year at most, and are deleted when you
+  turn them off.
+- A macOS tool that does not answer is stopped after a delay, and what it should have checked is shown as unknown.
 - No data is collected. Nucleus only contacts GitHub, to look for its updates. If you turn on the display of domains in
   **Network**, it also queries your DNS server.
+
+[SECURITY.md](SECURITY.md) explains how to report a vulnerability, and the [threat model](docs/THREAT_MODEL.md) what Nucleus
+cannot prevent.
 
 ### How a file is recognized
 
@@ -265,7 +285,7 @@ repository, `Scripts/uninstall.sh` also removes its history, settings, permissio
 
 Ideas, bug reports and contributions are welcome in the
 [issues](https://github.com/506f6c6c7578/Nucleus/issues). Building, testing and publishing are described in
-[CONTRIBUTING.md](CONTRIBUTING.md).
+[CONTRIBUTING.md](CONTRIBUTING.md), and what comes next in the [roadmap](ROADMAP.md).
 
 ## License
 

@@ -9,7 +9,9 @@ package enum NetworkInspectorError: DescribedError, Sendable {
 }
 
 package struct NetworkInspector: Sendable {
-    private static let command = Command(executable: URL(filePath: "/usr/bin/nettop"), arguments: ["-L", "1", "-n", "-J", "state"])
+    private static let command = Command(
+        executable: URL(filePath: "/usr/bin/nettop"), arguments: ["-L", "1", "-n", "-J", "state"], timeout: .seconds(20)
+    )
 
     private let runner: any CommandRunning
     private let processes: any ProcessControlling

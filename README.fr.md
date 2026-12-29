@@ -28,14 +28,15 @@ native, l'entretien du disque, le suivi du système, Homebrew, des outils de dé
 
 ## Fonctionnalités
 
-Nucleus s'ouvre sur un **Bilan** : la place disponible, les protections actives, les mises à jour et ce qui mérite votre
-attention, avec un lien vers la bonne page. Il montre des faits, sans donner de note, et ne modifie rien.
+Nucleus s'ouvre sur un **Bilan** : la place disponible, les protections actives, les mises à jour, les dernières opérations et
+ce qui mérite votre attention, avec un lien vers la bonne page. Il montre des faits, sans donner de note, dit ce qu'il n'a pas pu
+vérifier et ne modifie rien. **Diagnostic...** prépare un résumé anonyme à joindre à une demande d'aide.
 
 <div align="center">
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/fr/overview-dark.png">
-  <img src="docs/images/fr/overview-light.png" width="860" alt="Bilan : place disponible, protections actives et points à examiner">
+  <img src="docs/images/fr/overview-light.png" width="860" alt="Bilan : place disponible, protections actives, activité récente et points à examiner">
 </picture>
 
 </div>
@@ -53,7 +54,7 @@ attention, avec un lien vers la bonne page. Il montre des faits, sans donner de 
 
 | Section | Ce qu'elle fait |
 | --- | --- |
-| **Espace disque** | Nettoie les caches des applications, de Xcode, npm, pnpm, pip, Cargo, Go ou Gradle, ceux de Docker et de Podman, et les dépendances de vos projets. Retrouve aussi les gros fichiers, les versions de Node et Python installées par nvm et pyenv, les modèles d'IA de Hugging Face, LM Studio et Ollama, et les simulateurs Xcode |
+| **Espace disque** | Montre comment votre disque est utilisé et ce qui peut être recréé. Nettoie les caches des applications, de Xcode, npm, pnpm, pip, Cargo, Go ou Gradle, ceux de Docker et de Podman, et les dépendances de vos projets. Retrouve aussi les gros fichiers, les versions de Node et Python installées par nvm et pyenv, les modèles d'IA de Hugging Face, LM Studio et Ollama, et les simulateurs Xcode. Peut noter chaque jour la place disponible |
 | **Carte du disque** | Dessine ce qui prend de la place dans un dossier ou sur tout le disque. Cliquez sur un dossier pour y entrer |
 | **Doublons** | Retrouve les fichiers identiques, quel que soit leur nom, et garde toujours un exemplaire |
 | **Sauvegardes** | Supprime les instantanés Time Machine, exclut de vos sauvegardes les dossiers recréables et montre la place prise par celles d'iPhone et d'iPad |
@@ -63,6 +64,15 @@ attention, avec un lien vers la bonne page. Il montre des faits, sans donner de 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/fr/map-dark.png">
   <img src="docs/images/fr/map-light.png" width="860" alt="Carte du disque : la taille de chaque dossier, dessinée en rectangles">
+</picture>
+
+</div>
+
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/fr/storage-dark.png">
+  <img src="docs/images/fr/storage-light.png" width="860" alt="Espace disque : comment le disque est utilisé et ce qui peut être recréé">
 </picture>
 
 </div>
@@ -129,9 +139,9 @@ attention, avec un lien vers la bonne page. Il montre des faits, sans donner de 
 
 | Section | Ce qu'elle fait |
 | --- | --- |
-| **Protection du Mac** | Vérifie FileVault, SIP, Gatekeeper, le coupe-feu, les mises à jour et les autres protections de macOS |
+| **Protection du Mac** | Vérifie FileVault, SIP, Gatekeeper, le coupe-feu, les mises à jour et les autres protections de macOS, avec un lien vers le réglage et vers l'explication d'Apple |
 | **Confidentialité** | Montre quelles applications ont accès au disque, à l'écran ou au clavier |
-| **Signatures** | Identifie l'éditeur de chaque application et vérifie que ses fichiers n'ont pas été modifiés |
+| **Signatures** | Identifie l'éditeur de chaque application, vérifie que ses fichiers n'ont pas été modifiés et réunit sa signature, son origine et ses autorisations dans une fiche |
 | **Métadonnées** | Crée des copies de vos photos et fichiers sans position GPS, appareil ni auteur, avant un partage |
 | **Historique et quarantaine** | Restaure ce que Nucleus a mis à la Corbeille, annule ses modifications système, garde le journal complet de ses opérations et montre l'origine des fichiers téléchargés |
 
@@ -155,6 +165,8 @@ déjà ses commandes, sans toucher à votre configuration.
 ```sh
 nucleus check
 nucleus status
+nucleus trust "Nom de l'application"
+nucleus report
 nucleus clean --dry-run
 nucleus uninstall "Nom de l'application"
 nucleus duplicates ~/Downloads --dry-run
@@ -249,8 +261,16 @@ Nucleus supprime des fichiers : la prudence passe avant l'exhaustivité.
 - Les mises à jour sont signées. Une version modifiée est refusée avant même d'être ouverte.
 - Le journal reste sur votre Mac, lisible par vous seul, et s'efface après 90 jours. Les mots de passe et les jetons reconnus y
   sont masqués. À l'export, votre dossier personnel est remplacé par `~`.
+- Le diagnostic à partager ne contient aucun nom d'application, de fichier, de disque ou de certificat. Vous le lisez en entier
+  avant de l'enregistrer, et Nucleus ne l'envoie pas.
+- Les relevés de la place disponible sont désactivés par défaut. Ils restent sur votre Mac, un an au plus, et sont effacés quand
+  vous les désactivez.
+- Un outil de macOS qui ne répond pas est arrêté après un délai, et ce qu'il devait vérifier s'affiche comme inconnu.
 - Aucune donnée n'est collectée. Nucleus ne contacte que GitHub, pour chercher ses mises à jour. Si vous activez
   l'affichage des domaines dans **Réseau**, il interroge aussi votre serveur DNS.
+
+[SECURITY.md](SECURITY.md) explique comment signaler une faille, et le [modèle de menaces](docs/THREAT_MODEL.md) ce que Nucleus
+ne peut pas empêcher (en anglais).
 
 ### Comment un fichier est reconnu
 
@@ -272,7 +292,7 @@ une copie du dépôt, `Scripts/uninstall.sh` retire aussi son historique, ses r�
 
 Les idées, rapports de bugs et contributions sont les bienvenus dans les
 [issues](https://github.com/506f6c6c7578/Nucleus/issues). La construction, les tests et la publication sont décrits dans
-[CONTRIBUTING.md](CONTRIBUTING.md), en anglais.
+[CONTRIBUTING.md](CONTRIBUTING.md), et la suite prévue dans la [feuille de route](ROADMAP.md), en anglais.
 
 ## Licence
 

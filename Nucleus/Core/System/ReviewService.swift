@@ -53,6 +53,7 @@ package struct Review: Hashable, Sendable {
     package let capacity: VolumeCapacity?
     package let battery: BatteryStatus?
     package let protections: [ProtectionCheck]
+    package let unverified: [String]
 }
 
 package struct ReviewService: Sendable {
@@ -71,12 +72,13 @@ package struct ReviewService: Sendable {
         let capacity = VolumeCapacity.current()
         let battery = BatteryStatus.current()
         let protections = await ProtectionService(layout: safety.layout).checks()
+        let certificates = try? CertificateInspector.certificates()
         let reviews: [@Sendable () async -> [ReviewFinding]] = [
             { await launchFindings(index: catalog.index) },
             { await signatureFindings(catalog.applications) },
             { await architectureFindings(catalog.applications) },
             { await crashFindings() },
-            { await keyFindings() },
+            { await keyFindings(certificates ?? []) },
         ]
         let findings = await reviews.concurrentCompactMap(progress: progress) { await $0() }.flatMap { $0 }
         return Review(
@@ -85,8 +87,14 @@ package struct ReviewService: Sendable {
                 .sorted { $0.severity < $1.severity },
             capacity: capacity,
             battery: battery,
-            protections: protections
+            protections: protections,
+            unverified: Self.unverified(protections, hasReadCertificates: certificates != nil)
         )
+    }
+
+    static func unverified(_ checks: [ProtectionCheck], hasReadCertificates: Bool) -> [String] {
+        checks.filter { $0.level == .unknown }.map { String(localized: $0.kind.title) }
+            + (hasReadCertificates ? [] : [String(localized: "Certificats")])
     }
 
     static func protectionFindings(_ checks: [ProtectionCheck]) -> [ReviewFinding] {
@@ -138,9 +146,8 @@ package struct ReviewService: Sendable {
         return [ReviewFinding(.crashes, .attention, "Plantages répétés cette semaine", names: names)].compactMap { $0 }
     }
 
-    private func keyFindings() async -> [ReviewFinding] {
+    private func keyFindings(_ certificates: [KeychainCertificate]) async -> [ReviewFinding] {
         let keys = await SSHKeyInspector(layout: safety.layout).keys().filter { !$0.concerns.isEmpty }.map(\.url.lastPathComponent)
-        let certificates = (try? CertificateInspector.certificates()) ?? []
         return [
             ReviewFinding(.sshKeys, .critical, "Clés SSH à protéger", names: keys),
             ReviewFinding(.certificates, .attention, "Certificats bientôt expirés", names: certificates.filter { $0.validity() == .expiringSoon }.map(\.name)),

@@ -158,18 +158,6 @@ extension Confidence {
 }
 
 extension AppSignature.Trust {
-    var label: LocalizedStringResource {
-        switch self {
-        case .invalid: "Signature invalide"
-        case .unsigned: "Sans signature"
-        case .unidentified: "Développeur non identifié"
-        case .developerID: "Notarisation non confirmée"
-        case .notarized: "Notariée"
-        case .appStore: "App Store"
-        case .apple: "Apple"
-        }
-    }
-
     var color: Color {
         switch self {
         case .invalid, .unsigned: .critical

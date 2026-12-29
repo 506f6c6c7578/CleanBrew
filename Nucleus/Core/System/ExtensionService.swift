@@ -78,7 +78,7 @@ package struct ExtensionService: Sendable {
     }
 
     package func extensions() async -> [AppExtension] {
-        guard let result = try? await runner.run(Command(executable: Self.pluginkit, arguments: ["-mAvvv"])) else { return [] }
+        guard let result = try? await runner.run(Command(executable: Self.pluginkit, arguments: ["-mAvvv"], timeout: .seconds(30))) else { return [] }
         return Self.parse(result.outputText)
     }
 

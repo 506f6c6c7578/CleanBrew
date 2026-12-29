@@ -44,6 +44,7 @@ package struct ProtectionCheck: Identifiable, Hashable, Sendable {
 }
 
 package struct ProtectionService: Sendable {
+    private static let answerDelay = Duration.seconds(15)
     private static let maximumLockDelay = 300
     private static let maximumCheckAge: TimeInterval = 30 * 86400
     private static let remoteServices: [(label: String, name: LocalizedStringResource)] = [
@@ -200,7 +201,8 @@ package struct ProtectionService: Sendable {
     }
 
     private func output(_ executable: String, _ arguments: String...) async -> String {
-        guard let result = try? await runner.run(Command(executable: URL(filePath: executable), arguments: arguments)) else { return "" }
+        let command = Command(executable: URL(filePath: executable), arguments: arguments, timeout: Self.answerDelay)
+        guard let result = try? await runner.run(command) else { return "" }
         return result.outputText + result.errorText
     }
 }

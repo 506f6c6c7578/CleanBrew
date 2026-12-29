@@ -24,7 +24,8 @@ package struct ProcessMonitor: Sendable {
 
     private static let command = Command(
         executable: URL(filePath: "/usr/bin/top"),
-        arguments: ["-l", "2", "-s", "2", "-stats", "pid,cpu,mem"]
+        arguments: ["-l", "2", "-s", "2", "-stats", "pid,cpu,mem"],
+        timeout: .seconds(30)
     )
 
     private let runner: any CommandRunning

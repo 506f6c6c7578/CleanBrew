@@ -12,6 +12,8 @@ Nucleus est un centre de contrôle système et de sécurité natif pour macOS (m
 - `Tests/NucleusCoreTests/` : tests unitaires et d'intégration de `Nucleus/Core`.
 - `ReleaseNotes/{fr,en}/` : notes de version. Le nom du fichier le plus récent donne la version de l'application.
 - `docs/images/{fr,en}/` : images des README, en clair et en sombre.
+- `docs/` : architecture et liste des opérations (`ARCHITECTURE.md`), règles d'interface (`UX_GUIDELINES.md`), menaces (`THREAT_MODEL.md`) et décisions (`DECISIONS/`).
+- `ROADMAP.md` : seule source sur l'avancement. `SECURITY.md` : signalement des failles et garanties.
 - `Scripts/` : construction, vérification des traductions, publication et désinstallation.
 - `Package.swift` : manifeste Swift Package Manager et dépendances (Sparkle uniquement).
 
@@ -21,12 +23,12 @@ Nucleus est un centre de contrôle système et de sécurité natif pour macOS (m
 | --- | --- |
 | `Applications` | Applications installées, fichiers résiduels, orphelins, compatibilité Intel et associations |
 | `Cleaning` | Caches, projets, gros fichiers, versions de Node et Python, modèles d'IA, Docker et Podman, simulateurs, instantanés, exclusions Time Machine, sauvegardes d'iPhone, Corbeille et historique |
-| `System` | Bilan, éléments de démarrage, processus, plantages, batterie, extensions, polices, Spotlight, nettoyage du clavier et `ConfigurationService` |
+| `System` | Bilan, diagnostic à partager, charge du Mac, éléments de démarrage, processus, plantages, batterie, extensions, polices, Spotlight, nettoyage du clavier et `ConfigurationService` |
 | `Network` | Ports et connexions |
-| `Files` | Carte du disque, doublons et métadonnées |
+| `Files` | Carte, répartition et historique du disque, doublons et métadonnées |
 | `Developer` | Dépôts Git, fichier hosts, environnement, clés SSH et certificats |
 | `Homebrew` | Paquets, services, dépôts et profils |
-| `Security` | `SafetyGuard`, protections de macOS, autorisations, signatures et quarantaine |
+| `Security` | `SafetyGuard`, protections de macOS, autorisations, signatures, fiche de confiance et quarantaine |
 
 `Core/Support` et `UI/Components` ne contiennent que ce que plusieurs domaines utilisent.
 
@@ -35,7 +37,7 @@ Nucleus est un centre de contrôle système et de sécurité natif pour macOS (m
 La barre latérale commence par le **Bilan** (`ReviewService`), qui rassemble les constats des autres rubriques sans jamais donner de note. Les groupes, repliables, suivent `AppSectionGroup`, dans cet ordre :
 
 1. **Applications** : désinstalleur avec score de certitude (100 %, 70 %, 40 %), fichiers orphelins, compatibilité (logiciels Intel et Rosetta), associations UTI et réinitialisation de Launch Services.
-2. **Stockage** : espace disque (caches, Dev Cleaner, Docker et Podman, projets, gros fichiers, Node et Python, modèles d'IA, simulateurs), carte du disque, doublons et sauvegardes (instantanés, dossiers exclus, iPhone et iPad).
+2. **Stockage** : espace disque (résumé, caches, Dev Cleaner, Docker et Podman, projets, gros fichiers, Node et Python, modèles d'IA, simulateurs), carte du disque, doublons et sauvegardes (instantanés, dossiers exclus, iPhone et iPad).
 3. **Système et démarrage** : `LaunchAgents`, `LaunchDaemons` et éléments de session, processus actifs, plantages, réseau, batterie et veille, extensions et polices, Spotlight, nettoyage du clavier.
 4. **Homebrew** : paquets et casks, dépendances, services et dépôts tiers, profils `Brewfile`.
 5. **Développement** : dépôts Git, environnement du terminal (`PATH` et variables), fichier hosts, clés SSH et certificats.
@@ -66,7 +68,7 @@ Avant toute modification :
 - Utilise `SF Pro` pour l'interface et `SF Mono` pour les chemins de fichiers, identifiants UTI, hashes et sorties techniques.
 - Respecte le thème choisi dans les réglages (`AppTheme` : clair, sombre ou celui de macOS, par défaut) et vérifie chaque écran dans les deux apparences.
 - Le fond de la fenêtre principale devient flou derrière chaque feuille, alerte ou confirmation : `blursBehindModals()` s'en charge pour toute la fenêtre depuis `MainView`, barre de titre comprise, sans rien ajouter dans les vues.
-- Compose les listes et les résumés avec les composants communs : `ItemRow` et `RowIcon` (`UI/Components/Rows.swift`), `FilterTiles`, `StatTile`, `CardSection` et `CardRow` (`UI/Components/Tiles.swift`), `CleanupRow` pour un élément à cocher, `FinderButton` pour montrer un fichier et `URL.abbreviatedPath` pour afficher un chemin.
+- Compose les listes et les résumés avec les composants communs : `ItemRow` et `RowIcon` (`UI/Components/Rows.swift`), `FilterTiles`, `StatTile`, `CardSection` et `CardRow` (`UI/Components/Tiles.swift`), `SegmentBar` pour les parts d'un tout, `HistoryChart` pour une évolution, `CleanupRow` pour un élément à cocher, `FinderButton` pour montrer un fichier et `URL.abbreviatedPath` pour afficher un chemin.
 - Une analyse en lecture seule utilise `ScanModel`, gardé dans `NucleusApp` : il garde le résultat, la progression et l'erreur d'une page à l'autre.
 - Le résultat d'une suppression s'affiche dans un toast (`UI/Components/Toasts.swift`) : `AppState.clean` l'ajoute déjà, `AppState.showToast(for:)` sert aux autres cas. Réserve les alertes aux erreurs et aux décisions.
 - Maintiens la cohérence de la `NavigationSplitView`, du Bilan et de ses 6 groupes repliables, des rubriques masquables, des badges dynamiques, de la recherche globale (`⌘K`) et de la barre d'état basse (espace libérable estimé et action principale).
@@ -148,6 +150,10 @@ Nucleus manipule des fichiers système, des binaires, des services et des config
 - **Doublons** : garde toujours un exemplaire verrouillé et vérifie qu'il est intact juste avant de supprimer les copies.
 - **Fichiers système** : seuls `/etc/hosts`, les agents de l'utilisateur (`~/Library/LaunchAgents`) et une ligne du `PATH` dans ses fichiers de shell peuvent être modifiés, et uniquement par `ConfigurationService`, qui garde une copie, refuse d'écrire si le fichier a changé entre-temps et permet l'annulation.
 - **PATH** : passe par `PathRepairService`, qui ne supprime qu'une ligne simple ajoutant un seul dossier introuvable ou en double (`ShellProfile`), relance le shell et remet le fichier si le reste du `PATH` a changé.
+- **Diagnostic à partager** : `DiagnosticReport` ne contient que des états et des titres, jamais un nom d'application, de fichier, de disque ou de certificat. Son contenu s'affiche en entier avant l'export.
+- **Fiche de confiance** : `ApplicationTrust` décrit l'éditeur, l'origine et les accès. Elle ne dit jamais qu'une application est sûre ou malveillante.
+- **Historique de l'espace disque** : désactivé par défaut, local, 365 jours au plus et effacé quand il est désactivé. Un relevé quotidien utilise `DailyHistory`.
+- **Mode simulation** : une action qui modifie le Mac est simulée, ou son bouton est désactivé (`settings.isDryRun`).
 - **Processus** : un arrêt passe par `ProcessStopService`, après confirmation. Ceux de macOS et des autres utilisateurs restent protégés.
 - **Nettoyage du clavier** : seul `InputBlocker` bloque les entrées, jamais sans limite de temps. Il s'arrête avec ⌘ et esc (`UnlockGesture`), au verrouillage de la session et quand une application réserve le clavier. N'enregistre et ne journalise jamais les touches reçues.
 - **Métadonnées** : travaille sur une copie, jamais sur l'original. Refuse les programmes, archives et installateurs, pour que cet outil ne serve pas à contourner la quarantaine.
@@ -155,6 +161,7 @@ Nucleus manipule des fichiers système, des binaires, des services et des config
 - **Audit TCC, signatures et quarantaine** : reste strictement en lecture seule sur les bases/états TCC, la vérification `codesign` et la lecture `xattr` ; n'altère jamais silencieusement `com.apple.quarantine` ni les bases TCC sans action explicite, documentée et confirmée de l'utilisateur.
 - Valide et normalise tous les chemins (`URL`, résolution des liens symboliques, prévention des traversées de chemins et échappements hors des répertoires autorisés).
 - Évite toute injection de commande lors de l'exécution de processus externes (`Process` pour `brew`, `codesign`, `xattr`, `docker`, `xcrun`, `lsregister`, AppleScript) : passe toujours les arguments sous forme de tableau `[String]`, jamais via une chaîne shell interpolée.
+- Donne un `timeout` à chaque `Command` en lecture seule : un outil qui ne répond pas donne une erreur ou un état inconnu, jamais un état sûr. Une commande qui modifie quelque chose n'en a pas.
 - Ne range jamais un fichier exécutable dans un dossier `.lproj` : macOS 27 refuse de le lancer (`Operation not permitted`). La demande de mot de passe de Homebrew est dans `Resources/askpass-{fr,en}.sh`, et `build-app.sh` vérifie cette règle.
 - Lance un shell interactif uniquement avec `SessionRunner` : avec `ProcessRunner`, macOS le suspend quand Nucleus tourne dans un terminal.
 - Respecte les autorisations macOS existantes (Accès complet au disque, Automatisation, Notifications) et gère proprement les refus ou absences d'autorisation (avec redirection claire vers les Réglages Système si nécessaire).
@@ -193,6 +200,7 @@ Une modification visible n'est terminée que lorsque sa documentation est à jou
     - Ne mentionne pas la correction d'un défaut qui n'a jamais été publié.
     - Vérifie chaque affirmation dans le code. Seuls les titres, les éléments `-`, les paragraphes et la mise en forme en ligne sont affichés.
 - **README et `CONTRIBUTING.md`** : mets à jour les tableaux de fonctionnalités, la partie Sécurité et l'organisation des dossiers.
+- **`ROADMAP.md` et `docs/`** : coche une étape seulement quand elle est entièrement faite, et complète la liste des opérations quand une action est ajoutée.
 - **Images** : refais celles des écrans modifiés, dans les deux langues, en clair et en sombre, uniquement avec des applications et des fichiers fictifs.
 - **Ce fichier et les skills du projet** : mets-les à jour quand l'architecture, un domaine ou une règle change.
 - **Site web** (dépôt `Nucleus-Website`) : signale ce qui doit y être mis à jour.

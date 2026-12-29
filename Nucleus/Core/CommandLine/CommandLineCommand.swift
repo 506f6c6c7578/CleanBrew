@@ -19,7 +19,7 @@ package enum CommandLineCommand: String, CaseIterable, Identifiable, Sendable {
     }
 
     case status, check, apps, scan, orphans, rosetta, projects, models, launch, processes, crashes, ports, battery, disk
-    case env, keys, repos, protection, brew, log, help
+    case env, keys, repos, protection, trust, report, brew, log, help
     case clean, uninstall, duplicates
     case stop, hosts, sanitize
 
@@ -33,13 +33,13 @@ package enum CommandLineCommand: String, CaseIterable, Identifiable, Sendable {
         case .clean, .uninstall, .duplicates: .cleaning
         case .stop, .hosts, .sanitize: .action
         case .status, .check, .apps, .scan, .orphans, .rosetta, .projects, .models, .launch, .processes, .crashes, .ports, .battery, .disk,
-             .env, .keys, .repos, .protection, .brew, .log, .help: .analysis
+             .env, .keys, .repos, .protection, .trust, .report, .brew, .log, .help: .analysis
         }
     }
 
     package var signature: String {
         switch self {
-        case .scan, .uninstall: "\(rawValue) <\(String(localized: "nom"))>"
+        case .scan, .trust, .uninstall: "\(rawValue) <\(String(localized: "nom"))>"
         case .duplicates: "\(rawValue) <\(String(localized: "dossier"))>"
         case .disk: "\(rawValue) [\(String(localized: "dossier"))]"
         case .launch: "\(rawValue) [\(String(localized: "identifiant"))]"
@@ -48,7 +48,7 @@ package enum CommandLineCommand: String, CaseIterable, Identifiable, Sendable {
         case .hosts: "\(rawValue) [enable|disable <\(String(localized: "nom"))>]"
         case .sanitize: "\(rawValue) <\(String(localized: "fichier"))>..."
         case .status, .check, .apps, .orphans, .rosetta, .projects, .models, .processes, .crashes, .ports, .battery, .env, .keys, .repos,
-             .protection, .brew, .help, .clean: rawValue
+             .protection, .report, .brew, .help, .clean: rawValue
         }
     }
 
@@ -61,6 +61,8 @@ package enum CommandLineCommand: String, CaseIterable, Identifiable, Sendable {
         case .crashes: "Liste les applications qui ont planté"
         case .repos: "Liste les dépôts Git et ce qui n'est pas encore envoyé"
         case .protection: "Vérifie les protections de macOS"
+        case .trust: "Montre l'éditeur, la signature, l'origine et les accès d'une application"
+        case .report: "Prépare un diagnostic anonyme à joindre à une demande d'aide"
         case .apps: "Liste les applications et leur source"
         case .scan: "Analyse les résidus d'une application"
         case .orphans: "Liste les dossiers orphelins"

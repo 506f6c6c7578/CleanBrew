@@ -23,7 +23,7 @@ struct GitRepository: Sendable {
         let arguments = [
             "-c", "core.fsmonitor=false", "-C", project.path, "ls-files", "-z", "--", url.lastPathComponent,
         ]
-        guard let result = try? await runner.run(Command(executable: executable, arguments: arguments)), result.status == 0
+        guard let result = try? await runner.run(Command(executable: executable, arguments: arguments, timeout: .seconds(60))), result.status == 0
         else { return true }
         return !result.output.isEmpty
     }

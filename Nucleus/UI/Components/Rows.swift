@@ -56,7 +56,7 @@ struct ItemRow<Badges: View, Detail: View, Trailing: View>: View {
             }
             .lineLimit(1)
             Spacer(minLength: 8)
-            trailing
+            HStack(spacing: RowIconView.spacing) { trailing }.layoutPriority(1)
         }
         .padding(.vertical, 4)
         .alignmentGuide(.listRowSeparatorLeading) { _ in RowIconView.length + RowIconView.spacing }
@@ -71,6 +71,12 @@ struct DisclosureChevron: View {
             .font(.caption.weight(.semibold))
             .rotationEffect(.degrees(isExpanded ? 90 : 0))
             .accessibilityHidden(true)
+    }
+}
+
+struct RowChevron: View {
+    var body: some View {
+        Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.tertiary).accessibilityHidden(true)
     }
 }
 

@@ -28,13 +28,26 @@ import Testing
 
     @Test func recordsOneBatterySamplePerDay() async throws {
         let sandbox = try Sandbox()
-        let history = BatteryHistory(fileURL: BatteryHistory.defaultURL(layout: sandbox.layout))
+        let history = BatteryHistory(layout: sandbox.layout)
         let status = try #require(BatteryStatus(properties: Self.properties.merging(["DesignCapacity": 100, "AppleRawMaxCapacity": 90]) { $1 }))
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = .gmt
         let day = Date(timeIntervalSince1970: 1_700_000_000)
         for offset in [0, 60, 86400] { try await history.record(status, at: day.addingTimeInterval(TimeInterval(offset)), calendar: calendar) }
         #expect(await history.samples().map(\.date) == [day, day.addingTimeInterval(86400)])
+    }
+
+    @Test func measuresProcessorUsageBetweenTwoReadings() {
+        let start = ProcessorTime(busy: [UInt32.max - 9, 0, 0], idle: 100)
+        let end = ProcessorTime(busy: [10, 5, 0], idle: 175)
+        #expect(end.usage(since: start) == 0.25)
+        #expect(start.usage(since: start) == nil)
+    }
+
+    @Test func readsTheLoadOfThisMac() throws {
+        #expect(ProcessorTime.current() != nil)
+        let memory = try #require(MemoryUsage.current())
+        #expect(memory.used > 0 && memory.used <= memory.total)
     }
 
     @Test func attributesSleepBlockersToTheirBeneficiary() {

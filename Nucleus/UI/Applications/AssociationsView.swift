@@ -15,7 +15,7 @@ struct AssociationsView: View {
     var body: some View {
         VStack(spacing: 0) {
             SectionHeader(explanation: "Choisissez l'app qui ouvre chaque type de fichier. Pour un type absent de la liste, saisissez son extension.") {
-                Button("Réparer « Ouvrir avec »...") { isConfirmingRebuild = true }.disabled(isRebuilding)
+                Button("Réparer « Ouvrir avec »...") { isConfirmingRebuild = true }.disabled(isRebuilding || state.settings.isDryRun)
             }
             content
                 .loading(isRebuilding ? Activity(title: "Reconstruction de la liste...") : nil)
@@ -67,6 +67,7 @@ struct AssociationsView: View {
             }
             .labelsHidden()
             .frame(width: 220)
+            .disabled(state.settings.isDryRun)
         }
         .lineLimit(1)
         .padding(.vertical, 3)
