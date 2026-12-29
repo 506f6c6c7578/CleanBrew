@@ -41,6 +41,54 @@ import TestSupport
         #expect(FileInspector.exists(file.id))
     }
 
+    @Test func announcesAScanThatEndsOnAnotherPage() async throws {
+        let state = try Fixture().state
+        let model = ScanModel<Int>(page: .section(.crashes))
+        state.section = .crashes
+        await model.scan(state) { _ in
+            state.section = .hosts
+            #expect(state.hiddenWork.count == 1)
+            return 1
+        }
+        #expect(state.hiddenWork.isEmpty)
+        let toast = try #require(state.toasts.first)
+        #expect(!toast.isProblem)
+        state.open(toast)
+        #expect(state.section == .crashes)
+        #expect(state.toasts.isEmpty)
+    }
+
+    @Test func staysQuietWhenTheResultIsOnScreen() async throws {
+        let state = try Fixture().state
+        state.section = .crashes
+        await ScanModel<Int>(page: .section(.crashes)).scan(state) { _ in 1 }
+        state.show(StorageTab.summary)
+        await CleanupModel<LargeFile>(page: .storage(.largeFiles)).scan(state) { _ in [] }
+        #expect(state.toasts.isEmpty)
+    }
+
+    @Test func staysQuietWhenAScanIsCancelled() async throws {
+        let state = try Fixture().state
+        state.section = .hosts
+        let model = CleanupModel<LargeFile>(page: .storage(.largeFiles))
+        await model.scan(state) { _ in
+            model.cancel()
+            return []
+        }
+        #expect(state.toasts.isEmpty)
+        #expect(state.backgroundWork.isEmpty)
+    }
+
+    @Test func announcesTheSameScanOnlyOnce() async throws {
+        let state = try Fixture().state
+        state.section = .hosts
+        let model = ScanModel<Int>(page: .section(.crashes))
+        for _ in 0 ..< 2 { await model.scan(state) { _ in 1 } }
+        #expect(state.toasts.count == 1)
+        await model.scan(state) { _ in throw CocoaError(.fileReadNoPermission) }
+        #expect(state.toasts.map(\.isProblem) == [false, true])
+    }
+
     @Test func notifiesOnlyAboutNewImportantFindings() throws {
         let known = try finding(.crashes, .attention, "Acme")
         var seen = ReviewMemory()

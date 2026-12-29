@@ -30,14 +30,15 @@ final class DiskMapModel {
         let work = BackgroundWork(page: .section(.diskMap), progress: progress)
         state.begin(work)
         task = Task {
-            defer { state.end(work) }
             do {
                 let scan = try await operation(progress)
+                state.end(work, with: Task.isCancelled ? nil : work.scanResult())
                 guard !Task.isCancelled else { return }
                 self.scan = scan
                 trail = trail(in: scan.root, following: keepsTrail ? trail : [])
                 self.progress = nil
             } catch {
+                state.end(work)
                 guard !Task.isCancelled else { return }
                 self.progress = nil
                 state.report(error, title: "Analyse impossible")

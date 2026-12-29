@@ -54,11 +54,9 @@ final class MetadataModel {
         self.progress = progress
         let work = BackgroundWork(page: .section(.metadata), progress: progress)
         state.begin(work)
-        defer {
-            self.progress = nil
-            state.end(work)
-        }
         await operation(progress)
+        self.progress = nil
+        state.end(work, with: Toast(message: String(localized: "Métadonnées : traitement terminé"), isProblem: !problems.isEmpty, problems: problems))
     }
 
     private nonisolated static func map<Output: Sendable>(

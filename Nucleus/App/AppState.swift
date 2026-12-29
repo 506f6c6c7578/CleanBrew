@@ -389,8 +389,12 @@ final class AppState {
         backgroundWork.append(work)
     }
 
-    func end(_ work: BackgroundWork) {
+    func end(_ work: BackgroundWork, with result: Toast? = nil) {
         backgroundWork.removeAll { $0.id == work.id }
+        guard var result, !work.showsResult(on: page) else { return }
+        result.work = work
+        toasts.removeAll { $0.work?.page == work.page && $0.message == result.message }
+        show(result)
     }
 
     func open(_ work: BackgroundWork) {
@@ -400,6 +404,12 @@ final class AppState {
 
     func showToast(for outcomes: [CleaningOutcome], sizes: [String: Int64] = [:]) {
         if !outcomes.isEmpty { show(Toast(outcomes: outcomes, sizes: sizes)) }
+    }
+
+    func open(_ toast: Toast) {
+        guard let work = toast.work else { return }
+        dismiss(toast)
+        open(work)
     }
 
     func dismiss(_ toast: Toast) {
@@ -554,7 +564,6 @@ final class AppState {
         let work = BackgroundWork(page: page, command: name)
         console.start { [console, log] in
             self.begin(work)
-            defer { self.end(work) }
             do {
                 try await log.record(category, subject, isSimulation: isSimulation) { log in
                     try await operation { line in
@@ -562,16 +571,12 @@ final class AppState {
                         await console.append(line)
                     }
                 }
-                self.announceEnd(of: work, Toast(message: String(localized: "\(name) : commande terminée")))
+                self.end(work, with: Toast(message: String(localized: "\(name) : commande terminée")))
             } catch {
-                if !(error is CancellationError) { self.announceEnd(of: work, Toast(message: error.localizedDescription, isProblem: true)) }
+                self.end(work, with: error is CancellationError ? nil : Toast(message: error.localizedDescription, isProblem: true))
                 throw error
             }
         }
-    }
-
-    private func announceEnd(of work: BackgroundWork, _ toast: Toast) {
-        if !work.isVisible(on: page) { show(toast) }
     }
 
     private func runHomebrew(

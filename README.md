@@ -150,7 +150,7 @@ does not change anything. You can ignore a finding: it comes back if it gets wor
 
 With `⌘K`, you find a section, an application or a package. The arrows next to the title go back to previous pages. With `⌘?`,
 the help presents each feature. Lists with checkboxes can be searched and filtered. During a long scan, a progress bar shows how
-far it has got.
+far it has got. If it finishes while you are on another page, a notification takes you back to it in one click.
 
 The menu bar shows the available space, the processor, the memory and the findings to review. Nucleus offers a cleanup there when
 you delete an application in Finder. It can also repeat the Overview every day or every week and only notify you of a new finding,

@@ -150,7 +150,8 @@ vérifier et ne modifie rien. Vous pouvez ignorer un point : il revient s'il s'a
 
 Avec `⌘K`, vous trouvez une section, une application ou un paquet. Les flèches à côté du titre reviennent aux pages
 précédentes. Avec `⌘?`, l'aide présente chaque fonctionnalité. Les listes à cocher se cherchent et se filtrent. Pendant une
-longue analyse, une barre de progression montre où elle en est.
+longue analyse, une barre de progression montre où elle en est. Si elle se termine pendant que vous êtes sur une autre page, une
+notification vous y ramène en un clic.
 
 La barre des menus montre la place disponible, le processeur, la mémoire et les points à examiner. Nucleus y propose un
 nettoyage quand vous supprimez une application dans le Finder. Il peut aussi refaire le Bilan chaque jour ou chaque semaine et

@@ -38,6 +38,7 @@ Use the shared components before creating a view.
 | State or confidence | `Badge` |
 | Long task | `Activity` and `WorkProgressView` |
 | Result of a deletion | Toast, already added by `AppState.clean` |
+| End of a task on another page | Toast that opens the page, added by `AppState.end(_:with:)` |
 
 Use a chart only when it explains a change or a proportion. No decorative statistic.
 

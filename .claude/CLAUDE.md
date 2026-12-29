@@ -88,6 +88,8 @@ Avant toute modification :
 - Une analyse longue doit s'arrêter dès que sa tâche est annulée (`Task.isCancelled`).
 
 - Changer de page n'arrête jamais une tâche : garde son modèle dans l'environnement (`PageModels`), pas dans la vue, et déclare-la avec un `BackgroundWork` (`CleanupModel(page:)` s'en charge). La barre latérale montre alors celles qui continuent sur une autre page.
+- Termine un `BackgroundWork` avec `AppState.end(_:with:)` : le toast donné ne s'affiche que si le résultat n'est pas déjà à l'écran, et un clic dessus ouvre la page. N'en donne pas pour une tâche interrompue ou une erreur déjà montrée dans une alerte.
+- Un bouton de la barre des menus qui ouvre Nucleus passe par `close(then:)` dans `MenuBarContent`, pour fermer sa fenêtre avec `dismiss`.
 - Les toasts et les tâches en cours s'empilent avec `CardStack` : une seule carte lisible, les suivantes attendent dessous, un clic déplie la pile, et le minuteur d'un toast démarre quand il passe devant.
 
 ### Journal des opérations

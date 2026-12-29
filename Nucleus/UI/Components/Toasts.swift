@@ -6,8 +6,11 @@ struct Toast: Identifiable {
     let message: String
     var isProblem = false
     var problems: [CleaningOutcome] = []
+    var work: BackgroundWork?
 
     var duration: Duration { isProblem ? .seconds(12) : .seconds(5) }
+
+    func opensPage(at placement: CardPlacement) -> Bool { work != nil && placement.waitingCount == 0 }
 }
 
 extension Toast {
@@ -27,7 +30,7 @@ struct ToastStack: View {
     var body: some View {
         CardStack(items: state.toasts, edge: .trailing, isExpanded: $isExpanded) { toast, placement in
             ToastCard(toast: toast, placement: placement, isPaused: isHovered) {
-                if state.toasts.count > 1 { isExpanded.toggle() }
+                activate(toast, placement)
             } onDismiss: {
                 state.dismiss(toast)
             }
@@ -36,6 +39,14 @@ struct ToastStack: View {
         .onChange(of: state.toasts.isEmpty) { isHovered = false }
         .frame(width: Self.width)
         .padding(Self.margin)
+    }
+
+    private func activate(_ toast: Toast, _ placement: CardPlacement) {
+        if toast.opensPage(at: placement) {
+            state.open(toast)
+        } else if state.toasts.count > 1 {
+            isExpanded.toggle()
+        }
     }
 }
 
@@ -47,7 +58,7 @@ private struct ToastCard: View {
     let toast: Toast
     let placement: CardPlacement
     let isPaused: Bool
-    let onToggle: () -> Void
+    let onActivate: () -> Void
     let onDismiss: () -> Void
 
     var body: some View {
@@ -59,6 +70,7 @@ private struct ToastCard: View {
                 Text(toast.message).fontWeight(.medium)
                 Spacer(minLength: 8)
                 WaitingCount(count: placement.waitingCount)
+                if opensPage { RowChevron() }
                 Button("Masquer", systemImage: "xmark", action: onDismiss)
                     .labelStyle(.iconOnly)
                     .buttonStyle(.borderless)
@@ -75,11 +87,14 @@ private struct ToastCard: View {
         .offset(x: offset)
         .animates(offset)
         .gesture(swipe)
-        .onTapGesture(perform: onToggle)
-        .accessibilityAction(named: Text("Tout afficher"), onToggle)
+        .onTapGesture(perform: onActivate)
+        .help(opensPage ? "Revenir à cette page" : "")
+        .accessibilityAction(named: Text(opensPage ? "Revenir à cette page" : "Tout afficher"), onActivate)
         .onChange(of: placement.isFront, initial: true) { if placement.isFront { AccessibilityNotification.Announcement(toast.message).post() } }
         .task(id: isExpiring) { await dismissAfterDelay() }
     }
+
+    private var opensPage: Bool { toast.opensPage(at: placement) }
 
     private var isExpiring: Bool { placement.isFront && !isPaused }
 

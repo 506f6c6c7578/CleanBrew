@@ -22,10 +22,6 @@ final class ScanModel<Value: Sendable> {
         self.progress = progress
         let work = BackgroundWork(page: page, progress: progress)
         state.begin(work)
-        defer {
-            state.end(work)
-            self.progress = nil
-        }
         do {
             value = try await Task { try await operation(progress) }.value
             problem = nil
@@ -33,6 +29,8 @@ final class ScanModel<Value: Sendable> {
             value = nil
             problem = error
         }
+        self.progress = nil
+        state.end(work, with: work.scanResult(isFailure: problem != nil))
     }
 
     func update(_ transform: (Value) -> Value) {

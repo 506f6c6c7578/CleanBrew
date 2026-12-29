@@ -1,3 +1,5 @@
+"%@ : analyse impossible" = "%@: scan failed";
+"%@ : analyse terminée" = "%@: scan finished";
 "%@ : commande terminée" = "%@: command finished";
 "%@ a changé depuis l'analyse : relancez-la" = "%@ has changed since the scan: run it again";
 "%@ a renvoyé trop de données" = "%@ returned too much data";
@@ -782,6 +784,7 @@
 "Mots de passe" = "Passwords";
 "Mémoire" = "Memory";
 "Métadonnées" = "Metadata";
+"Métadonnées : traitement terminé" = "Metadata: processing finished";
 "Même éditeur que %@, encore installée" = "Same developer as %@, still installed";
 "N'est pas un dossier" = "Not a folder";
 "N'est plus considéré comme orphelin" = "No longer considered orphaned";

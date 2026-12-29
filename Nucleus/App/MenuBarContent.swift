@@ -6,6 +6,7 @@ struct MenuBarContent: View {
 
     @Environment(AppState.self) private var state
     @Environment(SettingsStore.self) private var settings
+    @Environment(\.dismiss) private var dismiss
     @State private var capacity: VolumeCapacity?
 
     var body: some View {
@@ -20,11 +21,11 @@ struct MenuBarContent: View {
                 }
                 ForEach(state.removedApplications) { app in
                     Divider()
-                    row("Examiner \(app.identity.displayName)...", symbol: "trash", color: .caution) { state.reviewRemoval(app) }
+                    row("Examiner \(app.identity.displayName)...", symbol: "trash", color: .caution) { close { state.reviewRemoval(app) } }
                 }
                 if let offer = state.updates.offer {
                     Divider()
-                    row(offer.menuTitle, symbol: "arrow.down.circle", color: .safe, action: state.acceptUpdateOffer)
+                    row(offer.menuTitle, symbol: "arrow.down.circle", color: .safe) { close(then: state.acceptUpdateOffer) }
                 }
             }
             .card()
@@ -89,8 +90,15 @@ struct MenuBarContent: View {
     }
 
     private func open(_ section: AppSection) {
-        state.section = section
-        state.openMainWindow()
+        close {
+            state.section = section
+            state.openMainWindow()
+        }
+    }
+
+    private func close(then action: () -> Void) {
+        dismiss()
+        action()
     }
 
     private nonisolated static func readCapacity() async -> VolumeCapacity? { .current() }

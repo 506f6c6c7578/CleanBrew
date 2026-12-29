@@ -126,8 +126,8 @@ final class CleanupModel<Item: CleanupItem> {
         self.task = task
         let work = page.map { BackgroundWork(page: $0, progress: progress) }
         if let work { state.begin(work) }
-        defer { if let work { state.end(work) } }
         let results = await task.value
+        if let work { state.end(work, with: task.isCancelled ? nil : work.scanResult()) }
         guard !task.isCancelled else { return }
         self.progress = nil
         setItems(results)
