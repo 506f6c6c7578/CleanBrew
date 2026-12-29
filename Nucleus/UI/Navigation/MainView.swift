@@ -151,6 +151,8 @@ private struct Sidebar: View {
                     row(for: .settings)
                     row(for: .help)
                     row(for: .about)
+                } header: {
+                    VStack { Divider() }.padding(.trailing, 12).accessibilityHidden(true)
                 }
             }
             .mask { ScrollEdgeFade() }

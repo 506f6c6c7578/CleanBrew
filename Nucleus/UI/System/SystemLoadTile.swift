@@ -11,7 +11,7 @@ private final class SystemLoadModel {
         let usage: Double
     }
 
-    static let maximumSamples = 60
+    private static let maximumSamples = 60
     private static let interval = Duration.seconds(2)
 
     private(set) var samples: [Sample] = []
@@ -40,8 +40,7 @@ struct SystemLoadTile: View {
     @State private var model = SystemLoadModel()
 
     var body: some View {
-        StatTile(title: "Processeur et mémoire", value: value, detail: detail, symbol: "cpu")
-            .overlay(alignment: .topTrailing) { curve.frame(width: 60, height: 30).padding(14) }
+        StatTile(title: "Processeur et mémoire", value: value, detail: detail, symbol: "cpu") { curve.frame(maxWidth: 90, maxHeight: 26) }
             .task { await model.follow() }
     }
 
@@ -67,10 +66,11 @@ struct SystemLoadTile: View {
         }
         .chartXAxis(.hidden)
         .chartYAxis(.hidden)
-        .chartXScale(domain: firstIndex ... firstIndex + SystemLoadModel.maximumSamples - 1)
+        .chartXScale(domain: firstIndex ... max(lastIndex, firstIndex + 1))
         .chartYScale(domain: 0 ... 1)
         .accessibilityHidden(true)
     }
 
     private var firstIndex: Int { model.samples.first?.id ?? 0 }
+    private var lastIndex: Int { model.samples.last?.id ?? 0 }
 }

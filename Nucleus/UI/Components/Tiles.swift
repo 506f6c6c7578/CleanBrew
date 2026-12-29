@@ -1,27 +1,51 @@
 import SwiftUI
 
 struct TileGrid<Content: View>: View {
-    var minimumWidth: CGFloat = 170
+    private static var spacing: CGFloat { 12 }
+
+    var columnCount: Int?
     @ViewBuilder let content: Content
 
     var body: some View {
-        LazyVGrid(columns: [GridItem(.adaptive(minimum: minimumWidth), spacing: 12)], spacing: 12) { content }
+        LazyVGrid(columns: columns, spacing: Self.spacing) { content }
+    }
+
+    private var columns: [GridItem] {
+        guard let columnCount else { return [GridItem(.adaptive(minimum: 170), spacing: Self.spacing)] }
+        return Array(repeating: GridItem(.flexible(), spacing: Self.spacing), count: columnCount)
     }
 }
 
-struct StatTile: View {
+struct StatTile<Accessory: View>: View {
     let title: LocalizedStringResource
     let value: String
-    var detail: String?
+    let detail: String?
     let symbol: String
-    var color = Color.brandSoft
+    let color: Color
+    let accessory: Accessory
+
+    init(
+        title: LocalizedStringResource, value: String, detail: String? = nil, symbol: String, color: Color = .brandSoft,
+        @ViewBuilder accessory: () -> Accessory = { EmptyView() }
+    ) {
+        self.title = title
+        self.value = value
+        self.detail = detail
+        self.symbol = symbol
+        self.color = color
+        self.accessory = accessory()
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             Label { Text(title) } icon: { Image(systemName: symbol).foregroundStyle(color) }
                 .font(.callout)
                 .foregroundStyle(.secondary)
-            Text(value).font(.title.weight(.semibold)).monospacedDigit().contentTransition(.numericText())
+            HStack(spacing: 12) {
+                Text(value).font(.title.weight(.semibold)).monospacedDigit().contentTransition(.numericText()).layoutPriority(1)
+                Spacer(minLength: 0)
+                accessory
+            }
             Text(detail ?? " ").font(.caption).foregroundStyle(.secondary)
         }
         .lineLimit(1)

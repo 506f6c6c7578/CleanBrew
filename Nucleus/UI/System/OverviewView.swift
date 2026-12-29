@@ -188,7 +188,7 @@ private struct OverviewTiles: View {
     let review: Review
 
     var body: some View {
-        TileGrid(minimumWidth: 230) {
+        TileGrid(columnCount: 3) {
             if settings.isVisible(.protection) {
                 ForEach(review.protections.filter { [.diskEncryption, .systemUpdates].contains($0.kind) }) { check in
                     TileButton { state.section = .protection } tile: {
