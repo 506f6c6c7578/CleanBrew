@@ -64,7 +64,7 @@ struct ScoredSections<Item: ScoredItem, Detail: View>: View {
 
     var body: some View {
         ForEach(Confidence.allCases.reversed(), id: \.self) { confidence in
-            let items = model.items.filter { $0.confidence == confidence }
+            let items = model.visibleItems.filter { $0.confidence == confidence }
             if !items.isEmpty {
                 Section {
                     ForEach(items) { item in
@@ -98,7 +98,7 @@ struct CleanupBar<Item: CleanupItem>: View {
         VStack(spacing: 0) {
             Divider()
             HStack(spacing: 12) {
-                SelectAllToggle(title: "Tout sélectionner", items: model.items, model: model)
+                SelectAllToggle(title: "Tout sélectionner", items: model.visibleItems, model: model)
                 Spacer(minLength: 8)
                 Text(summary).font(.callout).monospacedDigit().foregroundStyle(.secondary)
                 Button(actionTitle, role: .destructive) { isConfirming = true }
@@ -122,8 +122,10 @@ struct CleanupBar<Item: CleanupItem>: View {
 
     private var summary: String {
         let count = model.selectedFiles.count
-        guard count > 0 else { return String(localized: "Aucune sélection") }
-        return [String(localized: "\(count) éléments"), model.selectedSize.formatted(.byteCount(style: .file))].joined(separator: " · ")
+        let size = model.selectedSizes.values.reduce(0, +).formatted(.byteCount(style: .file))
+        let hidden = model.hiddenSelectionCount
+        let selected = count > 0 ? [String(localized: "\(count) éléments"), size] : [String(localized: "Aucune sélection")]
+        return (selected + (hidden > 0 ? [String(localized: "\(hidden) masqués, conservés")] : [])).joined(separator: " · ")
     }
 
     private var isDisabled: Bool {
@@ -137,6 +139,7 @@ struct CleanupList<Item: CleanupItem, Rows: View>: View {
     var explanation: LocalizedStringResource?
     let emptyTitle: LocalizedStringResource
     var emptyMessage: LocalizedStringResource = "Tout est déjà propre."
+    var prompt: LocalizedStringKey = "Nom ou chemin"
     let confirmation: LocalizedStringResource
     let scan: () async -> Void
     let clean: () async -> Void
@@ -144,9 +147,12 @@ struct CleanupList<Item: CleanupItem, Rows: View>: View {
 
     var body: some View {
         VStack(spacing: 0) {
+            CleanupFilterBar(model: model).disabled(isScanning)
             Group {
                 if model.items.isEmpty, !isScanning {
                     EmptyStateView(title: emptyTitle, symbol: "checkmark.circle", message: emptyMessage)
+                } else if model.visibleItems.isEmpty, !isScanning {
+                    EmptyFilterView(action: model.clearFilter)
                 } else {
                     List {
                         if let explanation, !model.items.isEmpty { ListExplanation(text: explanation) }
@@ -160,6 +166,7 @@ struct CleanupList<Item: CleanupItem, Rows: View>: View {
                 CleanupBar(model: model, title: "Mettre à la Corbeille", confirmation: String(localized: confirmation), action: clean)
             }
         }
+        .searchable(text: Bindable(model).filter.search, prompt: prompt)
         .task { if !model.hasScanned { await scan() } }
     }
 

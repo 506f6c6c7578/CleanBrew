@@ -25,6 +25,8 @@ final class AppState {
     let settings: SettingsStore
     let console = BrewConsole()
     let updates = UpdateController()
+    let overview = ScanModel<Review>(page: .section(.overview))
+    let metadata = MetadataModel()
 
     var section: AppSection
     var packageSearch = ""
@@ -42,7 +44,6 @@ final class AppState {
     var alert: AlertContent?
     var target: ResidualsModel?
     var isShowingAccessGuide = false
-    var opensReleaseNotes = false
     var highlightedLaunchItem: LaunchItem.ID?
     private(set) var toasts: [Toast] = []
     private(set) var backgroundWork: [BackgroundWork] = []
@@ -52,38 +53,56 @@ final class AppState {
     private(set) var applications: [InstalledApp] = []
     private(set) var removedApplications: [InstalledApp] = []
     private(set) var newLaunchItems: Set<LaunchItem.ID> = []
+    private(set) var recovery: SpaceRecovery?
     private(set) var hasFullDiskAccess = false
     private(set) var isLoading = false
     private(set) var activity: Activity?
 
-    @ObservationIgnored let runtime: any ApplicationRuntime = SystemApplicationRuntime()
+    @ObservationIgnored let layout: FileSystemLayout
+    @ObservationIgnored let runtime: any ApplicationRuntime
     @ObservationIgnored let brew: HomebrewService
     @ObservationIgnored let journal: OperationJournal
-    @ObservationIgnored let log = ActivityLog(source: .application)
+    @ObservationIgnored let log: ActivityLog
     @ObservationIgnored let launchItems = LaunchItemService()
     @ObservationIgnored let containers = ContainerEngine.allCases.map { ContainerService(engine: $0) }
-    @ObservationIgnored let configuration = ConfigurationService()
-    @ObservationIgnored let batteryHistory = BatteryHistory()
-    @ObservationIgnored let capacityHistory = CapacityHistory()
+    @ObservationIgnored let configuration: ConfigurationService
+    @ObservationIgnored let batteryHistory: BatteryHistory
+    @ObservationIgnored let capacityHistory: CapacityHistory
     @ObservationIgnored let simulators = SimulatorService()
     @ObservationIgnored private let cleaner: SafeCleanerService
     @ObservationIgnored private let uninstaller: UninstallService
-    @ObservationIgnored private let discovery = AppDiscoveryService()
-    @ObservationIgnored private let permissions = PermissionManager()
+    @ObservationIgnored private let discovery: AppDiscoveryService
+    @ObservationIgnored private let permissions: PermissionManager
     @ObservationIgnored private let notifier = RemovalNotifier()
-    @ObservationIgnored private let projectReminder = ProjectReminder()
+    @ObservationIgnored private let projectReminder = PeriodicTask(name: "projects", interval: ProjectReminder.checkInterval)
+    @ObservationIgnored private let scheduledReview = PeriodicTask(name: "review", interval: ReviewSchedule.checkInterval)
     @ObservationIgnored private var watchers: [ApplicationWatcher] = []
-    @ObservationIgnored private var launchTracker = LaunchItemTracker()
+    @ObservationIgnored private var launchTracker: LaunchItemTracker
     @ObservationIgnored private var sizeTask: Task<Void, Never>?
     @ObservationIgnored private var showMainWindow: (() -> Void)?
+    @ObservationIgnored private var opensWhenActivated = false
+    @ObservationIgnored private var showReleaseNotes: (() -> Void)?
+    @ObservationIgnored private var opensReleaseNotesWhenActivated = false
     @ObservationIgnored private var refreshTask: Task<Void, Never>?
 
-    init(settings: SettingsStore = SettingsStore()) {
+    init(
+        settings: SettingsStore = SettingsStore(), layout: FileSystemLayout = .system, brew: HomebrewService = HomebrewService(),
+        runtime: any ApplicationRuntime = SystemApplicationRuntime(), trash: (any Trashing)? = nil
+    ) {
         self.settings = settings
+        self.layout = layout
+        self.brew = brew
+        self.runtime = runtime
         section = AppSection.allCases.first(where: settings.isVisible) ?? .settings
-        brew = HomebrewService()
-        journal = OperationJournal(fileURL: OperationJournal.defaultURL())
-        cleaner = SafeCleanerService(trash: SystemTrash(), journal: journal)
+        log = ActivityLog(source: .application, layout: layout)
+        configuration = ConfigurationService(layout: layout)
+        batteryHistory = BatteryHistory(layout: layout)
+        capacityHistory = CapacityHistory(layout: layout)
+        discovery = AppDiscoveryService(layout: layout)
+        permissions = PermissionManager(layout: layout)
+        launchTracker = LaunchItemTracker(layout: layout)
+        journal = OperationJournal(fileURL: OperationJournal.defaultURL(layout: layout))
+        cleaner = SafeCleanerService(trash: trash ?? SystemTrash(layout: layout), journal: journal)
         uninstaller = UninstallService(
             brew: brew,
             cleaner: cleaner,
@@ -93,11 +112,15 @@ final class AppState {
         )
     }
 
-    var safety: SafetyGuard { SafetyGuard(exclusions: settings.exclusions) }
+    var safety: SafetyGuard { SafetyGuard(layout: layout, exclusions: settings.exclusions) }
     var isCleaning: Bool { activity != nil }
     var isBusy: Bool { isCleaning || console.isRunning }
     var storageTabs: [StorageTab] { StorageTab.allCases.filter { $0 != .simulators || simulators != nil } }
     var isBrewInstalled: Bool { brew.executable != nil }
+
+    var findings: (new: [ReviewFinding], known: [ReviewFinding]) {
+        settings.ignoredFindings.split((overview.value?.findings ?? []).filter { settings.isVisible($0.subject.page.section) })
+    }
 
     var needsFullDiskAccess: Bool { !hasFullDiskAccess && !catalog.applications.isEmpty }
 
@@ -109,9 +132,12 @@ final class AppState {
         OrphanDetector(safety: safety, runtime: runtime, hasFullDiskAccess: hasFullDiskAccess)
     }
 
-    func activate(showMainWindow: @escaping () -> Void) async {
+    func activate(showMainWindow: @escaping () -> Void, showReleaseNotes: @escaping () -> Void) async {
         guard self.showMainWindow == nil else { return }
         self.showMainWindow = showMainWindow
+        self.showReleaseNotes = showReleaseNotes
+        if opensWhenActivated { openMainWindow() }
+        if opensReleaseNotesWhenActivated { openReleaseNotes() }
         notifier.activate { [weak self] subject in self?.openNotification(about: subject) }
         await refresh()
         updateWatcher()
@@ -146,8 +172,39 @@ final class AppState {
     var canOpenMainWindow: Bool { showMainWindow != nil }
 
     func openMainWindow() {
-        showMainWindow?()
-        showUnseenReleaseNotes()
+        guard let showMainWindow else { return opensWhenActivated = true }
+        showMainWindow()
+    }
+
+    func openReleaseNotes() {
+        guard let showReleaseNotes else { return opensReleaseNotesWhenActivated = true }
+        showReleaseNotes()
+    }
+
+    func uninstallApplication(at url: URL) async {
+        section = .uninstaller
+        openMainWindow()
+        await loadIfNeeded()
+        if application(at: url) == nil { await refresh() }
+        guard let app = application(at: url) else {
+            alert = AlertContent(
+                title: "Application non prise en charge",
+                message: "\(url.deletingPathExtension().lastPathComponent) n'est pas dans la liste du désinstalleur. Les applications de macOS et celles rangées hors des dossiers Applications n'y figurent pas."
+            )
+            return
+        }
+        review(app, isRemoved: false)
+    }
+
+    func prepareForSharing(_ files: [URL]) async {
+        section = .metadata
+        openMainWindow()
+        await metadata.add(files, self)
+    }
+
+    private func application(at url: URL) -> InstalledApp? {
+        let path = FileInspector.canonicalPath(url.path) ?? url.path
+        return applications.first { $0.id == path }
     }
 
     func startUpdates() {
@@ -161,10 +218,6 @@ final class AppState {
     func acceptUpdateOffer() {
         if case .available = updates.offer { openMainWindow() }
         updates.acceptOffer()
-    }
-
-    func showUnseenReleaseNotes() {
-        if updates.takeUnseenReleaseNotes() { opensReleaseNotes = true }
     }
 
     func testNotification() async -> Bool {
@@ -194,7 +247,9 @@ final class AppState {
         watchers.forEach { $0.stop() }
         watchers = []
         projectReminder.stop()
+        scheduledReview.stop()
         guard settings.watchesRemovals else { return }
+        if settings.reviewSchedule != .never { scheduledReview.start { [weak self] in await self?.reviewOnSchedule() } }
         if settings.remindsProjects { projectReminder.start { [weak self] in await self?.remindInactiveProjects() } }
         Task { await notifier.requestAuthorization() }
         let folders = FileSystemLayout.system.applicationDirectories
@@ -343,8 +398,8 @@ final class AppState {
         show(work.page)
     }
 
-    func showToast(for outcomes: [CleaningOutcome]) {
-        if !outcomes.isEmpty { show(Toast(outcomes: outcomes)) }
+    func showToast(for outcomes: [CleaningOutcome], sizes: [String: Int64] = [:]) {
+        if !outcomes.isEmpty { show(Toast(outcomes: outcomes, sizes: sizes)) }
     }
 
     func dismiss(_ toast: Toast) {
@@ -352,7 +407,10 @@ final class AppState {
     }
 
     @discardableResult
-    func clean(_ files: [CleanableFile], origin: String, refused: [CleaningOutcome] = []) async -> [CleaningOutcome]? {
+    func clean(
+        _ files: [CleanableFile], sizes: [String: Int64] = [:], origin: String, refused: [CleaningOutcome] = []
+    ) async -> [CleaningOutcome]? {
+        let capacity = await Self.readCapacity()
         let progress = WorkProgress()
         let isDryRun = settings.isDryRun
         let activity = Activity(title: isDryRun ? "Simulation en cours..." : "Mise à la Corbeille...", progress: progress)
@@ -362,14 +420,35 @@ final class AppState {
                 files, origin: origin, safety: self.safety, dryRun: isDryRun, progress: progress, log: log
             ) + refused
         }
-        if let outcomes { showToast(for: outcomes) }
+        if let outcomes {
+            showToast(for: outcomes, sizes: sizes)
+            await rememberRecovery(outcomes, sizes: sizes, since: capacity)
+        }
         return outcomes
     }
 
-    func uninstall(_ request: UninstallRequest) async -> [CleaningOutcome]? {
+    func forgetRecovery() {
+        recovery = nil
+    }
+
+    func recoveryBalance() async -> SpaceRecovery.Balance? {
+        guard let recovery, let capacity = await Self.readCapacity() else { return nil }
+        return await recovery.balance(entries: journal.entries(), free: capacity.free)
+    }
+
+    private func rememberRecovery(_ outcomes: [CleaningOutcome], sizes: [String: Int64], since capacity: VolumeCapacity?) async {
+        guard let capacity,
+              let next = await SpaceRecovery(outcomes: outcomes, sizes: sizes, entries: journal.entries(), freeBefore: capacity.free)
+        else { return }
+        let isPending = await recoveryBalance().map { $0.inTrash > 0 } ?? false
+        recovery = isPending ? recovery?.merging(next) : next
+    }
+
+    func uninstall(_ request: UninstallRequest, sizes: [String: Int64] = [:]) async -> [CleaningOutcome]? {
+        let capacity = await Self.readCapacity()
         let console = console
         let title: LocalizedStringResource = settings.isDryRun ? "Simulation en cours..." : "Suppression de \(request.app.displayName)..."
-        return await perform(Activity(title: title), .uninstall, request.app.displayName, isSimulation: settings.isDryRun) { log in
+        let outcomes = await perform(Activity(title: title), .uninstall, request.app.displayName, isSimulation: settings.isDryRun) { log in
             let outcomes = try await self.uninstaller.uninstall(
                 request,
                 safety: self.safety,
@@ -385,6 +464,8 @@ final class AppState {
             }
             return outcomes
         }
+        if let outcomes { await rememberRecovery(outcomes, sizes: sizes, since: capacity) }
+        return outcomes
     }
 
     func restore(_ entry: JournalEntry) async {
@@ -576,10 +657,25 @@ final class AppState {
     }
 
     private func remindInactiveProjects() async {
-        guard settings.remindsProjects, !isBusy, ProjectReminder.isDue(since: settings.lastProjectReminder) else { return }
+        guard settings.remindsProjects, !isBusy,
+              PeriodicTask.isDue(since: settings.lastProjectReminder, every: ProjectReminder.period) else { return }
         settings.lastProjectReminder = .now
         let size = await ProjectReminder.inactiveProjects(safety: safety).map(\.size).reduce(0, +)
         if size > 0 { notifier.notifyInactiveProjects(size: size) }
+    }
+
+    func reviewOnSchedule(now: Date = .now) async {
+        guard let period = settings.reviewSchedule.period, !isBusy, !overview.isScanning,
+              PeriodicTask.isDue(since: settings.lastReview, every: period, now: now) else { return }
+        let seen = settings.seenFindings
+        await overview.scan(self)
+        let findings = Self.unseen(findings.new, since: seen)
+        if !findings.isEmpty { notifier.notifyFindings(findings) }
+    }
+
+    static func unseen(_ findings: [ReviewFinding], since seen: ReviewMemory?) -> [ReviewFinding] {
+        guard let seen else { return [] }
+        return seen.split(findings).new.filter { $0.severity <= .attention }
     }
 
     private func forgetRemovedLaunchItems() {
@@ -607,6 +703,8 @@ final class AppState {
             section = .launchItems
         case .projects:
             show(.projects)
+        case .review:
+            section = .overview
         case .general:
             break
         }

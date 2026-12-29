@@ -17,6 +17,9 @@ final class SettingsStore {
         static let opensReducedAtLogin = "opensReducedAtLogin"
         static let hiddenSections = "hiddenSections"
         static let collapsedGroups = "collapsedGroups"
+        static let reviewSchedule = "reviewSchedule"
+        static let lastReview = "lastReview"
+        static let seenFindings = "seenFindings"
     }
 
     var isDryRun: Bool { didSet { defaults.set(isDryRun, forKey: StoredPreferences.Key.dryRun) } }
@@ -24,6 +27,12 @@ final class SettingsStore {
     var watchesRemovals: Bool { didSet { defaults.set(watchesRemovals, forKey: Key.watchesRemovals) } }
     var remindsProjects: Bool { didSet { defaults.set(remindsProjects, forKey: Key.remindsProjects) } }
     var lastProjectReminder: Date? { didSet { defaults.set(lastProjectReminder, forKey: Key.lastProjectReminder) } }
+    var reviewSchedule: ReviewSchedule { didSet { defaults.set(reviewSchedule.rawValue, forKey: Key.reviewSchedule) } }
+    private(set) var lastReview: Date? { didSet { defaults.set(lastReview, forKey: Key.lastReview) } }
+    private(set) var seenFindings: ReviewMemory? { didSet { defaults.set(seenFindings?.data, forKey: Key.seenFindings) } }
+    private(set) var ignoredFindings: ReviewMemory {
+        didSet { defaults.set(ignoredFindings.data, forKey: StoredPreferences.Key.ignoredFindings) }
+    }
     var storageTab: StorageTab { didSet { defaults.set(storageTab.rawValue, forKey: Key.storageTab) } }
     var tracksCapacity: Bool { didSet { defaults.set(tracksCapacity, forKey: Key.tracksCapacity) } }
     var keyboardCleaningLimit: KeyboardCleaningLimit {
@@ -66,6 +75,10 @@ final class SettingsStore {
         watchesRemovals = defaults.bool(forKey: Key.watchesRemovals)
         remindsProjects = defaults.bool(forKey: Key.remindsProjects)
         lastProjectReminder = defaults.object(forKey: Key.lastProjectReminder) as? Date
+        reviewSchedule = defaults.string(forKey: Key.reviewSchedule).flatMap(ReviewSchedule.init) ?? .never
+        lastReview = defaults.object(forKey: Key.lastReview) as? Date
+        seenFindings = defaults.data(forKey: Key.seenFindings).map(ReviewMemory.init)
+        ignoredFindings = ReviewMemory(data: defaults.data(forKey: StoredPreferences.Key.ignoredFindings))
         storageTab = defaults.string(forKey: Key.storageTab).flatMap(StorageTab.init) ?? .summary
         tracksCapacity = defaults.bool(forKey: Key.tracksCapacity)
         keyboardCleaningLimit = KeyboardCleaningLimit(rawValue: defaults.integer(forKey: Key.keyboardCleaningLimit)) ?? .fiveMinutes
@@ -98,6 +111,19 @@ final class SettingsStore {
 
     func setExpanded(_ isExpanded: Bool, _ group: AppSectionGroup) {
         if isExpanded { collapsedGroups.remove(group) } else { collapsedGroups.insert(group) }
+    }
+
+    func ignore(_ finding: ReviewFinding) {
+        ignoredFindings.add(finding)
+    }
+
+    func stopIgnoring(_ subject: ReviewFinding.Subject) {
+        ignoredFindings.remove(subject)
+    }
+
+    func remember(_ review: Review) {
+        lastReview = review.date
+        seenFindings = (seenFindings ?? ReviewMemory()).updated(with: review)
     }
 
     func addExclusion(_ value: String) -> Bool {

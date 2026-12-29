@@ -3,6 +3,7 @@ import Foundation
 import ImageIO
 @testable import NucleusCore
 import Testing
+import TestSupport
 import UniformTypeIdentifiers
 
 @Suite struct FileToolsTests {

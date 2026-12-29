@@ -1,6 +1,7 @@
 import Foundation
 @testable import NucleusCore
 import Testing
+import TestSupport
 
 @Suite struct ArchitectureTests {
     private static let arm64: UInt32 = 0x0100_000C

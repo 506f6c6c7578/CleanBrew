@@ -21,6 +21,8 @@ let package = Package(
             sources: ["App", "UI"]
         ),
         .executableTarget(name: "NucleusCLI", dependencies: ["NucleusCore"], path: "NucleusCLI"),
-        .testTarget(name: "NucleusCoreTests", dependencies: ["NucleusCore"], path: "Tests/NucleusCoreTests"),
+        .target(name: "TestSupport", dependencies: ["NucleusCore"], path: "Tests/TestSupport"),
+        .testTarget(name: "NucleusCoreTests", dependencies: ["NucleusCore", "TestSupport"], path: "Tests/NucleusCoreTests"),
+        .testTarget(name: "NucleusTests", dependencies: ["Nucleus", "NucleusCore", "TestSupport"], path: "Tests/NucleusTests"),
     ]
 )

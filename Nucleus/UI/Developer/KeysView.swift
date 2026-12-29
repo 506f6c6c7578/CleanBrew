@@ -65,7 +65,7 @@ struct KeysView: View {
             if !key.comment.isEmpty { Text(key.comment).foregroundStyle(.tertiary).truncationMode(.middle) }
         } trailing: {
             if let date = key.creationDate { Text(date.formatted(date: .abbreviated, time: .omitted)).font(.caption).foregroundStyle(.secondary) }
-            CopyButton(title: "Copier l'empreinte", text: key.fingerprint)
+            CopyButton(title: "Copier l'empreinte", text: key.fingerprint, item: key.url.lastPathComponent)
         }
         .contextMenu { FinderButton(url: key.url) }
     }

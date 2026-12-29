@@ -21,7 +21,7 @@ final class OrphansModel {
         let refused = files.filter { !stillOrphaned.contains($0) && FileInspector.exists($0.url.path) }.map {
             CleaningOutcome(url: $0.url, result: .refused(String(localized: "N'est plus considéré comme orphelin")))
         }
-        guard let outcomes = await state.clean(files.filter(stillOrphaned.contains), origin: String(localized: "Orphelins"), refused: refused) else { return }
+        guard let outcomes = await state.clean(files.filter(stillOrphaned.contains), sizes: cleanup.selectedSizes, origin: String(localized: "Orphelins"), refused: refused) else { return }
         cleanup.apply(outcomes)
     }
 }
@@ -43,7 +43,7 @@ final class CachesModel {
         let refused = cleanup.items.filter { selected.contains($0.file) }.compactMap { $0.refusal(runtime: state.runtime) }
         let refusedURLs = Set(refused.map(\.url))
         let files = selected.filter { !refusedURLs.contains($0.url) }
-        guard let outcomes = await state.clean(Array(files), origin: String(localized: "Caches"), refused: refused) else { return }
+        guard let outcomes = await state.clean(Array(files), sizes: cleanup.selectedSizes, origin: String(localized: "Caches"), refused: refused) else { return }
         cleanup.apply(outcomes)
     }
 }
@@ -58,7 +58,7 @@ final class DeveloperCachesModel {
     }
 
     func clean(_ state: AppState) async {
-        guard let outcomes = await state.clean(cleanup.selectedFiles, origin: String(localized: "Caches de développement")) else { return }
+        guard let outcomes = await state.clean(cleanup.selectedFiles, sizes: cleanup.selectedSizes, origin: String(localized: "Caches de développement")) else { return }
         cleanup.apply(outcomes)
     }
 }
@@ -79,7 +79,7 @@ final class ProjectArtifactsModel {
         let files = cleanup.selectedFiles
         let tracked = await ProjectArtifactInventory(safety: state.safety).trackedFiles(among: files)
         let refused = tracked.map { CleaningOutcome(url: $0.url, result: .refused(String(localized: "Ce dossier est suivi par Git"))) }
-        guard let outcomes = await state.clean(files.filter { !tracked.contains($0) }, origin: String(localized: "Dépendances de projets"), refused: refused)
+        guard let outcomes = await state.clean(files.filter { !tracked.contains($0) }, sizes: cleanup.selectedSizes, origin: String(localized: "Dépendances de projets"), refused: refused)
         else { return }
         cleanup.apply(outcomes)
     }
@@ -90,8 +90,6 @@ final class ProjectArtifactsModel {
 final class LargeFilesModel {
     let cleanup = CleanupModel<LargeFile>(page: .storage(.largeFiles))
     private(set) var unreadableFolders: [String] = []
-    var kind: LargeFile.Kind? { didSet { applyFilter() } }
-    var minimumSize = LargeFileInventory.minimumSize { didSet { applyFilter() } }
 
     func scan(_ state: AppState) async {
         let inventory = LargeFileInventory(safety: state.safety)
@@ -100,14 +98,8 @@ final class LargeFilesModel {
     }
 
     func clean(_ state: AppState) async {
-        guard let outcomes = await state.clean(cleanup.selectedFiles, origin: String(localized: "Gros fichiers")) else { return }
+        guard let outcomes = await state.clean(cleanup.selectedFiles, sizes: cleanup.selectedSizes, origin: String(localized: "Gros fichiers")) else { return }
         cleanup.apply(outcomes)
-    }
-
-    private func applyFilter() {
-        cleanup.filter { [kind, minimumSize] item in
-            item.size >= minimumSize && (kind == nil || item.kind == kind)
-        }
     }
 }
 
@@ -121,7 +113,7 @@ final class FontsModel {
     }
 
     func clean(_ state: AppState) async {
-        guard let outcomes = await state.clean(cleanup.selectedFiles, origin: String(localized: "Polices")) else { return }
+        guard let outcomes = await state.clean(cleanup.selectedFiles, sizes: cleanup.selectedSizes, origin: String(localized: "Polices")) else { return }
         if state.settings.isDryRun {
             cleanup.apply(outcomes)
         } else {
@@ -145,7 +137,7 @@ final class ToolchainsModel {
         let refused = files.filter(locked.contains).map {
             CleaningOutcome(url: $0.url, result: .refused(String(localized: "Cette version sert maintenant")))
         }
-        guard let outcomes = await state.clean(files.filter { !locked.contains($0) }, origin: String(localized: "Node et Python"), refused: refused) else { return }
+        guard let outcomes = await state.clean(files.filter { !locked.contains($0) }, sizes: cleanup.selectedSizes, origin: String(localized: "Node et Python"), refused: refused) else { return }
         cleanup.apply(outcomes)
     }
 }
@@ -160,7 +152,7 @@ final class AIModelsModel {
     }
 
     func clean(_ state: AppState) async {
-        guard let outcomes = await state.clean(cleanup.selectedFiles, origin: String(localized: "Modèles d'IA")) else { return }
+        guard let outcomes = await state.clean(cleanup.selectedFiles, sizes: cleanup.selectedSizes, origin: String(localized: "Modèles d'IA")) else { return }
         cleanup.apply(outcomes)
     }
 }

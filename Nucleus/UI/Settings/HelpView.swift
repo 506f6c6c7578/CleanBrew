@@ -110,14 +110,16 @@ private struct TerminalHelp: View {
                 Text(purpose.title)
             }
         }
-        Section {
-            ForEach(CommandLineOption.allCases) { option in
-                TerminalRow(code: option.rawValue, summary: option.summary, copiedText: option.rawValue)
+        ForEach(CommandLineOption.Scope.allCases) { scope in
+            Section {
+                ForEach(scope.options) { option in
+                    TerminalRow(code: option.rawValue, summary: option.summary, copiedText: option.rawValue)
+                }
+            } header: {
+                Text(scope.title)
+            } footer: {
+                if scope == .action { HelpNote(CommandLineOption.note) }
             }
-        } header: {
-            Text(CommandLineOption.title)
-        } footer: {
-            HelpNote(CommandLineOption.note)
         }
     }
 }

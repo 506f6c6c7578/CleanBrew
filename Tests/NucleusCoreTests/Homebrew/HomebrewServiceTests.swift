@@ -1,6 +1,7 @@
 import Foundation
 @testable import NucleusCore
 import Testing
+import TestSupport
 
 @Suite struct HomebrewServiceTests {
     private static let brew = URL(filePath: "/opt/homebrew/bin/brew")

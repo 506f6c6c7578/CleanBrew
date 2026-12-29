@@ -11,8 +11,8 @@ struct Toast: Identifiable {
 }
 
 extension Toast {
-    init(outcomes: [CleaningOutcome]) {
-        self.init(message: outcomes.summary, isProblem: !outcomes.problems.isEmpty, problems: outcomes.problems)
+    init(outcomes: [CleaningOutcome], sizes: [String: Int64] = [:]) {
+        self.init(message: outcomes.summary(sizes: sizes), isProblem: !outcomes.problems.isEmpty, problems: outcomes.problems)
     }
 }
 

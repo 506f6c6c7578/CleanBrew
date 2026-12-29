@@ -30,7 +30,7 @@ and permission checks together in a single native application.
 
 Nucleus opens on an **Overview**: the available space, the active protections, the updates, the latest operations and what
 deserves your attention, with a link to the right page. It shows facts, without giving a grade, says what it could not check and
-does not change anything. **Diagnostics...** prepares an anonymous report to attach to a help request.
+does not change anything. You can ignore a finding: it comes back if it gets worse or involves a new item. **Diagnostics...** prepares an anonymous report to attach to a help request.
 
 <div align="center">
 
@@ -54,7 +54,7 @@ does not change anything. **Diagnostics...** prepares an anonymous report to att
 
 | Section | What it does |
 | --- | --- |
-| **Disk Space** | Shows how your disk is used and what can be recreated. Cleans the caches of applications, Xcode, npm, pnpm, pip, Cargo, Go or Gradle, those of Docker and Podman, and your project dependencies. Also finds large files, Node and Python versions installed by nvm and pyenv, Hugging Face, LM Studio and Ollama AI models, and Xcode simulators. Can keep a daily reading of the available space |
+| **Disk Space** | Shows how your disk is used and what can be recreated. Cleans the caches of applications, Xcode, npm, pnpm, pip, Cargo, Go or Gradle, those of Docker and Podman, and your project dependencies. Also finds large files, Node and Python versions installed by nvm and pyenv, Hugging Face, LM Studio and Ollama AI models, and Xcode simulators. Then compares the estimate with the space really freed, and can keep a daily reading of the available space |
 | **Disk Map** | Draws what takes up space in a folder or on the whole disk. Click a folder to open it |
 | **Duplicates** | Finds identical files, whatever their names, and always keeps one copy |
 | **Backups** | Deletes Time Machine snapshots, excludes from your backups the folders that can be recreated and shows the space taken by iPhone and iPad backups |
@@ -84,7 +84,7 @@ does not change anything. **Diagnostics...** prepares an anonymous report to att
 | **Startup Items** | Shows who published what launches in the background, reports additions and lets you disable them. Explains when each one runs and lets you change your own agents |
 | **Active Processes** | Shows what uses the processor, memory and disk, and lets you stop a program |
 | **Crashes** | Shows which applications crashed, when and why |
-| **Network** | Shows which program is using a port, lets you stop it and lists the servers your applications are connected to |
+| **Network** | Shows which program is using a port, lets you stop it, lists the servers your applications are connected to and tests your DNS servers |
 | **Battery and Sleep** | Shows battery wear, cycles and temperature, and which applications keep your Mac from sleeping |
 | **Extensions and Fonts** | Lists the modules added to Finder, Safari, Quick Look or the system, and the fonts you have added, including duplicates |
 | **Spotlight** | Shows whether your disks are indexed and rebuilds the index when search misses files |
@@ -122,6 +122,7 @@ does not change anything. **Diagnostics...** prepares an anonymous report to att
 | Section | What it does |
 | --- | --- |
 | **Git Repositories** | Points out the changes and commits that only exist on this Mac |
+| **Containers** | Shows the state of your Docker and Podman containers and their latest messages, without changing anything |
 | **Environment** | Checks the `PATH` of your terminal, shows which file defines each variable and removes missing or duplicate folders |
 | **Hosts File** | Turns lines of `/etc/hosts` on or off, one by one or by profile |
 | **Keys and Certificates** | Lists your SSH keys and the certificates about to expire |
@@ -147,11 +148,16 @@ does not change anything. **Diagnostics...** prepares an anonymous report to att
 
 ### Every day
 
-With `⌘K`, you find a section, an application or a package. The arrows next to the title go back to previous pages. With `⌘?`, the help presents each feature. During a long scan, a
-progress bar shows how far it has got.
+With `⌘K`, you find a section, an application or a package. The arrows next to the title go back to previous pages. With `⌘?`,
+the help presents each feature. Lists with checkboxes can be searched and filtered. During a long scan, a progress bar shows how
+far it has got.
 
-From the menu bar, Nucleus offers a cleanup when you delete an application in Finder. It can also remind you, once a week at
-most, of inactive projects whose dependencies take up space.
+The menu bar shows the available space, the processor, the memory and the findings to review. Nucleus offers a cleanup there when
+you delete an application in Finder. It can also repeat the Overview every day or every week and only notify you of a new finding,
+or remind you, once a week at most, of inactive projects whose dependencies take up space. It never deletes anything by itself.
+
+In Finder, a right click on an application offers to uninstall it with Nucleus, and on a photo, a video, a PDF or a text file, to
+remove its metadata.
 
 Nucleus is available in English and French, and follows the language and the theme of your Mac. In the settings, you can choose
 others, hide the sections you do not use and decide whether Nucleus opens minimized when the Mac starts.
@@ -166,6 +172,8 @@ nucleus check
 nucleus status
 nucleus trust "Application name"
 nucleus report
+nucleus containers
+nucleus dns example.com
 nucleus clean --dry-run
 nucleus uninstall "Application name"
 nucleus duplicates ~/Downloads --dry-run
@@ -174,8 +182,8 @@ nucleus log
 ```
 
 It follows the exclusions and the simulation mode of the application, and asks for confirmation before deleting or changing
-anything. In a script, you have to add `--dry-run` or `--yes`. The other commands are in the **Help** section and in `nucleus
-help`.
+anything. In a script, you have to add `--dry-run` or `--yes`, and `--json` gives the result of a scan in a format that a program
+can read. The other commands are in the **Help** section and in `nucleus help`.
 
 macOS grants Full Disk Access to each application separately: the one given to Nucleus does not extend to your terminal. The
 command works without it, but its scans may be incomplete. Granting it to the terminal also gives it to everything you run
@@ -201,7 +209,7 @@ They are all optional.
 | Full Disk Access | Clean application containers, read the permissions you have granted and iPhone and iPad backups |
 | Accessibility | Block the keyboard, trackpad and mouse during **Keyboard Cleaning** |
 | Automation | Let Homebrew quit an application while uninstalling it |
-| Notifications | Report an application deleted from Finder, inactive projects or a Nucleus update |
+| Notifications | Report an application deleted from Finder, a new finding of the Overview, inactive projects or a Nucleus update |
 | Desktop, Documents, Downloads | Look for large files, duplicates, Git repositories and your project dependencies there |
 
 The administrator password is only requested for the actions that need it, such as rebuilding the Spotlight index, changing
@@ -223,6 +231,7 @@ Nucleus deletes files: caution comes before completeness.
 - In a group of duplicates, one copy is always locked. Nucleus checks that it is intact right before deleting the others.
 - Ollama models share their files: Nucleus does not delete them and gives the command to use.
 - iPhone and iPad backups are shown, never deleted.
+- An item that is selected, then hidden by a search or a filter, is kept.
 - A Node or Python version that is in use, is the default or contains pyenv environments is locked.
 
 **During a deletion**
@@ -243,6 +252,8 @@ Nucleus deletes files: caution comes before completeness.
 
 - The protections of macOS, permissions, signatures, quarantine, connections, crash reports, SSH keys and certificates are read,
   never changed. The content of a private key is never displayed.
+- An ignored finding stays visible in its own list. An ignored protection is never counted as active.
+- Containers and their messages are read, never changed. Recognized passwords and tokens are hidden in them.
 - Git repositories are read without contacting any server. A repository that runs its own commands is not scanned.
 - Excluding a folder from backups only adds a mark that Time Machine can read. You can remove it in the same place.
 - Metadata is removed from a copy: the original stays intact. Programs, archives and installers are refused, so that this tool
@@ -260,8 +271,8 @@ Nucleus deletes files: caution comes before completeness.
 - The readings of the available space are off by default. They stay on your Mac, for one year at most, and are deleted when you
   turn them off.
 - A macOS tool that does not answer is stopped after a delay, and what it should have checked is shown as unknown.
-- No data is collected. Nucleus only contacts GitHub, to look for its updates. If you turn on the display of domains in
-  **Network**, it also queries your DNS server.
+- No data is collected. Nucleus only contacts GitHub, to look for its updates. If you turn on the display of domains or run a
+  test in **Network**, it also queries your DNS servers.
 
 [SECURITY.md](SECURITY.md) explains how to report a vulnerability, and the [threat model](docs/THREAT_MODEL.md) what Nucleus
 cannot prevent.

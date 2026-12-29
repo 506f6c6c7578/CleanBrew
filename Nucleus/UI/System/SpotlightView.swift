@@ -40,6 +40,7 @@ struct SpotlightView: View {
         } trailing: {
             Button("Reconstruire...") { pendingVolume = volume }
                 .disabled(volume.indexing != .enabled || state.isBusy)
+                .accessibilityLabel("Reconstruire...", of: volume.name)
         }
     }
 

@@ -19,21 +19,27 @@ package enum CommandLineCommand: String, CaseIterable, Identifiable, Sendable {
     }
 
     case status, check, apps, scan, orphans, rosetta, projects, models, launch, processes, crashes, ports, battery, disk
-    case env, keys, repos, protection, trust, report, brew, log, help
+    case env, keys, repos, containers, dns, protection, trust, report, brew, log, help
     case clean, uninstall, duplicates
     case stop, hosts, sanitize
 
     package static let program = "nucleus"
 
     package var id: Self { self }
-    package var acceptsOptions: Bool { purpose != .analysis }
+
+    package var options: [CommandLineOption] {
+        switch self {
+        case .report, .help: []
+        default: CommandLineOption.Scope(purpose).options
+        }
+    }
 
     package var purpose: Purpose {
         switch self {
         case .clean, .uninstall, .duplicates: .cleaning
         case .stop, .hosts, .sanitize: .action
         case .status, .check, .apps, .scan, .orphans, .rosetta, .projects, .models, .launch, .processes, .crashes, .ports, .battery, .disk,
-             .env, .keys, .repos, .protection, .trust, .report, .brew, .log, .help: .analysis
+             .env, .keys, .repos, .containers, .dns, .protection, .trust, .report, .brew, .log, .help: .analysis
         }
     }
 
@@ -44,6 +50,8 @@ package enum CommandLineCommand: String, CaseIterable, Identifiable, Sendable {
         case .disk: "\(rawValue) [\(String(localized: "dossier"))]"
         case .launch: "\(rawValue) [\(String(localized: "identifiant"))]"
         case .log: "\(rawValue) [\(String(localized: "texte"))]"
+        case .containers: "\(rawValue) [\(String(localized: "nom"))]"
+        case .dns: "\(rawValue) <\(String(localized: "domaine"))>"
         case .stop: "\(rawValue) <PID>"
         case .hosts: "\(rawValue) [enable|disable <\(String(localized: "nom"))>]"
         case .sanitize: "\(rawValue) <\(String(localized: "fichier"))>..."
@@ -60,6 +68,8 @@ package enum CommandLineCommand: String, CaseIterable, Identifiable, Sendable {
         case .models: "Liste les modèles d'IA enregistrés sur ce Mac"
         case .crashes: "Liste les applications qui ont planté"
         case .repos: "Liste les dépôts Git et ce qui n'est pas encore envoyé"
+        case .containers: "Liste les conteneurs Docker et Podman, ou affiche les derniers messages de l'un d'eux"
+        case .dns: "Interroge vos serveurs DNS sur un domaine"
         case .protection: "Vérifie les protections de macOS"
         case .trust: "Montre l'éditeur, la signature, l'origine et les accès d'une application"
         case .report: "Prépare un diagnostic anonyme à joindre à une demande d'aide"
@@ -88,16 +98,42 @@ package enum CommandLineCommand: String, CaseIterable, Identifiable, Sendable {
 }
 
 package enum CommandLineOption: String, CaseIterable, Identifiable, Sendable {
+    package enum Scope: String, CaseIterable, Identifiable, Sendable {
+        case analysis
+        case action
+
+        init(_ purpose: CommandLineCommand.Purpose) {
+            self = purpose == .analysis ? .analysis : .action
+        }
+
+        package var id: Self { self }
+
+        package var title: LocalizedStringResource {
+            switch self {
+            case .analysis: "Option des commandes qui analysent"
+            case .action: "Options des commandes qui nettoient ou agissent"
+            }
+        }
+
+        package var options: [CommandLineOption] {
+            switch self {
+            case .analysis: [.json]
+            case .action: [.simulation, .confirmation]
+            }
+        }
+    }
+
+    case json = "--json"
     case simulation = "--dry-run"
     case confirmation = "--yes"
 
-    package static let title: LocalizedStringResource = "Options des commandes qui nettoient ou agissent"
-    package static let note: LocalizedStringResource = "Les exclusions et le mode simulation de l'application s'appliquent aussi dans le terminal."
+    package static let note: LocalizedStringResource = "Les exclusions, les points ignorés et le mode simulation de l'application s'appliquent aussi dans le terminal."
 
     package var id: Self { self }
 
     package var summary: LocalizedStringResource {
         switch self {
+        case .json: "Donne le résultat en JSON, pour un script"
         case .simulation: "Montre ce qui serait fait, sans rien modifier"
         case .confirmation: "Ne demande pas de confirmation"
         }

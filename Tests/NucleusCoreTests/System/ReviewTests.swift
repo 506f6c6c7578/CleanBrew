@@ -21,19 +21,19 @@ import Testing
 
     @Test func namesWhatCouldNotBeRead() {
         let checks = [ProtectionService.firewall("(State = 1)"), ProtectionCheck.unknown(.backup)]
-        #expect(ReviewService.unverified(checks, hasReadCertificates: true).count == 1)
-        #expect(ReviewService.unverified(checks, hasReadCertificates: false).count == 2)
-        #expect(ReviewService.unverified([], hasReadCertificates: true).isEmpty)
+        #expect(ReviewService.unread(checks, hasReadCertificates: true) == [.protection(.backup)])
+        #expect(ReviewService.unread(checks, hasReadCertificates: false) == [.protection(.backup), .certificates])
+        #expect(ReviewService.unread([], hasReadCertificates: true).isEmpty)
     }
 
     @Test func leavesNamesOutOfTheReport() throws {
         let review = Review(
             date: .now,
-            findings: [try #require(ReviewFinding(.certificates, .attention, "Certificats bientôt expirés", names: ["Alex Martin"]))],
+            findings: [try #require(ReviewFinding(.certificates, .attention, "Certificats bientôt expirés", items: [.init(id: "1", name: "Alex Martin")]))],
             capacity: VolumeCapacity(total: 1000, available: 100, purgeable: 0),
             battery: nil,
             protections: [ProtectionCheck(.backup, .safe, "Time Machine sauvegarde sur Disque d'Alex.")],
-            unverified: ["Coupe-feu"]
+            unread: [.protection(.firewall)]
         )
         var record = LogRecord(id: UUID(), date: .now, source: .application, category: .cleaning, subject: "/Users/alex/secret", isSimulation: true)
         record.entries = [LogRecord.Entry(date: .now, line: LogLine(.removed, "/Users/alex/secret"))]
@@ -45,7 +45,7 @@ import Testing
     }
 
     @Test func limitsTheOperationsOfTheReport() {
-        let review = Review(date: .now, findings: [], capacity: nil, battery: nil, protections: [], unverified: [])
+        let review = Review(date: .now, findings: [], capacity: nil, battery: nil, protections: [], unread: [])
         let records = (0 ..< 30).map { _ in
             LogRecord(id: UUID(), date: .now, source: .terminal, category: .hosts, subject: "", isSimulation: false)
         }

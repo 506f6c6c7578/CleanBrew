@@ -79,7 +79,7 @@ struct LaunchItemsView: View {
             }
         } trailing: {
             if model.pendingID == item.id { ProgressView().controlSize(.small) }
-            Toggle("Actif", isOn: Binding { item.isEnabled } set: { isEnabled in
+            Toggle(item.label, isOn: Binding { item.isEnabled } set: { isEnabled in
                 Task { await model.setEnabled(isEnabled, item, state) }
             })
             .toggleStyle(.switch)
@@ -90,10 +90,12 @@ struct LaunchItemsView: View {
                 .labelStyle(.iconOnly)
                 .buttonStyle(.borderless)
                 .help("Voir quand il se lance et le contenu de son fichier")
+                .accessibilityLabel("Détails", of: item.label)
             Button("Supprimer", systemImage: "trash") { pendingRemoval = item }
                 .labelStyle(.iconOnly)
                 .buttonStyle(.borderless)
                 .disabled(isBusy)
+                .accessibilityLabel("Supprimer", of: item.label)
         }
         .contextMenu { FinderButton(url: item.file.url) }
     }

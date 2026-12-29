@@ -60,7 +60,9 @@ struct HistoryView: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
             if entry.isRestorable {
-                Button("Restaurer") { Task { await restore(entry) } }.disabled(state.isCleaning)
+                Button("Restaurer") { Task { await restore(entry) } }
+                    .disabled(state.isCleaning)
+                    .accessibilityLabel("Restaurer", of: URL(filePath: entry.sourcePath).lastPathComponent)
             }
         }
         .contextMenu {

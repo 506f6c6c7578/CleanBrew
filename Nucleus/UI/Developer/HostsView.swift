@@ -93,7 +93,10 @@ struct HostsView: View {
         HStack {
             Text(profile.name)
             Spacer()
-            Button("Supprimer le profil", systemImage: "trash") { pendingProfile = profile }.labelStyle(.iconOnly).buttonStyle(.borderless)
+            Button("Supprimer le profil", systemImage: "trash") { pendingProfile = profile }
+                .labelStyle(.iconOnly)
+                .buttonStyle(.borderless)
+                .accessibilityLabel("Supprimer le profil", of: profile.name)
             Toggle(profile.name, isOn: Binding { profile.isEnabled } set: { draft.setEnabled($0, profile.entries) })
                 .toggleStyle(.switch)
                 .controlSize(.small)
@@ -114,7 +117,10 @@ struct HostsView: View {
                     .foregroundStyle(.secondary)
                     .help("macOS a besoin de cette ligne pour fonctionner")
             } else {
-                Button("Supprimer", systemImage: "trash") { draft.remove([entry]) }.labelStyle(.iconOnly).buttonStyle(.borderless)
+                Button("Supprimer", systemImage: "trash") { draft.remove([entry]) }
+                    .labelStyle(.iconOnly)
+                    .buttonStyle(.borderless)
+                    .accessibilityLabel("Supprimer", of: entry.names.joined(separator: " "))
                 Toggle(entry.names[0], isOn: Binding { entry.isEnabled } set: { draft.setEnabled($0, [entry]) })
                     .toggleStyle(.switch)
                     .controlSize(.small)

@@ -19,6 +19,10 @@ description: Garde-fous de securite, architecture Swift 6, Design System Pollux 
 - **Audit TCC, signatures et quarantaine** : reste en lecture seule sur les etats TCC, `codesign -dv --verbose=4` et `xattr`. Ne retire jamais `com.apple.quarantine` sans demande explicite et confirmee de l'utilisateur.
 - **Doublons** : garde toujours un exemplaire verrouille et verifie qu'il est intact juste avant de supprimer les copies (`DuplicateFinder.refused`).
 - **Modeles d'IA** : seuls les modeles entiers de Hugging Face et LM Studio vont dans la Corbeille. Ceux d'Ollama restent verrouilles (fichiers partages), avec la commande `ollama rm` a copier.
+- **Conteneurs** : lecture seule (`ps` et `logs`) avec l'identifiant hexadecimal, sortie limitee et secrets masques. Jamais demarres, arretes ni supprimes.
+- **Diagnostic DNS** : domaine valide par `DNSDiagnostic.domain`, envoye a la demande et seulement aux serveurs du Mac.
+- **Points ignores** : `ReviewMemory` est la seule source (Bilan, Protection du Mac, barre des menus, CLI). Un point ignore ne devient jamais sur et revient s'il s'aggrave.
+- **Services du Finder et taches planifiees** : ouvrent une page ou previennent, sans rien supprimer ni modifier.
 - **Sauvegardes d'iPhone et d'iPad** : affichees, jamais supprimees.
 - **Exclusions Time Machine** : limitees aux dossiers recreables reconnus, apres `SafetyGuard.validate`, toujours reversibles.
 - **Depots Git** : lecture seule avec les options de `RepositoryInventory`, sans serveur contacte ni commande du depot lancee.
@@ -49,4 +53,5 @@ description: Garde-fous de securite, architecture Swift 6, Design System Pollux 
 
 ## 5. UI / UX et conventions de code
 - Utilise exclusivement `UI/DesignSystem/` et `Assets.xcassets` (palette Pollux Violet adaptative Light/Dark, couleurs semantiques vert `#10B981`, ambre `#F59E0B`, rouge `#EF4444`, police `SF Mono` pour les chemins).
+- Nomme la ligne d'un bouton repete avec `accessibilityLabel(_:of:)`.
 - Utilise uniquement l'apostrophe ASCII simple `'` (jamais `’`) et n'ajoute aucun commentaire dans le code.

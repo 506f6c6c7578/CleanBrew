@@ -1,6 +1,7 @@
 import Foundation
 @testable import NucleusCore
 import Testing
+import TestSupport
 
 @Suite struct CrashReportTests {
     private static let url = URL(filePath: "/tmp/rapport.ips")

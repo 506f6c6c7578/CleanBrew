@@ -43,9 +43,12 @@ struct ServicesView: View {
         } trailing: {
             if service.isRunning {
                 Button("Redémarrer") { state.perform([.service(.restart, name: service.name)]) }
+                    .accessibilityLabel("Redémarrer", of: service.name)
                 Button("Arrêter") { state.perform([.service(.stop, name: service.name)]) }
+                    .accessibilityLabel("Arrêter", of: service.name)
             } else {
                 Button("Démarrer") { state.perform([.service(.start, name: service.name)]) }
+                    .accessibilityLabel("Démarrer", of: service.name)
             }
         }
         .disabled(state.isBusy)

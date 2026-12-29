@@ -11,7 +11,8 @@ final class UpdateController: NSObject {
     }
 
     private enum Key {
-        static let unseenReleaseNotes = "unseenReleaseNotesVersion"
+        static let launchedVersion = "launchedVersion"
+        static let lastUpdateCheck = "SULastCheckTime"
         static let resumesInMenuBar = "resumesInMenuBar"
     }
 
@@ -32,6 +33,7 @@ final class UpdateController: NSObject {
     }
 
     @ObservationIgnored private let defaults: UserDefaults
+    @ObservationIgnored private let version: String?
     @ObservationIgnored private var isUnattended: @MainActor () -> Bool = { false }
     @ObservationIgnored private var notify: @MainActor (String) -> Void = { _ in }
     @ObservationIgnored private var isLaunchCheck = false
@@ -45,8 +47,9 @@ final class UpdateController: NSObject {
         delegate: self
     )
 
-    init(defaults: UserDefaults = .standard) {
+    init(defaults: UserDefaults = .standard, version: String? = UpdateController.currentVersion) {
         self.defaults = defaults
+        self.version = version
     }
 
     var offer: Offer? {
@@ -90,10 +93,11 @@ final class UpdateController: NSObject {
         return defaults.bool(forKey: Key.resumesInMenuBar)
     }
 
-    func takeUnseenReleaseNotes() -> Bool {
-        guard let version = Self.currentVersion, defaults.string(forKey: Key.unseenReleaseNotes) == version else { return false }
-        defaults.removeObject(forKey: Key.unseenReleaseNotes)
-        return true
+    func recordLaunch() -> Bool {
+        guard let version else { return false }
+        defer { defaults.set(version, forKey: Key.launchedVersion) }
+        guard let previous = defaults.string(forKey: Key.launchedVersion) else { return defaults.object(forKey: Key.lastUpdateCheck) != nil }
+        return previous.compare(version, options: .numeric) == .orderedAscending
     }
 
     private var isConfigured: Bool {
@@ -126,7 +130,6 @@ extension UpdateController: SPUUpdaterDelegate {
         willInstallUpdateOnQuit item: SUAppcastItem,
         immediateInstallationBlock immediateInstallHandler: @escaping () -> Void
     ) -> Bool {
-        defaults.set(item.displayVersionString, forKey: Key.unseenReleaseNotes)
         installAndRelaunch = immediateInstallHandler
         readyVersion = item.displayVersionString
         installWhenUnattended()

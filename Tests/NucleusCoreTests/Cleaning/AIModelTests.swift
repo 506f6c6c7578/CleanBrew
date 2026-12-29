@@ -1,6 +1,7 @@
 import Foundation
 @testable import NucleusCore
 import Testing
+import TestSupport
 
 @Suite struct AIModelTests {
     private let sandbox: Sandbox

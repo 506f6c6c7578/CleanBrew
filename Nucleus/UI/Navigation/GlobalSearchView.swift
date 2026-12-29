@@ -44,7 +44,12 @@ struct GlobalSearchView: View {
             } else {
                 ScrollViewReader { proxy in
                     List(matches, selection: $selection) { match in
-                        row(for: match).contentShape(.rect).onTapGesture { open(match) }
+                        row(for: match)
+                            .contentShape(.rect)
+                            .onTapGesture { open(match) }
+                            .accessibilityElement(children: .combine)
+                            .accessibilityAddTraits(.isButton)
+                            .accessibilityAction { open(match) }
                     }
                     .scrollContentBackground(.hidden)
                     .onChange(of: selection) { _, id in if let id { proxy.scrollTo(id) } }
@@ -71,7 +76,7 @@ struct GlobalSearchView: View {
     private func row(for match: Match) -> some View {
         HStack(spacing: 10) {
             switch match.icon {
-            case let .symbol(name): Image(systemName: name).foregroundStyle(.brandSoft).frame(width: 22)
+            case let .symbol(name): Image(systemName: name).foregroundStyle(.brandSoft).frame(width: 22).accessibilityHidden(true)
             case let .application(url): AppIcon(url: url, length: 22)
             }
             Text(match.title)
@@ -135,7 +140,9 @@ struct GlobalSearchView: View {
     private func move(by offset: Int, in matches: [Match]) -> KeyPress.Result {
         guard !matches.isEmpty else { return .ignored }
         let current = matches.firstIndex { $0.id == selection } ?? (offset > 0 ? -1 : 0)
-        selection = matches[min(max(current + offset, 0), matches.count - 1)].id
+        let match = matches[min(max(current + offset, 0), matches.count - 1)]
+        selection = match.id
+        AccessibilityNotification.Announcement("\(match.title), \(match.subtitle)").post()
         return .handled
     }
 

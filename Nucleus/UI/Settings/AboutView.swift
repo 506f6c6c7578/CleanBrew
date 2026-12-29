@@ -48,7 +48,7 @@ struct AboutView: View {
     private var actions: some View {
         HStack(spacing: 10) {
             if !ReleaseNotes.history.isEmpty {
-                Button("Nouveautés") { state.opensReleaseNotes = true }
+                Button("Nouveautés") { state.openReleaseNotes() }
             }
             Button("Signaler un bug") { Page.issues.map { openURL($0) } }
         }

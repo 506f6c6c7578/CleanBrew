@@ -1,6 +1,7 @@
 import Foundation
 @testable import NucleusCore
 import Testing
+import TestSupport
 
 @Suite struct ProjectArtifactTests {
     private static let git = URL(filePath: "/usr/bin/git")

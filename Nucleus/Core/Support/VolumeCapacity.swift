@@ -5,6 +5,7 @@ package struct VolumeCapacity: Hashable, Sendable {
     package let available: Int64
     package let purgeable: Int64
 
+    package var free: Int64 { available - purgeable }
     package var availableFraction: Double { total > 0 ? Double(available) / Double(total) : 0 }
 
     package static func current(of url: URL = .homeDirectory) -> VolumeCapacity? {

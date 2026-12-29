@@ -4,6 +4,7 @@ import SwiftUI
 enum NetworkTab: String, CaseIterable, Identifiable {
     case ports
     case connections
+    case dns
 
     var id: Self { self }
 
@@ -11,6 +12,7 @@ enum NetworkTab: String, CaseIterable, Identifiable {
         switch self {
         case .ports: "Ports"
         case .connections: "Connexions"
+        case .dns: "DNS"
         }
     }
 }
@@ -31,17 +33,20 @@ struct NetworkView: View {
                         .tint(.brand)
                         .help("Envoie les adresses affichées à votre serveur DNS pour retrouver leur nom. Ce nom est souvent celui de l'hébergeur.")
                 }
-                Button("Actualiser", systemImage: "arrow.clockwise") { Task { await model.load(state) } }
-                    .disabled(model.isLoading || model.releasingID != nil)
+                if state.networkTab != .dns {
+                    Button("Actualiser", systemImage: "arrow.clockwise") { Task { await model.load(state) } }
+                        .disabled(model.isLoading || model.releasingID != nil)
+                }
             }
             Group {
                 switch state.networkTab {
                 case .ports: PortsView(model: model)
                 case .connections: ConnectionsView(model: model)
+                case .dns: DNSView()
                 }
             }
             .slides(along: .horizontal, position: state.networkTab.position)
-            .loading(model.isFirstLoad ? Activity(title: "Lecture du réseau...") : nil)
+            .loading(model.isFirstLoad && state.networkTab != .dns ? Activity(title: "Lecture du réseau...") : nil)
         }
         .task { await model.load(state) }
     }

@@ -1,13 +1,15 @@
 # Architecture
 
-Nucleus is a Swift package with four targets. The rules for contributors are in [CONTRIBUTING.md](../CONTRIBUTING.md).
+Nucleus is a Swift package with six targets. The rules for contributors are in [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 | Target | Role | Depends on |
 | --- | --- | --- |
 | `NucleusCore` | Detection, safety, deletion, measurements and Homebrew, without any interface | Nothing |
 | `Nucleus` | SwiftUI application | `NucleusCore`, Sparkle |
 | `NucleusCLI` | `nucleus` command | `NucleusCore` |
-| `NucleusCoreTests` | Tests, in temporary folders and with fake commands | `NucleusCore` |
+| `NucleusCoreTests` | Tests of `NucleusCore`, in temporary folders and with fake commands | `NucleusCore`, `TestSupport` |
+| `NucleusTests` | Tests of the application: navigation, models, settings and accessibility | `Nucleus`, `TestSupport` |
+| `TestSupport` | Fake commands, Trash and folders shared by the tests | `NucleusCore` |
 
 The application and the command share the same rules because both only call `NucleusCore`.
 
@@ -30,11 +32,29 @@ The application and the command share the same rules because both only call `Nuc
 | Execute | `SafeCleanerService` moves the files to the Trash |
 | Record | `ActivityLog` writes what was removed, refused or missing. `OperationJournal` keeps what is needed to restore |
 
+## Ignored findings
+
+`ReviewMemory` keeps what the user chose to ignore: a stable key, the severity and the identifiers of the items, never a displayed
+text. A finding comes back when it is more severe or has a new item. `SettingsStore` holds the only copy, so the Overview, Mac
+Protection, the menu bar and the `nucleus` command always agree. The diagnostic report keeps every finding.
+
+The pages that list everything, such as Signatures or Crashes, are not filtered: ignoring a finding silences a reminder, it does not
+hide a fact.
+
+## Entry points outside the window
+
+| Entry | What it can do |
+| --- | --- |
+| Finder services (`ServiceProvider`) | Open the uninstaller or the metadata page with the chosen files. Nothing starts without a confirmation |
+| Menu bar | Show measurements while it is open, open a page or run the Overview |
+| `PeriodicTask` | Run the Overview or look for inactive projects, read-only, then send a notification |
+| First launch after an update | Open the release notes once, without taking the focus |
+
 ## Operations
 
 ### Read-only
 
-Overview, disk map and storage breakdown, compatibility, crashes, connections, battery, fonts of macOS, dependencies, Git
+Overview, disk map and storage breakdown, compatibility, crashes, connections, DNS test, containers and their messages, battery, fonts of macOS, dependencies, Git
 repositories, SSH keys and certificates, macOS protections, permissions, signatures, trust sheet, quarantine and diagnostic report.
 
 ### Changing something
@@ -69,6 +89,7 @@ Everything is in `~/Library/Application Support/CleanBrew`, the former name of t
 | Deletions that can be restored | The latest 5,000 |
 | Copies of changed system files | The latest 200 |
 | Battery history | One sample per day |
+| Ignored findings and findings already seen | In the settings, until they are removed or replaced by the next review |
 | Available space history | One sample per day, for up to 365 days, only if it is turned on. Turning it off deletes it |
 
 ## Permissions

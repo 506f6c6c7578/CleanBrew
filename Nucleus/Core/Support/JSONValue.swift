@@ -2,6 +2,7 @@ import Foundation
 
 enum JSONValue: Decodable, Sendable {
     case string(String)
+    case integer(Int)
     case array([JSONValue])
     case object([String: JSONValue])
     case unsupported
@@ -10,6 +11,8 @@ enum JSONValue: Decodable, Sendable {
         let container = try decoder.singleValueContainer()
         if let value = try? container.decode(String.self) {
             self = .string(value)
+        } else if let value = try? container.decode(Int.self) {
+            self = .integer(value)
         } else if let value = try? container.decode([JSONValue].self) {
             self = .array(value)
         } else if let value = try? container.decode([String: JSONValue].self) {
@@ -26,6 +29,11 @@ enum JSONValue: Decodable, Sendable {
 
     var string: String? {
         guard case let .string(value) = self else { return nil }
+        return value
+    }
+
+    var integer: Int? {
+        guard case let .integer(value) = self else { return nil }
         return value
     }
 

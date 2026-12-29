@@ -17,9 +17,13 @@
 "%@ est ouverte" = "%@ is open";
 "%@ est ouverte et sera d'abord quittée." = "%@ is open and will be quit first.";
 "%@ est toujours ouvert" = "%@ is still open";
+"%@ n'a pas donné le journal de ce conteneur" = "%@ did not return the log of this container";
 "%@ n'a pas répondu à la demande d'arrêt." = "%@ did not respond to the request to stop.";
 "%@ n'a pas répondu à temps" = "%@ did not answer in time";
 "%@ n'a pas terminé le nettoyage" = "%@ did not finish cleaning";
+"%@ n'est pas dans la liste du désinstalleur. Les applications de macOS et celles rangées hors des dossiers Applications n'y figurent pas." = "%@ is not in the uninstaller list. Applications that come with macOS and those stored outside the Applications folders are not listed there.";
+"%@ ne répond pas" = "%@ is not responding";
+"%@ ne répond pas. Ouvrez-le, puis actualisez." = "%@ is not responding. Open it, then refresh.";
 "%@ sans métadonnées" = "%@ without metadata";
 "%@ se lancera en arrière-plan" = "%@ will launch in the background";
 "%@ sera quittée si elle est ouverte." = "%@ will be quit if it is open.";
@@ -42,7 +46,6 @@
 "Accès complet au disque du terminal" = "Full Disk Access for the terminal";
 "Accès mémoire interdit" = "Forbidden memory access";
 "Accès sensibles accordés" = "Sensitive Access Granted";
-"Actif" = "Active";
 "Action" = "Action";
 "Actions" = "Actions";
 "Active" = "Active";
@@ -107,6 +110,7 @@
 "Apple" = "Apple";
 "Apple Silicon" = "Apple silicon";
 "Application" = "Application";
+"Application non prise en charge" = "Application not supported";
 "Application ou chemin" = "Application or path";
 "Application, adresse ou domaine" = "Application, address or domain";
 "Applications" = "Applications";
@@ -138,6 +142,7 @@
 "Aucun cache" = "No caches";
 "Aucun cache de développement" = "No development caches";
 "Aucun certificat" = "No Certificates";
+"Aucun conteneur." = "No container.";
 "Aucun de vos outils ne fournit de service." = "None of your tools provides a service.";
 "Aucun des points vérifiés ne demande votre attention." = "None of the items checked needs your attention.";
 "Aucun dossier orphelin" = "No orphaned folders";
@@ -153,6 +158,7 @@
 "Aucun gros fichier" = "No large files";
 "Aucun instantané Time Machine" = "No Time Machine snapshots";
 "Aucun logiciel dans cette liste" = "No software in this list";
+"Aucun message" = "No message";
 "Aucun modèle d'IA" = "No AI models";
 "Aucun modèle d'IA." = "No AI models.";
 "Aucun mot de passe n'est demandé quand l'écran se rallume." = "No password is required when the display turns back on.";
@@ -169,12 +175,13 @@
 "Aucun élément" = "No items";
 "Aucun, parmi ceux que Nucleus sait lire" = "None, among those Nucleus can read";
 "Aucune" = "None";
+"Aucune adresse" = "No address";
+"Aucune adresse reçue" = "No address received";
 "Aucune application" = "No applications";
 "Aucune application dans cette liste" = "No applications in this list";
 "Aucune application en quarantaine" = "No quarantined applications";
 "Aucune application installée ne revendique ces fichiers. Rien n'est coché d'avance : vérifiez avant de supprimer." = "No installed application claims these files. Nothing is selected in advance: check before you delete.";
 "Aucune application n'empêche la mise en veille." = "No application prevents sleep.";
-"Aucune application supprimée récemment" = "No recently deleted application";
 "Aucune clé SSH" = "No SSH Keys";
 "Aucune connexion active" = "No active connections";
 "Aucune copie identique n'est restée intacte depuis l'analyse" = "No identical copy has stayed intact since the scan";
@@ -190,6 +197,7 @@
 "Aucune opération enregistrée." = "No operation recorded.";
 "Aucune police" = "No fonts";
 "Aucune recherche effectuée" = "Never checked";
+"Aucune réponse" = "No answer";
 "Aucune sauvegarde d'iPhone ou d'iPad" = "No iPhone or iPad backups";
 "Aucune sélection" = "No selection";
 "Aucune version de Node ou Python" = "No Node or Python Versions";
@@ -212,6 +220,7 @@
 "Batterie usée" = "Worn battery";
 "Bilan" = "Overview";
 "Bloque le clavier, le trackpad et la souris et assombrit l'écran, le temps de nettoyer votre Mac." = "Blocks the keyboard, trackpad and mouse and darkens the screen while you clean your Mac.";
+"Bloqué" = "Dead";
 "Branchée, sans charger" = "Plugged in, not charging";
 "Brewfile refusé" = "Brewfile Rejected";
 "Bun" = "Bun";
@@ -244,6 +253,7 @@
 "Ce processus fait partie de %@, qui peut cesser de fonctionner." = "This process is part of %@, which may stop working.";
 "Ce processus n'est plus ouvert. Rien n'a été arrêté." = "This process is no longer running. Nothing was stopped.";
 "Ce processus n'utilise plus ce port. Rien n'a été arrêté." = "This process no longer uses this port. Nothing was stopped.";
+"Ce que voit votre Mac" = "What your Mac sees";
 "Ce qui peut être recréé" = "What Can Be Recreated";
 "Ce type de fichier n'est pas pris en charge. Nucleus traite les images JPEG, PNG, HEIC et TIFF, les vidéos, les sons, les PDF et les textes." = "This type of file is not supported. Nucleus handles JPEG, PNG, HEIC and TIFF images, videos, sounds, PDFs and text files.";
 "Ce volume n'est plus disponible ou n'est plus indexé" = "This volume is no longer available or no longer indexed";
@@ -265,7 +275,9 @@
 "Cette version sert maintenant" = "This version is now in use";
 "Ceux de votre Mac comme ceux que vous avez branchés ou connectés en Bluetooth." = "Those of your Mac and those you plugged in or connected over Bluetooth.";
 "Chaque fichier analysé est unique." = "Every scanned file is unique.";
+"Chaque jour" = "Every day";
 "Chaque rectangle occupe une surface proportionnelle à sa taille. Cliquez sur un dossier pour y entrer. Rien n'est modifié." = "The area of each rectangle is proportional to its size. Click a folder to open it. Nothing is changed.";
+"Chaque semaine" = "Every week";
 "Charge" = "Charge";
 "Chemin invalide" = "Invalid path";
 "Chemin ou variable" = "Path or variable";
@@ -295,6 +307,7 @@
 "Commandes du terminal" = "Terminal Commands";
 "Comme macOS" = "Same as macOS";
 "Commencer" = "Start";
+"Compare la réponse que reçoit votre Mac à celle de chacun de vos serveurs DNS. Le domaine leur est envoyé seulement quand vous cliquez sur Tester." = "Compares the answer your Mac gets with the one from each of your DNS servers. The domain is sent to them only when you click Test.";
 "Compatibilité" = "Compatibility";
 "Compilation Rust" = "Rust build";
 "Compilation Swift" = "Swift build";
@@ -322,6 +335,7 @@
 "Copie créée : %@" = "Copy created: %@";
 "Copier %@" = "Copy %@";
 "Copier l'empreinte" = "Copy Fingerprint";
+"Copier l'identifiant" = "Copy ID";
 "Copier la commande %@" = "Copy the command %@";
 "Copier la version de Nucleus et de macOS" = "Copy the Nucleus and macOS versions";
 "Copier le contenu" = "Copy Contents";
@@ -338,6 +352,7 @@
 "Créer les copies" = "Make Copies";
 "Cycles" = "Cycles";
 "D'après la dernière recherche. Vous pouvez la relancer depuis la barre d'outils." = "Based on the last check. You can run it again from the toolbar.";
+"DNS" = "DNS";
 "Dans Réglages Système > Confidentialité et sécurité > Accessibilité, activez Nucleus. S'il est absent de la liste, glissez-y l'icône ci-contre." = "In System Settings > Privacy & Security > Accessibility, turn on Nucleus. If it is not in the list, drag the icon shown here into it.";
 "Dans l'agent SSH" = "In SSH agent";
 "Dans la Corbeille" = "In Trash";
@@ -348,6 +363,7 @@
 "Dernière recherche : %@" = "Last check: %@";
 "Dernière recherche réussie le %@." = "Last successful check on %@.";
 "Dernières opérations" = "Latest operations";
+"Des adresses différentes sont fréquentes : beaucoup de sites répondent selon l'endroit. La réponse du Mac peut venir de sa mémoire, et un VPN ou un profil DNS chiffré peut passer par un autre serveur." = "Different addresses are common: many sites answer according to location. The Mac's answer may come from its cache, and a VPN or an encrypted DNS profile may use another server.";
 "Des métadonnées resteraient dans la copie : elle n'a pas été créée" = "Metadata would remain in the copy: it was not made";
 "Dessine ce qui prend de la place dans un dossier ou sur tout le disque." = "Draws what takes up space in a folder or on the whole disk.";
 "Diagnostic" = "Diagnostics";
@@ -356,7 +372,13 @@
 "Disponible" = "Available";
 "Disponible à la fin de l'opération en cours" = "Available when the current operation ends";
 "Docker et Podman" = "Docker and Podman";
+"Docker et Podman introuvables" = "Docker and Podman not found";
+"Docker et Podman sont introuvables" = "Docker and Podman cannot be found";
+"Domaine inconnu" = "Unknown domain";
+"Domaine à tester" = "Domain to test";
+"Donne le résultat en JSON, pour un script" = "Prints the result as JSON, for a script";
 "Données des applications" = "Application data";
+"Dossier analysé" = "Scanned folder";
 "Dossier au nom de l'éditeur" = "Named after the developer";
 "Dossier non modifié" = "Folder not changed";
 "Dossier personnel" = "Home Folder";
@@ -366,7 +388,6 @@
 "Dossiers que vos outils recréent à partir du fichier de verrouillage du projet. Ceux que Git suit ne sont jamais proposés." = "Folders your tools recreate from the project's lockfile. Those tracked by Git are never listed.";
 "Doublon" = "Duplicate";
 "Doublons" = "Duplicates";
-"Doublons seulement" = "Duplicates only";
 "Déclaré par le cask %@" = "Declared by the %@ cask";
 "Déconseillé (option --zap). Homebrew supprimerait aussi les fichiers que vous décochez, sans restauration possible. Nucleus s'en charge déjà avec la Corbeille." = "Not recommended (--zap option). Homebrew would also delete the files you deselect, with no way to restore them. Nucleus already handles them with the Trash.";
 "Déjà absent : %@" = "Already gone: %@";
@@ -408,6 +429,7 @@
 "Effacer définitivement" = "Clear Permanently";
 "Effacer la recherche" = "Clear search";
 "Effacer le journal ?" = "Clear the log?";
+"Effacer les filtres" = "Clear Filters";
 "Effacer..." = "Clear...";
 "Elle garde %@ de sa capacité d'origine." = "It keeps %@ of its original capacity.";
 "Elle s'installera au redémarrage." = "It will be installed on restart.";
@@ -421,8 +443,11 @@
 "En cours..." = "In progress...";
 "En double" = "Duplicate";
 "En erreur" = "Error";
+"En pause" = "Paused";
+"Encore dans la Corbeille" = "Still in the Trash";
 "Enregistrement de l'écran" = "Screen recording";
 "Enregistrer" = "Save";
+"Environ %@ dans la Corbeille : l'espace sera libéré quand vous la viderez." = "About %@ in the Trash: the space will be freed when you empty it.";
 "Environ %@ récupérables. C'est une estimation : l'espace n'est libéré qu'une fois la Corbeille vidée, et macOS peut en garder une partie dans ses instantanés." = "About %@ recoverable. This is an estimate: space is only freed once the Trash is emptied, and macOS may keep some of it in its snapshots.";
 "Environnement" = "Environment";
 "Environnement Python" = "Python environment";
@@ -431,12 +456,15 @@
 "Erreur" = "Error";
 "Erreur %d" = "Error %d";
 "Erreur : %@" = "Error: %@";
+"Erreur du serveur" = "Server error";
 "Erreur interne" = "Internal error";
 "Espace disponible" = "Available space";
 "Espace disponible : %@ sur %@" = "Available space: %@ of %@";
 "Espace disque" = "Disk Space";
 "Espace disque faible" = "Low disk space";
+"Espace utilisé" = "Used space";
 "Estimer l'espace libérable" = "Estimate Reclaimable Space";
+"Estimé" = "Estimated";
 "Examiner" = "Review";
 "Examiner %@..." = "Review %@...";
 "Examiner : %@" = "Review: %@";
@@ -460,6 +488,7 @@
 "Extensions et polices" = "Extensions and Fonts";
 "Extrait à nouveau des archives" = "Extracted from the archives again";
 "Facultatif, géré par macOS" = "Optional, managed by macOS";
+"Faire le Bilan" = "Run the Overview";
 "Fermer" = "Close";
 "Fermer le panneau (Échap)" = "Close the panel (Esc)";
 "Fichier hosts" = "Hosts File";
@@ -481,7 +510,7 @@
 "Gatekeeper contrôle les applications téléchargées avant leur première ouverture." = "Gatekeeper checks downloaded applications before they are first opened.";
 "Gatekeeper est désactivé : une application téléchargée s'ouvre sans aucun contrôle." = "Gatekeeper is turned off: a downloaded application opens without any check.";
 "Gestion à distance" = "Remote management";
-"Git est introuvable." = "Git cannot be found.";
+"Git est introuvable" = "Git cannot be found";
 "Git n'a pas pu lire ce dépôt" = "Git could not read this repository";
 "Glissez cette icône dans la liste des réglages" = "Drag this icon into the list in System Settings";
 "Glissez des fichiers ici" = "Drop Files Here";
@@ -513,6 +542,8 @@
 "Identifiant trop court pour être fiable" = "Identifier too short to be reliable";
 "Identifie l'éditeur de chaque application et vérifie que ses fichiers n'ont pas été modifiés." = "Identifies the developer of each application and checks that its files have not been modified.";
 "Ignorer" = "Skip";
+"Ignorer : %@" = "Ignore: %@";
+"Ignorer ce constat. Il reviendra s'il s'aggrave ou concerne un nouvel élément." = "Ignore this finding. It comes back if it gets worse or involves a new item.";
 "Ignorer cette version" = "Skip This Version";
 "Il n'a pas répondu à la demande d'arrêt. Vous pouvez forcer son arrêt." = "It did not respond to the stop request. You can force it to stop.";
 "Il reste %@." = "%@ left.";
@@ -525,6 +556,7 @@
 "Indexation désactivée" = "Indexing disabled";
 "Indexé" = "Indexed";
 "Indiquez le nom utilisé par Homebrew, visible sur formulae.brew.sh." = "Enter the name used by Homebrew, shown on formulae.brew.sh.";
+"Indiquez un nom de domaine, par exemple exemple.fr" = "Enter a domain name, for example example.com";
 "Installation" = "Installation";
 "Installe, met à jour et désinstalle les paquets Homebrew." = "Installs, updates and uninstalls Homebrew packages.";
 "Installer" = "Install";
@@ -535,12 +567,14 @@
 "Installer un paquet" = "Install a Package";
 "Installer..." = "Install...";
 "Installez Homebrew depuis brew.sh, puis actualisez." = "Install Homebrew from brew.sh, then refresh.";
+"Installez l'un des deux pour voir ses conteneurs ici." = "Install either one to see its containers here.";
 "Instantanés" = "Snapshots";
 "Instantanés Time Machine" = "Time Machine Snapshots";
 "Instantanés indisponibles" = "Snapshots unavailable";
 "Intacte" = "Intact";
 "Intel uniquement" = "Intel Only";
 "Intel, avec Rosetta" = "Intel, with Rosetta";
+"Interroge vos serveurs DNS sur un domaine" = "Asks your DNS servers about a domain";
 "Interrompre" = "Interrupt";
 "Interrompu" = "Stopped";
 "Introuvable" = "Not found";
@@ -548,6 +582,7 @@
 "Inutilisable" = "Unavailable";
 "Inventaire Homebrew indisponible" = "Homebrew inventory unavailable";
 "Jamais" = "Never";
+"Jamais démarré" = "Never started";
 "Jour" = "Day";
 "Journal" = "Log";
 "L'accès complet au disque est nécessaire pour lire les autorisations" = "Full Disk Access is required to read permissions";
@@ -558,6 +593,7 @@
 "L'application n'a pas été supprimée, ses fichiers sont conservés : %@" = "The application was not deleted, its files are kept: %@";
 "L'index de %@ serait effacé, puis reconstruit par macOS." = "The index of %@ would be erased, then rebuilt by macOS.";
 "L'option --zap est active : Homebrew supprimera aussi des fichiers que vous avez décochés." = "The --zap option is on: Homebrew will also delete files you deselected.";
+"L'écart est normal : macOS garde une partie dans ses instantanés pendant quelques heures, et vos applications écrivent aussi sur le disque." = "The difference is normal: macOS keeps some of it in its snapshots for a few hours, and your applications also write to the disk.";
 "L'élément a changé depuis l'analyse" = "The item has changed since the scan";
 "L'élément de la Corbeille n'appartient plus au système : il ne peut pas être restauré" = "The item in the Trash no longer belongs to the system: it cannot be restored";
 "L'élément n'a pas pu être déplacé" = "The item could not be moved";
@@ -568,6 +604,7 @@
 "La fenêtre de Nucleus est réduite dans le Dock." = "The Nucleus window is minimized to the Dock.";
 "La ligne %lld contient une instruction que Nucleus ne sait pas vérifier. Rien n'a été installé." = "Line %lld contains an instruction Nucleus cannot verify. Nothing was installed.";
 "La ligne serait supprimée après sauvegarde du fichier." = "The line would be deleted after a backup of the file.";
+"La mesure compare l'espace libre avant le nettoyage et maintenant. Ce que vos applications écrivent entre-temps compte aussi." = "The measurement compares the free space before the cleanup and now. What your applications write in the meantime also counts.";
 "La mesure dure de quelques secondes à une minute selon le nombre de fichiers." = "Measuring takes from a few seconds to a minute, depending on the number of files.";
 "La nouvelle langue s'affichera au prochain lancement." = "The new language will appear at the next launch.";
 "La prochaine compilation sera plus longue" = "The next build will take longer";
@@ -621,11 +658,13 @@
 "Lecture des associations..." = "Reading associations...";
 "Lecture des autorisations..." = "Reading permissions...";
 "Lecture des clés..." = "Reading keys...";
+"Lecture des conteneurs..." = "Reading containers...";
 "Lecture des dépendances..." = "Reading dependencies...";
 "Lecture des dépôts..." = "Reading taps...";
 "Lecture des extensions..." = "Reading extensions...";
 "Lecture des index..." = "Reading indexes...";
 "Lecture des instantanés..." = "Reading snapshots...";
+"Lecture des messages..." = "Reading messages...";
 "Lecture des rapports..." = "Reading reports...";
 "Lecture des services..." = "Reading services...";
 "Lecture des signatures..." = "Reading signatures...";
@@ -642,7 +681,7 @@
 "Les conteneurs d'apps ne peuvent pas être nettoyés." = "App containers cannot be cleaned.";
 "Les copies sélectionnées iront dans la Corbeille. L'exemplaire conservé est vérifié juste avant. Si les fichiers sont dans iCloud Drive, les copies disparaîtront aussi de vos autres appareils." = "The selected copies will go to the Trash. The copy you keep is checked just before. If the files are in iCloud Drive, the copies will also disappear from your other devices.";
 "Les dossiers sélectionnés iront dans la Corbeille. Il faudra réinstaller les dépendances ou recompiler avant de reprendre ces projets. Arrêtez d'abord ceux qui sont en cours d'exécution." = "The selected folders will go to the Trash. You will have to reinstall the dependencies or rebuild before going back to these projects. Stop the ones that are running first.";
-"Les exclusions et le mode simulation de l'application s'appliquent aussi dans le terminal." = "The exclusions and the simulation mode of the application also apply in the terminal.";
+"Les exclusions, les points ignorés et le mode simulation de l'application s'appliquent aussi dans le terminal." = "The exclusions, the ignored findings and the simulation mode of the application also apply in the terminal.";
 "Les fichiers de macOS ne peuvent pas être modifiés, même par un administrateur." = "macOS files cannot be modified, even by an administrator.";
 "Les fichiers sont restés à leur place." = "The files stayed where they were.";
 "Les fichiers sélectionnés iront dans la Corbeille. Ils peuvent contenir vos données : documents, sessions ou machines virtuelles." = "The selected files will go to the Trash. They may contain your data: documents, sessions or virtual machines.";
@@ -675,6 +714,7 @@
 "Liste les applications et leur source" = "Lists applications and their source";
 "Liste les applications qui ont planté" = "Lists the applications that crashed";
 "Liste les clés SSH et les certificats qui expirent" = "Lists SSH keys and expiring certificates";
+"Liste les conteneurs Docker et Podman, ou affiche les derniers messages de l'un d'eux" = "Lists Docker and Podman containers, or shows the latest messages of one of them";
 "Liste les dossiers orphelins" = "Lists orphaned folders";
 "Liste les dépendances de projets recréables" = "Lists project dependencies that can be recreated";
 "Liste les dépôts Git et ce qui n'est pas encore envoyé" = "Lists Git repositories and what has not been pushed yet";
@@ -689,10 +729,14 @@
 "Manuelle" = "Manual";
 "Masquer" = "Hide";
 "Masquez ce qui ne vous sert pas. Les rubriques masquées disparaissent de la barre latérale, de l'aide et de la recherche." = "Hide what you do not use. Hidden sections disappear from the sidebar, help and search.";
+"Messages : %@" = "Messages: %@";
+"Messages indisponibles" = "Messages unavailable";
+"Messages..." = "Messages...";
 "Mesure ce qui occupe un dossier, le dossier courant par défaut" = "Measures what fills a folder, the current folder by default";
 "Mesure des dossiers..." = "Measuring folders...";
 "Mesure des processus..." = "Measuring processes...";
 "Mesure des sauvegardes..." = "Measuring backups...";
+"Mesure en cours..." = "Measuring...";
 "Mesure partielle : macOS n'a pas laissé lire certains dossiers. Leur taille est comptée dans « macOS et le reste »." = "Partial measurement: macOS did not allow some folders to be read. Their size is counted in \"macOS and the rest\".";
 "Mesurer avec le mot de passe..." = "Measure with Password...";
 "Mesurer la répartition" = "Measure Usage";
@@ -708,7 +752,6 @@
 "Mise à la Corbeille..." = "Moving to the Trash...";
 "Mises à jour (%lld)" = "Updates (%lld)";
 "Mises à jour Homebrew" = "Homebrew updates";
-"Mises à jour Homebrew (%lld)" = "Homebrew updates (%lld)";
 "Mises à jour automatiques" = "Automatic updates";
 "Mises à jour de macOS" = "macOS updates";
 "Mises à jour par Sparkle" = "Updates with Sparkle";
@@ -731,18 +774,20 @@
 "Montre ce qui serait fait, sans rien modifier" = "Shows what would be done, without changing anything";
 "Montre ce qui sollicite le processeur, la mémoire et le disque, et permet d'arrêter un programme." = "Shows what uses the processor, memory and disk, and lets you stop a program.";
 "Montre l'éditeur, la signature, l'origine et les accès d'une application" = "Shows the publisher, signature, origin and access of an application";
+"Montre l'état de vos conteneurs Docker et Podman et leurs derniers messages, sans rien y changer." = "Shows the state of your Docker and Podman containers and their latest messages, without changing anything.";
 "Montre pourquoi un paquet est installé et ce qui en a besoin." = "Shows why a package is installed and what needs it.";
-"Montre quel programme occupe un port, permet de l'arrêter et liste les connexions de vos applications." = "Shows which program is using a port, lets you stop it and lists the connections of your applications.";
+"Montre quel programme occupe un port, permet de l'arrêter, liste les connexions de vos applications et teste vos serveurs DNS." = "Shows which program is using a port, lets you stop it, lists the connections of your applications and tests your DNS servers.";
 "Montre quelles applications ont accès au disque, à l'écran ou au clavier." = "Shows which applications can access the disk, the screen or the keyboard.";
 "Montre quelles applications ont planté, quand et pourquoi." = "Shows which applications crashed, when and why.";
 "Mots de passe" = "Passwords";
 "Mémoire" = "Memory";
 "Métadonnées" = "Metadata";
 "Même éditeur que %@, encore installée" = "Same developer as %@, still installed";
-"N'afficher que les polices présentes dans plusieurs fichiers" = "Show only fonts found in several files";
 "N'est pas un dossier" = "Not a folder";
 "N'est plus considéré comme orphelin" = "No longer considered orphaned";
 "Ne demande pas de confirmation" = "Does not ask for confirmation";
+"Ne plus ignorer" = "Stop Ignoring";
+"Ne plus ignorer : %@" = "Stop ignoring: %@";
 "Ne s'ouvre plus" = "No longer opens";
 "Ne se lance que sur demande" = "Runs only on demand";
 "Nettoyage" = "Cleanup";
@@ -754,7 +799,6 @@
 "Nettoyer le cache" = "Clean Up Cache";
 "Nettoyer..." = "Clean...";
 "Node et Python" = "Node and Python";
-"Nom de la police" = "Font name";
 "Nom de paquet Homebrew invalide" = "Invalid Homebrew package name";
 "Nom du paquet" = "Package name";
 "Nom du service" = "Service name";
@@ -764,6 +808,7 @@
 "Nom ou chemin" = "Name or path";
 "Nom ou identifiant" = "Name or identifier";
 "Nom, dossier ou branche" = "Name, folder or branch";
+"Nom, image ou port" = "Name, image or port";
 "Nom, éditeur ou identifiant" = "Name, developer or identifier";
 "Non" = "No";
 "Non accessibles : l'accès complet au disque est nécessaire pour les lire." = "Not accessible: Full Disk Access is required to read them.";
@@ -793,7 +838,9 @@
 "Nucleus cherche les versions installées par nvm et pyenv." = "Nucleus looks for versions installed by nvm and pyenv.";
 "Nucleus est à jour." = "Nucleus is up to date.";
 "Nucleus garde une copie du fichier et peut annuler ce changement dans l'historique. L'agent redémarre s'il est actif." = "Nucleus keeps a copy of the file and can undo this change from the history. The agent restarts if it is active.";
+"Nucleus lit l'état de votre Mac sans rien modifier et vous prévient seulement si un nouveau point demande votre attention." = "Nucleus reads the state of your Mac without changing anything and notifies you only if a new finding needs your attention.";
 "Nucleus lit l'état de votre Mac sans rien modifier." = "Nucleus reads the state of your Mac without changing anything.";
+"Nucleus lit vos conteneurs et leurs derniers messages. Il ne peut ni les démarrer, ni les arrêter, ni les supprimer." = "Nucleus reads your containers and their latest messages. It cannot start, stop or delete them.";
 "Nucleus n'a pas pu identifier son éditeur." = "Nucleus could not identify its developer.";
 "Nucleus ne modifie pas ce fichier" = "Nucleus does not change this file";
 "Nucleus ne propose et ne supprime jamais ces éléments. Indiquez un identifiant (com.editeur.app), un nom de dossier ou un chemin." = "Nucleus never lists and never deletes these items. Enter an identifier (com.developer.app), a folder name or a path.";
@@ -816,6 +863,7 @@
 "Nécessaire à %@." = "Required by %@.";
 "Obsolète" = "Deprecated";
 "Officiel" = "Official";
+"Option des commandes qui analysent" = "Option of the commands that scan";
 "Options des commandes qui nettoient ou agissent" = "Options for commands that clean or act";
 "Opération impossible" = "Operation Failed";
 "Opération interrompue" = "Operation interrupted";
@@ -835,6 +883,7 @@
 "Ouverture à la connexion..." = "Login Items...";
 "Ouvre cette section" = "Opens this section";
 "Ouvre l'explication d'Apple dans votre navigateur" = "Opens Apple's explanation in your browser";
+"Ouvre les caches de développement, avec l'espace pris par Docker et Podman" = "Opens the development caches, with the space used by Docker and Podman";
 "Ouvrez Nucleus pour voir les nouveautés et l'installer." = "Open Nucleus to see what's new and install it.";
 "Ouvrez les réglages, puis cliquez sur **Accès complet au disque**." = "Open System Settings, then click **Full Disk Access**.";
 "Ouvrir" = "Open";
@@ -842,6 +891,7 @@
 "Ouvrir Nucleus à la connexion" = "Open Nucleus at login";
 "Ouvrir cette aide" = "Open this help";
 "Ouvrir dans le Terminal" = "Open in Terminal";
+"Ouvrir la Corbeille" = "Open Trash";
 "Ouvrir le rapport" = "Open Report";
 "Ouvrir le rapport dans Console" = "Open the report in Console";
 "Ouvrir le réglage..." = "Open Setting...";
@@ -860,6 +910,7 @@
 "Partage de fichiers" = "File Sharing";
 "Partage et accès à distance" = "Sharing and remote access";
 "Pas encore approuvée" = "Not approved yet";
+"Pas encore testé" = "Not tested yet";
 "Passe votre Mac en revue et liste ce qui mérite votre attention" = "Reviews your Mac and lists what deserves your attention";
 "Passe votre Mac en revue et montre ce qui mérite votre attention." = "Reviews your Mac and shows what deserves your attention.";
 "Passez un chiffon sur le clavier, le trackpad et l'écran sans rien taper ni ouvrir par accident." = "Wipe the keyboard, trackpad and screen without typing or opening anything by accident.";
@@ -882,6 +933,8 @@
 "Plugins installés" = "Installed Plugins";
 "Plus de %@" = "Larger than %@";
 "Plus tard" = "Later";
+"Points ignorés" = "Ignored findings";
+"Points ignorés dans l'application : %@" = "Findings ignored in the application: %@";
 "Polices" = "Fonts";
 "Polices ajoutées pour vous ou pour tous les utilisateurs. Celles de macOS ne sont jamais proposées. Nucleus ne peut pas savoir si un document en utilise une." = "Fonts added for you or for all users. The ones from macOS are never listed. Nucleus cannot know whether a document uses one.";
 "Port" = "Port";
@@ -924,6 +977,7 @@
 "Prépare un diagnostic anonyme à joindre à une demande d'aide" = "Prepares an anonymous report to attach to a help request";
 "Prépare un résumé anonyme à joindre à une demande d'aide" = "Prepares an anonymous summary to attach to a help request";
 "Présente les fonctionnalités, les commandes du terminal et les raccourcis." = "Presents the features, terminal commands and shortcuts.";
+"Présentes en double" = "Duplicated";
 "Prévue pour %@ cycles" = "Rated for %@ cycles";
 "Prêt pour le nettoyage" = "Ready to clean";
 "Publiée par Apple." = "Published by Apple.";
@@ -932,6 +986,7 @@
 "Quarantaine" = "Quarantine";
 "Que voulez-vous analyser ?" = "What Do You Want to Scan?";
 "Qui dépend de quoi ?" = "What depends on what?";
+"Quitter" = "Quit";
 "Quitter Nucleus" = "Quit Nucleus";
 "Quitter maintenant peut la laisser inachevée." = "Quitting now may leave it unfinished.";
 "Quitter quand même" = "Quit Anyway";
@@ -954,8 +1009,11 @@
 "Reconstruit l'index d'un disque quand la recherche de macOS oublie des fichiers." = "Rebuilds the index of a disk when macOS search misses files.";
 "Recréé à la prochaine connexion de l'appareil" = "Recreated the next time the device is connected";
 "Redémarrage de Nucleus..." = "Restarting Nucleus...";
+"Redémarre" = "Restarting";
 "Redémarrer" = "Restart";
 "Redémarrer pour installer Nucleus %@" = "Restart to Install Nucleus %@";
+"Refaire le Bilan" = "Repeat the Overview";
+"Refusé" = "Refused";
 "Relancer Nucleus" = "Relaunch Nucleus";
 "Relancer dès qu'il s'arrête" = "Restart whenever it stops";
 "Relancer l'analyse" = "Scan Again";
@@ -980,11 +1038,11 @@
 "Retrouve vos dépôts Git et signale les modifications et les commits qui n'existent que sur ce Mac." = "Finds your Git repositories and points out the changes and commits that only exist on this Mac.";
 "Revenir à cette page" = "Go back to this page";
 "Revenir à la page précédente" = "Go back to the previous page";
+"Rien d'autre à signaler" = "Nothing else to report";
 "Rien n'a été modifié." = "Nothing was changed.";
 "Rien n'a été supprimé" = "Nothing was deleted";
 "Rien n'est supprimé depuis cette page : chaque bouton ouvre la liste à vérifier." = "Nothing is deleted from this page: each button opens the list to check.";
 "Rien ne correspond à ces filtres." = "Nothing matches these filters.";
-"Rien ne correspond à votre recherche." = "Nothing matches your search.";
 "Rien ne correspond à « %@ »." = "Nothing matches \"%@\".";
 "Rien ne permet de savoir qui a publié cette app." = "There is no way to know who published this app.";
 "Rien ne se lance en arrière-plan." = "Nothing launches in the background.";
@@ -1006,12 +1064,13 @@
 "Réparer" = "Repair";
 "Réparer le menu « Ouvrir avec » ?" = "Repair the \"Open With\" menu?";
 "Réparer « Ouvrir avec »..." = "Repair \"Open With\"...";
+"Réponse de macOS" = "Answer from macOS";
 "Répéter" = "Repeat";
 "Réseau" = "Network";
 "Réseau indisponible" = "Network unavailable";
 "Réseau local" = "Local network";
 "Résidus de %@ nettoyés" = "Leftover files of %@ cleaned";
-"Résidus à examiner" = "Leftover files to review";
+"Résultat du dernier nettoyage" = "Result of the last cleanup";
 "Résume l'espace disque, les caches et Homebrew" = "Summarizes disk space, caches and Homebrew";
 "Résume l'inventaire Homebrew" = "Summarizes the Homebrew inventory";
 "Résumé" = "Summary";
@@ -1106,6 +1165,8 @@
 "Terminal" = "Terminal";
 "Terminé" = "Done";
 "Terminé avec des problèmes" = "Done with Problems";
+"Test en cours..." = "Testing...";
+"Test impossible" = "Test failed";
 "Tester" = "Test";
 "Thème" = "Theme";
 "Time Machine n'a aucun disque de sauvegarde. Ignorez ce point si vous sauvegardez autrement." = "Time Machine has no backup disk. Ignore this if you back up another way.";
@@ -1115,7 +1176,6 @@
 "Time Machine ne les copiera plus. Les dossiers restent sur votre Mac, et vous pourrez les inclure à nouveau ici." = "Time Machine will stop copying them. The folders stay on your Mac, and you can include them again here.";
 "Time Machine sauvegarde sur %@." = "Time Machine backs up to %@.";
 "Touch ID et bouton d'alimentation toujours actifs" = "Touch ID and power button still active";
-"Tous" = "All";
 "Tous vos dossiers personnels" = "All your personal folders";
 "Tous vos logiciels sont prévus pour Apple Silicon." = "All your software is built for Apple silicon.";
 "Tous vos écrans deviennent noirs, pour mieux voir les traces, et ne se mettent pas en veille." = "All your displays turn black, so that marks are easier to see, and do not go to sleep.";
@@ -1137,7 +1197,7 @@
 "Toutes les opérations" = "All Operations";
 "Traitement des fichiers..." = "Processing files...";
 "Trop de ressources utilisées" = "Too many resources used";
-"Type" = "Type";
+"Trouvé" = "Found";
 "Téléchargement" = "Download";
 "Téléchargement..." = "Downloading...";
 "Téléchargée par %@" = "Downloaded by %@";
@@ -1146,6 +1206,7 @@
 "Un autre programme utilise déjà %@" = "Another program is already using %@";
 "Un dépôt tiers peut exécuter du code sur votre Mac. N'ajoutez que ceux en qui vous avez confiance." = "A third-party tap can run code on your Mac. Only add the ones you trust.";
 "Un mot de passe est demandé au démarrage." = "A password is required at startup.";
+"Un seul exemplaire" = "Single copy";
 "Un simulateur est ouvert. Fermez-le, puis réessayez." = "A simulator is open. Close it, then try again.";
 "Un élément existe déjà à l'emplacement d'origine" = "An item already exists at the original location";
 "Une adresse puis un ou plusieurs noms par ligne. Pour bloquer un site, utilisez l'adresse 0.0.0.0." = "One address then one or more names per line. To block a site, use the address 0.0.0.0.";
@@ -1171,6 +1232,7 @@
 "Versions installées par nvm et pyenv" = "Versions installed by nvm and pyenv";
 "Versions installées par nvm et pyenv. La version par défaut, celles en cours d'utilisation et celles qui contiennent des environnements pyenv sont verrouillées." = "Versions installed by nvm and pyenv. The default version, those in use and those containing pyenv environments are locked.";
 "Vider la liste" = "Clear List";
+"Videz la Corbeille pour libérer le reste. Jusque-là, vous pouvez tout restaurer depuis l'historique." = "Empty the Trash to free the rest. Until then, you can restore everything from the history.";
 "Vidéos" = "Movies";
 "Voici le contenu exact du fichier. Il ne contient aucun nom d'application, de fichier, de disque ou de certificat, et rien n'est envoyé." = "This is the exact content of the file. It contains no application, file, disk or certificate name, and nothing is sent.";
 "Voir l'historique" = "View History";
@@ -1185,6 +1247,7 @@
 "Vos fichiers personnels, à trier vous-même" = "Your personal files, to sort yourself";
 "Vos outils savent recréer ces dossiers : les sauvegarder ralentit Time Machine et remplit son disque. Un outil qui supprime puis recrée un dossier efface aussi son exclusion." = "Your tools know how to recreate these folders: backing them up slows Time Machine down and fills its disk. A tool that deletes then recreates a folder also clears its exclusion.";
 "Vos paquets viennent tous des dépôts officiels." = "All your packages come from the official repositories.";
+"Vos serveurs DNS" = "Your DNS servers";
 "Vos suppressions apparaîtront ici et pourront être restaurées." = "Your deletions will appear here and can be restored.";
 "Votre Mac est passé en revue..." = "Reviewing your Mac...";
 "Votre PATH a changé entre-temps. Actualisez, puis recommencez." = "Your PATH has changed in the meantime. Refresh, then try again.";
@@ -1195,6 +1258,7 @@
 "Vous n'avez ajouté aucune police." = "You have not added any fonts.";
 "Vous pouvez interrompre la mesure à tout moment." = "You can stop measuring at any time.";
 "Vous utilisez la version %@." = "You are using version %@.";
+"Vraiment libéré" = "Actually freed";
 "Vérification des protections..." = "Checking protections...";
 "Vérification et préparation..." = "Verifying and preparing...";
 "Vérifie le PATH de votre terminal, ses dossiers introuvables ou en double, et l'origine de chaque variable." = "Checks your terminal's PATH, its missing or duplicate folders, and where each variable comes from.";
@@ -1228,17 +1292,21 @@
 "chaque minute entre %@ et %@" = "every minute between %@ and %@";
 "commande inconnue : %@" = "unknown command: %@";
 "conservé" = "kept";
+"conteneur introuvable : %@" = "container not found: %@";
 "copie" = "copy";
 "de sa capacité d'origine" = "of its original capacity";
 "depuis %@" = "since %@";
 "dernier plantage le %@" = "last crash on %@";
+"domaine" = "domain";
 "dossier" = "folder";
 "déjà détaillé plus haut" = "already detailed above";
 "désactivé" = "disabled";
+"environ %@ dans la Corbeille" = "about %@ in the Trash";
 "fichier" = "file";
 "iPhone et iPad" = "iPhone and iPad";
 "identifiant" = "identifier";
 "ignoré" = "skipped";
+"point ignoré" = "ignored";
 "inconnue" = "unknown";
 "indiquez au moins un fichier" = "provide at least one file";
 "indiquez le PID d'un processus ouvert" = "provide the PID of a running process";
@@ -1267,6 +1335,7 @@
 "macOS n'a pas fourni la liste des connexions réseau" = "macOS did not provide the list of network connections";
 "macOS n'a pas fourni la liste des processus" = "macOS did not provide the list of processes";
 "macOS n'a pas reconstruit la liste des applications" = "macOS did not rebuild the list of applications";
+"macOS n'indique aucun serveur DNS. Votre Mac est peut-être hors ligne." = "macOS reports no DNS server. Your Mac may be offline.";
 "macOS n'installe plus seul ses correctifs de sécurité." = "macOS no longer installs its security fixes by itself.";
 "macOS ne cherche plus ses mises à jour automatiquement." = "macOS no longer checks for its updates automatically.";
 "macOS ne connaît pas ce type de fichier" = "macOS does not know this file type";

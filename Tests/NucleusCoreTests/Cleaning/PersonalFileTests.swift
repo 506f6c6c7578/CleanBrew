@@ -1,6 +1,7 @@
 import Foundation
 @testable import NucleusCore
 import Testing
+import TestSupport
 
 @Suite struct PersonalFileTests {
     private static let systemFont = URL(filePath: "/System/Library/Fonts/Supplemental/Arial.ttf")

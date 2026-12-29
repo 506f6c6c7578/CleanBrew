@@ -23,6 +23,7 @@ enum AppSection: String, CaseIterable, Identifiable {
     case services
     case profiles
     case repositories
+    case containers
     case environment
     case hosts
     case keys
@@ -61,6 +62,7 @@ enum AppSection: String, CaseIterable, Identifiable {
         case .services: "Services et dépôts"
         case .profiles: "Profils"
         case .repositories: "Dépôts Git"
+        case .containers: "Conteneurs"
         case .environment: "Environnement"
         case .hosts: "Fichier hosts"
         case .keys: "Clés et certificats"
@@ -99,6 +101,7 @@ enum AppSection: String, CaseIterable, Identifiable {
         case .services: "gearshape.2"
         case .profiles: "doc.text"
         case .repositories: "arrow.triangle.branch"
+        case .containers: "cube.transparent"
         case .environment: "terminal"
         case .hosts: "list.bullet.rectangle"
         case .keys: "key"
@@ -127,7 +130,7 @@ enum AppSection: String, CaseIterable, Identifiable {
         case .launchItems: "Montre ce qui se lance en arrière-plan et permet de le désactiver."
         case .processes: "Montre ce qui sollicite le processeur, la mémoire et le disque, et permet d'arrêter un programme."
         case .crashes: "Montre quelles applications ont planté, quand et pourquoi."
-        case .network: "Montre quel programme occupe un port, permet de l'arrêter et liste les connexions de vos applications."
+        case .network: "Montre quel programme occupe un port, permet de l'arrêter, liste les connexions de vos applications et teste vos serveurs DNS."
         case .battery: "Affiche l'usure et la charge de la batterie, et ce qui empêche votre Mac de se mettre en veille."
         case .extensions: "Liste les modules ajoutés au Finder, à Safari ou au système, et les polices que vous avez ajoutées."
         case .spotlight: "Reconstruit l'index d'un disque quand la recherche de macOS oublie des fichiers."
@@ -137,6 +140,7 @@ enum AppSection: String, CaseIterable, Identifiable {
         case .services: "Démarre et arrête les services Homebrew, ajoute et retire des dépôts tiers."
         case .profiles: "Exporte et importe un Brewfile pour retrouver vos logiciels sur un autre Mac."
         case .repositories: "Retrouve vos dépôts Git et signale les modifications et les commits qui n'existent que sur ce Mac."
+        case .containers: "Montre l'état de vos conteneurs Docker et Podman et leurs derniers messages, sans rien y changer."
         case .environment: "Vérifie le PATH de votre terminal, ses dossiers introuvables ou en double, et l'origine de chaque variable."
         case .hosts: "Active ou désactive des noms et des profils du fichier /etc/hosts, avec sauvegarde et annulation."
         case .keys: "Liste vos clés SSH et les certificats expirés de votre Trousseau."
@@ -185,7 +189,7 @@ enum AppSectionGroup: String, CaseIterable, Identifiable {
         case .storage: [.storage, .diskMap, .duplicates, .backups]
         case .system: [.launchItems, .processes, .crashes, .network, .battery, .extensions, .spotlight, .keyboardCleaning]
         case .homebrew: [.packages, .dependencies, .services, .profiles]
-        case .developer: [.repositories, .environment, .hosts, .keys]
+        case .developer: [.repositories, .containers, .environment, .hosts, .keys]
         case .security: [.protection, .privacy, .integrity, .metadata, .activity]
         }
     }

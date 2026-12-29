@@ -35,7 +35,12 @@ swift test
 Scripts/check-localization.sh
 ```
 
-Without Xcode, add `SDKROOT=/Library/Developer/CommandLineTools/SDKs/MacOSX26.sdk` before `swift test`.
+Without Xcode, or when `xcode-select -p` points to the Command Line Tools, add
+`SDKROOT=/Library/Developer/CommandLineTools/SDKs/MacOSX26.sdk` before `swift test`.
+
+`NucleusCoreTests` covers detection, safety and deletion. `NucleusTests` displays the pages of the application in memory, with
+temporary folders and fake commands, and checks the navigation, the models, the settings and the accessibility of each page. Both
+use the fakes of `TestSupport`.
 
 `swift run nucleus-cli help` lists the terminal commands. `clean`, `uninstall`, `duplicates`, `stop`, `hosts` and
 `sanitize` act on your Mac: add `--dry-run` while testing.
@@ -49,22 +54,22 @@ Without Xcode, add `SDKROOT=/Library/Developer/CommandLineTools/SDKs/MacOSX26.sd
 | `Nucleus/UI` | SwiftUI views |
 | `Nucleus/Resources` | Icon, permissions and texts in each language |
 | `NucleusCLI` | `nucleus` command, shipped in the application as `nucleus-cli` |
-| `Tests` | Tests of `Nucleus/Core` |
+| `Tests` | Tests of `Nucleus/Core` (`NucleusCoreTests`) and of the application (`NucleusTests`), with their shared fakes (`TestSupport`) |
 | `ReleaseNotes` | What is new in each version, in each language |
 | `docs` | [Architecture](docs/ARCHITECTURE.md), [interface guidelines](docs/UX_GUIDELINES.md), [threat model](docs/THREAT_MODEL.md) and [decisions](docs/DECISIONS) |
 | `docs/images` | Pictures of the READMEs, in each language, light and dark |
 | `Scripts` | Build, translation check, publication and uninstallation |
 
-`Core`, `UI` and `Tests` share the same subfolders, one per domain:
+`Core`, `UI` and `NucleusCoreTests` share the same subfolders, one per domain:
 
 | Subfolder | Domain |
 | --- | --- |
 | `Applications` | Installed applications, leftover files, orphaned files, compatibility and associations |
 | `Cleaning` | Caches, projects, large files, AI models, simulators, backups, Trash and history of deletions |
 | `System` | Overview, diagnostic report, system load, startup items, processes, crashes, battery, extensions, fonts, Spotlight and keyboard cleaning |
-| `Network` | Ports and connections |
+| `Network` | Ports, connections and DNS |
 | `Files` | Disk map, storage breakdown and history, duplicates and metadata |
-| `Developer` | Git repositories, hosts file, environment, SSH keys and certificates |
+| `Developer` | Git repositories, containers, hosts file, environment, SSH keys and certificates |
 | `Homebrew` | Packages, services, taps and profiles |
 | `Security` | `SafetyGuard`, macOS protections, permissions, signatures, trust sheet and quarantine |
 
@@ -72,7 +77,13 @@ Without Xcode, add `SDKROOT=/Library/Developer/CommandLineTools/SDKs/MacOSX26.sd
 
 Reuse the shared components: `ItemRow` and `RowIcon` for list rows, `FilterTiles`, `StatTile` and `CardSection` for summaries,
 `SegmentBar` for the parts of a whole, `HistoryChart` for a change over time, `FinderButton` to show a file, and `ScanModel` for a
-read-only scan. It keeps its result when the page changes and shows its progress.
+read-only scan. It keeps its result when the page changes and shows its progress. Declare the model of a page in `PageModels`.
+
+When a button is repeated in a list, name its row for VoiceOver with `accessibilityLabel(_:of:)`. A measurement that repeats uses
+`taskWhileVisible`, so that it stops when its window is hidden.
+
+A command that only reads writes its result through `Output`, as text and as JSON. A key or a value of this JSON never depends on
+the language, except the texts meant to be read.
 
 Every deletion must go through `SafetyGuard`, and every change to a system file through `ConfigurationService`, which keeps a copy
 to undo it. A new detection rule must come with a test.
@@ -103,6 +114,7 @@ Texts are written in French in the code, and this French text is the translation
 - `en.lproj/Localizable.strings` contains the English translation of each text, one per line.
 - `Localizable.stringsdict`, in `en.lproj` and `fr.lproj`, contains the texts that change with a number.
 - `fr.lproj/InfoPlist.strings` contains the French permission requests, written in English in `Info.plist`.
+- `ServicesMenu.strings`, in `en.lproj` and `fr.lproj`, contains the names of the Finder services declared in `Info.plist`.
 
 `Scripts/build-app.sh` generates the French `Localizable.strings` file. A Mac set to another language gets English.
 

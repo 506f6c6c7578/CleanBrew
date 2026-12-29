@@ -9,6 +9,10 @@ enum Terminal {
     static var isInteractive: Bool { isatty(STDIN_FILENO) == 1 }
 
     static func printColumns(_ values: String...) {
+        printColumns(values)
+    }
+
+    static func printColumns(_ values: [String]) {
         print(values.joined(separator: "\t"))
     }
 

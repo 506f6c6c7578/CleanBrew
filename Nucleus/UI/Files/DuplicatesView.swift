@@ -10,7 +10,7 @@ final class DuplicatesModel {
     private(set) var unreadableFolders: [String] = []
 
     var groups: [[DuplicateFile]] {
-        Dictionary(grouping: cleanup.items, by: \.group).values
+        Dictionary(grouping: cleanup.visibleItems, by: \.group).values
             .filter { $0.count > 1 }
             .sorted { (reclaimable($0), $1[0].group) > (reclaimable($1), $0[0].group) }
     }
@@ -45,7 +45,7 @@ final class DuplicatesModel {
         let selected = cleanup.items.filter { files.contains($0.file) }
         let refused = await Self.refused(selected, among: cleanup.items)
         let refusedURLs = Set(refused.map(\.url))
-        guard let outcomes = await state.clean(files.filter { !refusedURLs.contains($0.url) }, origin: String(localized: "Doublons"), refused: refused) else { return }
+        guard let outcomes = await state.clean(files.filter { !refusedURLs.contains($0.url) }, sizes: cleanup.selectedSizes, origin: String(localized: "Doublons"), refused: refused) else { return }
         cleanup.apply(outcomes)
     }
 
@@ -70,6 +70,7 @@ struct DuplicatesView: View {
                 }
                 .fixedSize()
                 .disabled(isBusy)
+                .accessibilityLabel("Dossier analysé", of: folderName)
                 Button("Relancer l'analyse", systemImage: "arrow.clockwise") { Task { await model.scan(state) } }.disabled(isBusy)
             }
             if !model.unreadableFolders.isEmpty { UnreadableFoldersNotice(folders: model.unreadableFolders) }

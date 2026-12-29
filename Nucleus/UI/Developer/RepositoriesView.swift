@@ -91,6 +91,7 @@ struct RepositoriesView: View {
                 .labelStyle(.iconOnly)
                 .buttonStyle(.borderless)
                 .help("Ouvrir dans le Terminal")
+                .accessibilityLabel("Ouvrir dans le Terminal", of: repository.name)
         }
         .contextMenu { FinderButton(url: repository.url) }
     }

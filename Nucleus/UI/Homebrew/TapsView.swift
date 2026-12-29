@@ -59,7 +59,9 @@ struct TapsView: View {
             if let remote = tap.remote { Text(remote).font(.technical).textSelection(.enabled) }
         } trailing: {
             Text("\(tap.formulae.count + tap.casks.count) paquets").font(.callout).foregroundStyle(.secondary)
-            Button("Retirer...") { pendingRemoval = tap }.disabled(state.isBusy)
+            Button("Retirer...") { pendingRemoval = tap }
+                .disabled(state.isBusy)
+                .accessibilityLabel("Retirer...", of: tap.name)
         }
     }
 

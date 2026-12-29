@@ -56,11 +56,13 @@ package struct ContainerUsage: Identifiable, Hashable, Sendable {
 package enum ContainerError: DescribedError, Sendable {
     case unsupported(ContainerEngine)
     case pruneFailed(ContainerEngine)
+    case logsUnavailable(ContainerEngine)
 
     package var message: LocalizedStringResource {
         switch self {
         case let .unsupported(engine): "\(engine.name) est introuvable ou cette ressource ne peut pas être nettoyée"
         case let .pruneFailed(engine): "\(engine.name) n'a pas terminé le nettoyage"
+        case let .logsUnavailable(engine): "\(engine.name) n'a pas donné le journal de ce conteneur"
         }
     }
 }
@@ -68,8 +70,9 @@ package enum ContainerError: DescribedError, Sendable {
 package struct ContainerService: Identifiable, Sendable {
     package let engine: ContainerEngine
     private let executable: URL?
-    private let runner: any CommandRunning
+    let runner: any CommandRunning
 
+    package var isInstalled: Bool { executable != nil }
     package var id: ContainerEngine { engine }
 
     package init(engine: ContainerEngine, runner: any CommandRunning = ProcessRunner()) {
@@ -119,7 +122,7 @@ package struct ContainerService: Identifiable, Sendable {
         }
     }
 
-    private func command(_ arguments: [String], timeout: Duration? = nil) -> Command? {
+    func command(_ arguments: [String], timeout: Duration? = nil) -> Command? {
         executable.map { executable in
             Command(executable: executable, arguments: arguments, environment: [
                 "HOME": FileManager.default.homeDirectoryForCurrentUser.path,

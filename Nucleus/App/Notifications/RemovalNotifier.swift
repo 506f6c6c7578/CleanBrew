@@ -8,17 +8,21 @@ final class RemovalNotifier: NSObject, UNUserNotificationCenterDelegate {
         case removal
         case launchItem(LaunchItem.ID)
         case projects
+        case review
         case general
 
         private static let removalKey = "removal"
         private static let launchItemKey = "launchItem"
         private static let projectsKey = "projects"
+        private static let reviewKey = "review"
 
         init(userInfo: [AnyHashable: Any]) {
             if let id = userInfo[Self.launchItemKey] as? String {
                 self = .launchItem(id)
             } else if userInfo[Self.projectsKey] != nil {
                 self = .projects
+            } else if userInfo[Self.reviewKey] != nil {
+                self = .review
             } else {
                 self = userInfo[Self.removalKey] == nil ? .general : .removal
             }
@@ -29,6 +33,7 @@ final class RemovalNotifier: NSObject, UNUserNotificationCenterDelegate {
             case .removal: [Self.removalKey: ""]
             case let .launchItem(id): [Self.launchItemKey: id]
             case .projects: [Self.projectsKey: ""]
+            case .review: [Self.reviewKey: ""]
             case .general: [:]
             }
         }
@@ -38,7 +43,7 @@ final class RemovalNotifier: NSObject, UNUserNotificationCenterDelegate {
         URL(string: "x-apple.systempreferences:com.apple.Notifications-Settings.extension?id=\($0)")
     }
 
-    private let isAvailable = Bundle.main.bundleIdentifier != nil
+    private let isAvailable = Bundle.main.bundleURL.pathExtension == "app"
     private var onOpen: (@MainActor (Subject) -> Void)?
 
     func activate(onOpen: @escaping @MainActor (Subject) -> Void) {
@@ -70,6 +75,14 @@ final class RemovalNotifier: NSObject, UNUserNotificationCenterDelegate {
             title: String(localized: "\(size.formatted(.byteCount(style: .file))) dans des projets inactifs"),
             body: String(localized: "Leurs dépendances n'ont pas servi depuis trois mois et peuvent être recréées."),
             subject: .projects
+        )
+    }
+
+    func notifyFindings(_ findings: [ReviewFinding]) {
+        deliver(
+            title: String(localized: "\(findings.count) nouveaux points à examiner"),
+            body: findings.map(\.title).formatted(.list(type: .and)),
+            subject: .review
         )
     }
 

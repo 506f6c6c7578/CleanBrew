@@ -3,7 +3,6 @@ import SwiftUI
 
 struct MainView: View {
     @Environment(AppState.self) private var state
-    @Environment(\.openWindow) private var openWindow
 
     var body: some View {
         @Bindable var state = state
@@ -17,7 +16,7 @@ struct MainView: View {
             .navigationSplitViewColumnWidth(min: 220, ideal: 240, max: 300)
         } detail: {
             VStack(spacing: 0) {
-                content
+                SectionContent()
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .scrollContentBackground(.hidden)
                     .slides(along: .vertical, position: state.section.position)
@@ -61,16 +60,14 @@ struct MainView: View {
         .sheet(isPresented: $state.isShowingAccessGuide) { FullDiskAccessGuide() }
         .sheet(isPresented: $presenter.isPresented) { UpdateView(presenter: state.updates.presenter) }
         .onChange(of: state.page, initial: true) { state.recordPage() }
-        .onChange(of: state.opensReleaseNotes, initial: true) { _, isRequested in
-            guard isRequested else { return }
-            state.opensReleaseNotes = false
-            openWindow(id: WindowIdentifier.releaseNotes)
-        }
         .buttonBorderShape(.capsule)
     }
+}
 
-    @ViewBuilder
-    private var content: some View {
+struct SectionContent: View {
+    @Environment(AppState.self) private var state
+
+    var body: some View {
         switch state.section {
         case .overview: OverviewView()
         case .uninstaller: ApplicationsView()
@@ -94,6 +91,7 @@ struct MainView: View {
         case .services: HomebrewContainer { ServicesAndTapsView() }
         case .profiles: HomebrewContainer { ProfilesView() }
         case .repositories: RepositoriesView()
+        case .containers: ContainersView()
         case .environment: EnvironmentView()
         case .hosts: HostsView()
         case .keys: KeysView()
@@ -130,7 +128,6 @@ private struct Sidebar: View {
     @Environment(SettingsStore.self) private var settings
     @Environment(OrphansModel.self) private var orphans
     @Environment(LaunchItemsModel.self) private var launchItems
-    @Environment(ScanModel<Review>.self) private var review
     @State private var clickedSection: AppSection?
 
     var body: some View {
@@ -190,7 +187,7 @@ private struct Sidebar: View {
 
     private func badge(for section: AppSection) -> Int {
         switch section {
-        case .overview: review.value?.findings.count { settings.isVisible($0.subject.page.section) } ?? 0
+        case .overview: state.findings.new.count
         case .uninstaller: state.removedApplications.count
         case .orphans: orphans.cleanup.items.count
         case .launchItems: launchItems.items.count

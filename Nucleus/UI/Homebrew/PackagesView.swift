@@ -182,7 +182,9 @@ private struct PackageRow: View {
                 .foregroundStyle(package.isOutdated ? AnyShapeStyle(.caution) : AnyShapeStyle(.secondary))
                 .lineLimit(1)
             if package.isOutdated, !package.isPinned {
-                Button("Mettre à jour") { state.perform([.upgrade(package)]) }.disabled(state.isBusy)
+                Button("Mettre à jour") { state.perform([.upgrade(package)]) }
+                    .disabled(state.isBusy)
+                    .accessibilityLabel("Mettre à jour", of: package.name)
             }
             Menu("Actions", systemImage: "ellipsis.circle") {
                 if let homepage = package.homepage { Link("Site web", destination: homepage) }
@@ -192,6 +194,7 @@ private struct PackageRow: View {
             .menuStyle(.borderlessButton)
             .menuIndicator(.hidden)
             .fixedSize()
+            .accessibilityLabel("Actions", of: package.name)
         }
     }
 

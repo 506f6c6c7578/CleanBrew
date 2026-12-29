@@ -1,6 +1,7 @@
 import Foundation
 @testable import NucleusCore
 import Testing
+import TestSupport
 
 private let gitExecutable = GitRepository.locateExecutable()
 

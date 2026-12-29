@@ -1,6 +1,7 @@
 import Foundation
 @testable import NucleusCore
 import Testing
+import TestSupport
 
 @Suite struct NetworkTests {
     private static let node = process(100, "/opt/homebrew/bin/node")

@@ -47,7 +47,7 @@ struct ExtensionsView: View {
             Text(item.identifier).font(.technical)
         } trailing: {
             if item.kind.isSwitchable {
-                Toggle("Active", isOn: Binding { item.isEnabled } set: { isEnabled in Task { await setEnabled(isEnabled, item) } })
+                Toggle(item.name, isOn: Binding { item.isEnabled } set: { isEnabled in Task { await setEnabled(isEnabled, item) } })
                     .toggleStyle(.switch)
                     .tint(.brand)
                     .labelsHidden()
@@ -71,6 +71,7 @@ struct ExtensionsView: View {
                 .labelStyle(.iconOnly)
                 .buttonStyle(.borderless)
                 .disabled(state.isBusy)
+                .accessibilityLabel("Supprimer", of: plugin.file.url.lastPathComponent)
         }
         .contextMenu { FinderButton(url: plugin.file.url) }
     }

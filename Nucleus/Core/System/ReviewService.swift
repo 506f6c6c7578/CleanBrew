@@ -13,14 +13,35 @@ package struct ReviewFinding: Identifiable, Hashable, Sendable {
         case certificates
         case sshKeys
         case packages
+
+        package var key: String {
+            switch self {
+            case let .protection(kind): "protection.\(kind.rawValue)"
+            case .diskSpace: "diskSpace"
+            case .battery: "battery"
+            case .brokenLaunchItems: "brokenLaunchItems"
+            case .untrustedLaunchItems: "untrustedLaunchItems"
+            case .untrustedApplications: "untrustedApplications"
+            case .intelSoftware: "intelSoftware"
+            case .crashes: "crashes"
+            case .certificates: "certificates"
+            case .sshKeys: "sshKeys"
+            case .packages: "packages"
+            }
+        }
     }
 
-    package enum Severity: Int, Comparable, Sendable {
+    package enum Severity: Int, Codable, Comparable, Sendable {
         case critical
         case attention
         case information
 
         package static func < (lhs: Self, rhs: Self) -> Bool { lhs.rawValue < rhs.rawValue }
+    }
+
+    package struct Item: Identifiable, Hashable, Sendable {
+        package let id: String
+        package let name: String
     }
 
     private static let maximumNames = 4
@@ -29,6 +50,7 @@ package struct ReviewFinding: Identifiable, Hashable, Sendable {
     package let severity: Severity
     package let title: String
     package let detail: String
+    package let items: [Item]
 
     package var id: Subject { subject }
 
@@ -37,13 +59,27 @@ package struct ReviewFinding: Identifiable, Hashable, Sendable {
         self.severity = severity
         self.title = String(localized: title)
         self.detail = detail
+        items = []
     }
 
-    init?(_ subject: Subject, _ severity: Severity, _ title: LocalizedStringResource, names: [String]) {
-        guard !names.isEmpty else { return nil }
+    init?(_ subject: Subject, _ severity: Severity, _ title: LocalizedStringResource, items: [Item]) {
+        self.init(subject, severity, title: String(localized: title), items: items)
+    }
+
+    private init?(_ subject: Subject, _ severity: Severity, title: String, items: [Item]) {
+        guard !items.isEmpty else { return nil }
+        self.subject = subject
+        self.severity = severity
+        self.title = title
+        self.items = items
+        let names = items.map(\.name)
         let hiddenCount = names.count - Self.maximumNames
         let shown = hiddenCount > 1 ? names.prefix(Self.maximumNames) + [String(localized: "\(hiddenCount) autres éléments")] : names[...]
-        self.init(subject, severity, title, detail: Array(shown).formatted(.list(type: .and)))
+        detail = Array(shown).formatted(.list(type: .and))
+    }
+
+    func keeping(_ isIncluded: (Item) -> Bool) -> ReviewFinding? {
+        ReviewFinding(subject, severity, title: title, items: items.filter(isIncluded))
     }
 }
 
@@ -53,7 +89,17 @@ package struct Review: Hashable, Sendable {
     package let capacity: VolumeCapacity?
     package let battery: BatteryStatus?
     package let protections: [ProtectionCheck]
-    package let unverified: [String]
+    package let unread: [ReviewFinding.Subject]
+
+    package var unverified: [String] {
+        unread.compactMap { subject in
+            switch subject {
+            case let .protection(kind): String(localized: kind.title)
+            case .certificates: String(localized: "Certificats")
+            default: nil
+            }
+        }
+    }
 }
 
 package struct ReviewService: Sendable {
@@ -88,19 +134,16 @@ package struct ReviewService: Sendable {
             capacity: capacity,
             battery: battery,
             protections: protections,
-            unverified: Self.unverified(protections, hasReadCertificates: certificates != nil)
+            unread: Self.unread(protections, hasReadCertificates: certificates != nil)
         )
     }
 
-    static func unverified(_ checks: [ProtectionCheck], hasReadCertificates: Bool) -> [String] {
-        checks.filter { $0.level == .unknown }.map { String(localized: $0.kind.title) }
-            + (hasReadCertificates ? [] : [String(localized: "Certificats")])
+    static func unread(_ checks: [ProtectionCheck], hasReadCertificates: Bool) -> [ReviewFinding.Subject] {
+        checks.filter { $0.level == .unknown }.map { .protection($0.kind) } + (hasReadCertificates ? [] : [.certificates])
     }
 
     static func protectionFindings(_ checks: [ProtectionCheck]) -> [ReviewFinding] {
-        checks.filter(\.needsAttention).map {
-            ReviewFinding(.protection($0.kind), $0.level == .critical ? .critical : .attention, $0.kind.title, detail: $0.detail)
-        }
+        checks.compactMap(\.finding)
     }
 
     static func statusFindings(_ capacity: VolumeCapacity?, _ battery: BatteryStatus?) -> [ReviewFinding] {
@@ -118,39 +161,53 @@ package struct ReviewService: Sendable {
     }
 
     static func packageFindings(_ inventory: BrewInventory) -> [ReviewFinding] {
-        [ReviewFinding(.packages, .information, "Mises à jour Homebrew", names: inventory.outdated.map(\.name))].compactMap { $0 }
+        [ReviewFinding(.packages, .information, "Mises à jour Homebrew", items: inventory.outdated.map { .init(id: $0.id, name: $0.name) })].compactMap { $0 }
     }
 
     private func launchFindings(index: OwnershipIndex) async -> [ReviewFinding] {
         let items = await launchItems.items(safety: safety, index: index)
         return [
-            ReviewFinding(.brokenLaunchItems, .attention, "Éléments de démarrage sans programme", names: items.filter(\.isProgramMissing).map(\.label)),
-            ReviewFinding(.untrustedLaunchItems, .attention, "Éléments de démarrage sans éditeur reconnu", names: items.filter(\.hasUntrustedProgram).map(\.label)),
+            ReviewFinding(.brokenLaunchItems, .attention, "Éléments de démarrage sans programme", items: items.filter(\.isProgramMissing).map(Self.item)),
+            ReviewFinding(.untrustedLaunchItems, .attention, "Éléments de démarrage sans éditeur reconnu", items: items.filter(\.hasUntrustedProgram).map(Self.item)),
         ].compactMap { $0 }
     }
 
     private func signatureFindings(_ applications: [InstalledApp]) async -> [ReviewFinding] {
-        let names = await applications.concurrentCompactMap { app in
-            SignatureInspector.signature(of: app.identity.bundleURL).trust < .developerID ? app.identity.displayName : nil
+        let items = await applications.concurrentCompactMap { app -> ReviewFinding.Item? in
+            guard SignatureInspector.signature(of: app.identity.bundleURL).trust < .developerID else { return nil }
+            return ReviewFinding.Item(id: app.id, name: app.identity.displayName)
         }
-        return [ReviewFinding(.untrustedApplications, .attention, "Applications sans éditeur reconnu", names: names)].compactMap { $0 }
+        return [ReviewFinding(.untrustedApplications, .attention, "Applications sans éditeur reconnu", items: items)].compactMap { $0 }
     }
 
     private func architectureFindings(_ applications: [InstalledApp]) async -> [ReviewFinding] {
-        let names = await ArchitectureInventory(layout: safety.layout).scan(applications: applications).filter(\.support.needsUpdate).map(\.name)
-        return [ReviewFinding(.intelSoftware, .attention, "Logiciels conçus pour les Mac Intel", names: names)].compactMap { $0 }
+        let items = await ArchitectureInventory(layout: safety.layout).scan(applications: applications).filter(\.support.needsUpdate)
+            .map { ReviewFinding.Item(id: $0.id, name: $0.name) }
+        return [ReviewFinding(.intelSoftware, .attention, "Logiciels conçus pour les Mac Intel", items: items)].compactMap { $0 }
     }
 
     private func crashFindings() async -> [ReviewFinding] {
-        let names = await CrashReportService(layout: safety.layout).programs().filter { !$0.isFromMacOS && $0.location != nil && $0.isFrequent() }.map(\.name)
-        return [ReviewFinding(.crashes, .attention, "Plantages répétés cette semaine", names: names)].compactMap { $0 }
+        let items = await CrashReportService(layout: safety.layout).programs().filter { !$0.isFromMacOS && $0.location != nil && $0.isFrequent() }
+            .map { ReviewFinding.Item(id: $0.id, name: $0.name) }
+        return [ReviewFinding(.crashes, .attention, "Plantages répétés cette semaine", items: items)].compactMap { $0 }
     }
 
     private func keyFindings(_ certificates: [KeychainCertificate]) async -> [ReviewFinding] {
-        let keys = await SSHKeyInspector(layout: safety.layout).keys().filter { !$0.concerns.isEmpty }.map(\.url.lastPathComponent)
+        let keys = await SSHKeyInspector(layout: safety.layout).keys().filter { !$0.concerns.isEmpty }
+            .map { ReviewFinding.Item(id: $0.id, name: $0.url.lastPathComponent) }
+        let expiring = certificates.filter { $0.validity() == .expiringSoon }
+            .map { ReviewFinding.Item(id: $0.id.base64EncodedString(), name: $0.name) }
         return [
-            ReviewFinding(.sshKeys, .critical, "Clés SSH à protéger", names: keys),
-            ReviewFinding(.certificates, .attention, "Certificats bientôt expirés", names: certificates.filter { $0.validity() == .expiringSoon }.map(\.name)),
+            ReviewFinding(.sshKeys, .critical, "Clés SSH à protéger", items: keys),
+            ReviewFinding(.certificates, .attention, "Certificats bientôt expirés", items: expiring),
         ].compactMap { $0 }
+    }
+
+    private static func item(for item: LaunchItem) -> ReviewFinding.Item { ReviewFinding.Item(id: item.id, name: item.label) }
+}
+
+extension ProtectionCheck {
+    package var finding: ReviewFinding? {
+        needsAttention ? ReviewFinding(.protection(kind), level == .critical ? .critical : .attention, kind.title, detail: detail) : nil
     }
 }

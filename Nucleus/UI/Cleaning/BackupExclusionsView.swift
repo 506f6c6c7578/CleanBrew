@@ -94,6 +94,7 @@ struct BackupExclusionsView: View {
                 .tint(.brand)
                 .labelsHidden()
                 .disabled(folder.status == .excludedByMacOS || isApplying || settings.isDryRun)
+                .accessibilityLabel("Exclure des sauvegardes", of: folder.name)
         }
         .contextMenu { FinderButton(url: folder.file.url) }
     }

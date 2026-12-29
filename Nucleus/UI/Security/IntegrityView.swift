@@ -116,6 +116,7 @@ struct IntegrityView: View {
             Label("Modifiée", systemImage: "exclamationmark.triangle.fill").foregroundStyle(.critical).help(reason)
         case nil:
             Button("Vérifier") { Task { await verify(app) } }
+                .accessibilityLabel("Vérifier", of: app.identity.displayName)
         }
     }
 

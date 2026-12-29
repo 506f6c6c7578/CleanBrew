@@ -34,6 +34,70 @@
             <string>%lld appareils</string>
         </dict>
     </dict>
+    <key>%lld derniers messages au plus. Les mots de passe et les jetons reconnus sont masqués.</key>
+    <dict>
+        <key>NSStringLocalizedFormatKey</key>
+        <string>%#@count@</string>
+        <key>count</key>
+        <dict>
+            <key>NSStringFormatSpecTypeKey</key>
+            <string>NSStringPluralRuleType</string>
+            <key>NSStringFormatValueTypeKey</key>
+            <string>lld</string>
+            <key>one</key>
+            <string>%lld dernier message au plus. Les mots de passe et les jetons reconnus sont masqués.</string>
+            <key>other</key>
+            <string>%lld derniers messages au plus. Les mots de passe et les jetons reconnus sont masqués.</string>
+        </dict>
+    </dict>
+    <key>%lld masqués, conservés</key>
+    <dict>
+        <key>NSStringLocalizedFormatKey</key>
+        <string>%#@count@</string>
+        <key>count</key>
+        <dict>
+            <key>NSStringFormatSpecTypeKey</key>
+            <string>NSStringPluralRuleType</string>
+            <key>NSStringFormatValueTypeKey</key>
+            <string>lld</string>
+            <key>one</key>
+            <string>%lld masqué, conservé</string>
+            <key>other</key>
+            <string>%lld masqués, conservés</string>
+        </dict>
+    </dict>
+    <key>%lld nouveaux points à examiner</key>
+    <dict>
+        <key>NSStringLocalizedFormatKey</key>
+        <string>%#@count@</string>
+        <key>count</key>
+        <dict>
+            <key>NSStringFormatSpecTypeKey</key>
+            <string>NSStringPluralRuleType</string>
+            <key>NSStringFormatValueTypeKey</key>
+            <string>lld</string>
+            <key>one</key>
+            <string>%lld nouveau point à examiner</string>
+            <key>other</key>
+            <string>%lld nouveaux points à examiner</string>
+        </dict>
+    </dict>
+    <key>%lld points ignorés</key>
+    <dict>
+        <key>NSStringLocalizedFormatKey</key>
+        <string>%#@count@</string>
+        <key>count</key>
+        <dict>
+            <key>NSStringFormatSpecTypeKey</key>
+            <string>NSStringPluralRuleType</string>
+            <key>NSStringFormatValueTypeKey</key>
+            <string>lld</string>
+            <key>one</key>
+            <string>%lld point ignoré</string>
+            <key>other</key>
+            <string>%lld points ignorés</string>
+        </dict>
+    </dict>
     <key>%lld points à examiner</key>
     <dict>
         <key>NSStringLocalizedFormatKey</key>

@@ -63,12 +63,16 @@ struct StorageSurvey {
 }
 
 struct StorageSummaryView: View {
+    @Environment(AppState.self) private var state
     let survey: StorageSurvey
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
-                BreakdownCard()
+                VStack(spacing: 12) {
+                    BreakdownCard()
+                    if state.recovery != nil { RecoveryCard() }
+                }
                 Opportunities(survey: survey)
                 CapacityHistorySection()
             }

@@ -41,7 +41,7 @@ struct SystemLoadTile: View {
 
     var body: some View {
         StatTile(title: "Processeur et mémoire", value: value, detail: detail, symbol: "cpu") { curve.frame(maxWidth: 90, maxHeight: 26) }
-            .task { await model.follow() }
+            .taskWhileVisible { await model.follow() }
     }
 
     private var value: String {

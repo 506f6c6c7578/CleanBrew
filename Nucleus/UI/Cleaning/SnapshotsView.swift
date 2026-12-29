@@ -70,6 +70,7 @@ struct SnapshotsView: View {
                 .labelStyle(.iconOnly)
                 .buttonStyle(.borderless)
                 .disabled(state.isBusy)
+                .accessibilityLabel("Supprimer", of: snapshot.date.formatted(date: .complete, time: .shortened))
         }
         .lineLimit(1)
         .padding(.vertical, 3)

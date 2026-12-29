@@ -9,6 +9,7 @@ extension ScanModel where Value == [ProtectionCheck] {
 
 struct ProtectionView: View {
     @Environment(AppState.self) private var state
+    @Environment(SettingsStore.self) private var settings
     @Environment(\.openURL) private var openURL
     @Environment(ScanModel<[ProtectionCheck]>.self) private var model
 
@@ -20,10 +21,12 @@ struct ProtectionView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
                     if let checks = model.value {
-                        ProtectionSummary(checks: checks)
-                        group("À vérifier", checks.filter { $0.level <= .unknown }.sorted { $0.level < $1.level })
+                        let ignored = checks.filter(settings.ignoredFindings.covers)
+                        ProtectionSummary(checks: checks, ignoredCount: ignored.count)
+                        group("À vérifier", checks.filter { $0.level <= .unknown && !ignored.contains($0) }.sorted { $0.level < $1.level })
                         group("Pour information", checks.filter { $0.level == .information })
                         group("Actives", checks.filter { $0.level == .safe })
+                        if !ignored.isEmpty { IgnoredFindings(findings: ignored.compactMap(\.finding)) }
                         RelatedAudits()
                     }
                 }
@@ -50,13 +53,19 @@ struct ProtectionView: View {
                     } else {
                         Badge(text: check.level.label, color: check.level.color)
                     }
-                    if let url = check.kind.settingsURL { Button("Ouvrir le réglage...") { openURL(url) }.controlSize(.small) }
+                    if let url = check.kind.settingsURL {
+                        Button("Ouvrir le réglage...") { openURL(url) }
+                            .controlSize(.small)
+                            .accessibilityLabel("Ouvrir le réglage...", of: String(localized: check.kind.title))
+                    }
                     if let url = check.kind.documentationURL {
                         Button("Explication d'Apple", systemImage: "questionmark.circle") { openURL(url) }
                             .labelStyle(.iconOnly)
                             .buttonStyle(.borderless)
                             .help("Ouvre l'explication d'Apple dans votre navigateur")
+                            .accessibilityLabel("Explication d'Apple", of: String(localized: check.kind.title))
                     }
+                    if let finding = check.finding { IgnoreButton(finding: finding) }
                 }
             }
         }
@@ -94,14 +103,17 @@ private struct RelatedAudits: View {
 }
 
 private struct ProtectionSummary: View {
+    @Environment(SettingsStore.self) private var settings
     let checks: [ProtectionCheck]
+    let ignoredCount: Int
 
     var body: some View {
         HStack(spacing: 14) {
             SymbolTile(symbol: count == 0 ? "checkmark.shield.fill" : "exclamationmark.shield.fill", color: color, length: 48)
             VStack(alignment: .leading, spacing: 2) {
-                Text(count == 0 ? "Les protections essentielles sont actives" : "\(count) protections à vérifier").font(.title3.weight(.semibold))
+                Text(title).font(.title3.weight(.semibold))
                 Text("Protections actives : \(checks.count { $0.level == .safe }) sur \(checks.count)").foregroundStyle(.secondary)
+                IgnoredCount(count: ignoredCount)
             }
             Spacer(minLength: 0)
         }
@@ -110,8 +122,14 @@ private struct ProtectionSummary: View {
         .accessibilityElement(children: .combine)
     }
 
-    private var count: Int { checks.count(where: \.needsAttention) }
-    private var color: Color { checks.map(\.level).min().flatMap { $0 <= .attention ? $0.color : nil } ?? .safe }
+    private var title: LocalizedStringResource {
+        guard count == 0 else { return "\(count) protections à vérifier" }
+        return ignoredCount > 0 ? "Rien d'autre à signaler" : "Les protections essentielles sont actives"
+    }
+
+    private var pending: [ProtectionCheck] { checks.filter { $0.needsAttention && !settings.ignoredFindings.covers($0) } }
+    private var count: Int { pending.count }
+    private var color: Color { pending.map(\.level).min()?.color ?? .safe }
 }
 
 extension ProtectionCheck.Level {

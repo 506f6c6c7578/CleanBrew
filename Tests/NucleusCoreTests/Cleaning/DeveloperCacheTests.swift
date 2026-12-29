@@ -1,6 +1,7 @@
 import Foundation
 @testable import NucleusCore
 import Testing
+import TestSupport
 
 @Suite struct DeveloperCacheTests {
     @Test func findsKnownCachesOnly() async throws {

@@ -10,6 +10,9 @@ enum InvocationError: DescribedError {
     case confirmationRequired
     case missingFolder
     case missingFile
+    case unknownContainer(String)
+    case missingContainerEngine
+    case missingGit
     case invalidProcess
     case unknownHost(String)
     case unknownLaunchItem(String)
@@ -25,6 +28,9 @@ enum InvocationError: DescribedError {
             "plusieurs applications s'appellent \(name), indiquez un identifiant : \(identifiers.joined(separator: ", "))"
         case .missingFolder: "indiquez un dossier"
         case .missingFile: "indiquez au moins un fichier"
+        case let .unknownContainer(name): "conteneur introuvable : \(name)"
+        case .missingContainerEngine: "Docker et Podman sont introuvables"
+        case .missingGit: "Git est introuvable"
         case .invalidProcess: "indiquez le PID d'un processus ouvert"
         case let .unknownHost(name): "aucun nom ni profil modifiable : \(name)"
         case let .unknownLaunchItem(name): "agent ou démon introuvable : \(name)"
@@ -37,6 +43,7 @@ enum InvocationError: DescribedError {
 struct Invocation {
     let command: CommandLineCommand
     let operands: [String]
+    let isJSON: Bool
     let isDryRun: Bool
     let isConfirmed: Bool
 
@@ -46,13 +53,15 @@ struct Invocation {
             throw InvocationError.unknownCommand(text)
         }
         let options = Set(arguments.dropFirst().filter { $0.hasPrefix("-") })
-        let known: Set<String> = command.acceptsOptions ? Set(CommandLineOption.allCases.map(\.rawValue)) : []
+        let known = Set(command.options.map(\.rawValue))
         if let unknown = options.subtracting(known).first { throw InvocationError.unknownOption(unknown) }
         self.command = command
         operands = arguments.dropFirst().filter { !$0.hasPrefix("-") }
+        isJSON = options.contains(CommandLineOption.json.rawValue)
         isDryRun = options.contains(CommandLineOption.simulation.rawValue)
         isConfirmed = options.contains(CommandLineOption.confirmation.rawValue)
     }
 
+    var output: Output { Output(isJSON: isJSON) }
     var name: String { operands.joined(separator: " ") }
 }

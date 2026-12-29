@@ -5,11 +5,13 @@ Nucleus est un centre de contrôle système et de sécurité natif pour macOS (m
 ## Architecture du projet
 
 - `Nucleus/Core/` : détection, sécurité, suppression, mesures et Homebrew, sans aucune interface. Partagé par l'application et le CLI.
-- `Nucleus/App/` : état de l'application (`AppState`), rubriques (`AppSection`), réglages (`Settings/`), notifications (`Notifications/`), mises à jour Sparkle et notes de version (`Updates/`).
+- `Nucleus/App/` : état de l'application (`AppState`), modèles des pages (`PageModels`), rubriques (`AppSection`), services du Finder (`ServiceProvider`), réglages (`Settings/`), notifications (`Notifications/`), mises à jour Sparkle et notes de version (`Updates/`).
 - `Nucleus/UI/` : vues SwiftUI, navigation (`Navigation/`), composants communs (`Components/`) et `DesignSystem/`.
 - `Nucleus/Resources/{fr,en}.lproj/` : traductions de l'application et du CLI.
 - `NucleusCLI/` : commande `nucleus` (`Commands/` et `Support/`).
 - `Tests/NucleusCoreTests/` : tests unitaires et d'intégration de `Nucleus/Core`.
+- `Tests/NucleusTests/` : tests de l'application (navigation, modèles, réglages, mises à jour et accessibilité), sans jamais toucher aux réglages ni aux fichiers réels.
+- `Tests/TestSupport/` : faux services et dossiers temporaires partagés par les deux cibles de tests.
 - `ReleaseNotes/{fr,en}/` : notes de version. Le nom du fichier le plus récent donne la version de l'application.
 - `docs/images/{fr,en}/` : images des README, en clair et en sombre.
 - `docs/` : architecture et liste des opérations (`ARCHITECTURE.md`), règles d'interface (`UX_GUIDELINES.md`), menaces (`THREAT_MODEL.md`) et décisions (`DECISIONS/`).
@@ -17,16 +19,16 @@ Nucleus est un centre de contrôle système et de sécurité natif pour macOS (m
 - `Scripts/` : construction, vérification des traductions, publication et désinstallation.
 - `Package.swift` : manifeste Swift Package Manager et dépendances (Sparkle uniquement).
 
-`Core`, `UI` et `Tests` partagent les mêmes sous-dossiers, un par domaine. Range chaque nouveau fichier dans le sien :
+`Core`, `UI` et `Tests/NucleusCoreTests` partagent les mêmes sous-dossiers, un par domaine. Range chaque nouveau fichier dans le sien :
 
 | Sous-dossier | Domaine |
 | --- | --- |
 | `Applications` | Applications installées, fichiers résiduels, orphelins, compatibilité Intel et associations |
 | `Cleaning` | Caches, projets, gros fichiers, versions de Node et Python, modèles d'IA, Docker et Podman, simulateurs, instantanés, exclusions Time Machine, sauvegardes d'iPhone, Corbeille et historique |
 | `System` | Bilan, diagnostic à partager, charge du Mac, éléments de démarrage, processus, plantages, batterie, extensions, polices, Spotlight, nettoyage du clavier et `ConfigurationService` |
-| `Network` | Ports et connexions |
+| `Network` | Ports, connexions et diagnostic DNS |
 | `Files` | Carte, répartition et historique du disque, doublons et métadonnées |
-| `Developer` | Dépôts Git, fichier hosts, environnement, clés SSH et certificats |
+| `Developer` | Dépôts Git, conteneurs, fichier hosts, environnement, clés SSH et certificats |
 | `Homebrew` | Paquets, services, dépôts et profils |
 | `Security` | `SafetyGuard`, protections de macOS, autorisations, signatures, fiche de confiance et quarantaine |
 
@@ -38,12 +40,14 @@ La barre latérale commence par le **Bilan** (`ReviewService`), qui rassemble le
 
 1. **Applications** : désinstalleur avec score de certitude (100 %, 70 %, 40 %), fichiers orphelins, compatibilité (logiciels Intel et Rosetta), associations UTI et réinitialisation de Launch Services.
 2. **Stockage** : espace disque (résumé, caches, Dev Cleaner, Docker et Podman, projets, gros fichiers, Node et Python, modèles d'IA, simulateurs), carte du disque, doublons et sauvegardes (instantanés, dossiers exclus, iPhone et iPad).
-3. **Système et démarrage** : `LaunchAgents`, `LaunchDaemons` et éléments de session, processus actifs, plantages, réseau, batterie et veille, extensions et polices, Spotlight, nettoyage du clavier.
+3. **Système et démarrage** : `LaunchAgents`, `LaunchDaemons` et éléments de session, processus actifs, plantages, réseau (ports, connexions, DNS), batterie et veille, extensions et polices, Spotlight, nettoyage du clavier.
 4. **Homebrew** : paquets et casks, dépendances, services et dépôts tiers, profils `Brewfile`.
-5. **Développement** : dépôts Git, environnement du terminal (`PATH` et variables), fichier hosts, clés SSH et certificats.
+5. **Développement** : dépôts Git, conteneurs Docker et Podman (état et derniers messages), environnement du terminal (`PATH` et variables), fichier hosts, clés SSH et certificats.
 6. **Sécurité et audit** : protection du Mac, autorisations TCC, signatures, métadonnées des fichiers à partager, historique (suppressions et modifications système), journal des opérations et quarantaine.
 
-Une nouvelle rubrique s'ajoute dans `AppSection` (titre, symbole, résumé, groupe) : la barre latérale, l'aide, la recherche globale et le réglage Rubriques la reprennent. Garde l'onglet affiché dans `AppState` et ajoute-le à `AppPage`, pour que les flèches de navigation le retrouvent. Ajoute aussi ses onglets à `GlobalSearchView`, et une commande au CLI si elle a un sens dans un terminal.
+Une nouvelle rubrique s'ajoute dans `AppSection` (titre, symbole, résumé, groupe) : la barre latérale, l'aide, la recherche globale et le réglage Rubriques la reprennent. Garde l'onglet affiché dans `AppState` et ajoute-le à `AppPage`, pour que les flèches de navigation le retrouvent. Ajoute aussi ses onglets à `GlobalSearchView`, et une commande au CLI si elle a un sens dans un terminal. Déclare son modèle dans `PageModels`, qui le place dans l'environnement de l'application et des tests.
+
+Un point ignoré l'est partout : `settings.ignoredFindings` (`ReviewMemory`) est la seule source pour le Bilan, la Protection du Mac, la barre des menus et le CLI. Utilise `IgnoreButton`, `IgnoredCount` et `IgnoredFindings`. Un point ignoré revient s'il s'aggrave ou concerne un nouvel élément, reste listé et ne s'affiche jamais comme sûr. Les pages d'inventaire continuent de tout montrer.
 
 ## Analyse de l'existant
 
@@ -68,9 +72,12 @@ Avant toute modification :
 - Utilise `SF Pro` pour l'interface et `SF Mono` pour les chemins de fichiers, identifiants UTI, hashes et sorties techniques.
 - Respecte le thème choisi dans les réglages (`AppTheme` : clair, sombre ou celui de macOS, par défaut) et vérifie chaque écran dans les deux apparences.
 - Le fond de la fenêtre principale devient flou derrière chaque feuille, alerte ou confirmation : `blursBehindModals()` s'en charge pour toute la fenêtre depuis `MainView`, barre de titre comprise, sans rien ajouter dans les vues.
-- Compose les listes et les résumés avec les composants communs : `ItemRow` et `RowIcon` (`UI/Components/Rows.swift`), `FilterTiles`, `StatTile`, `CardSection` et `CardRow` (`UI/Components/Tiles.swift`), `SegmentBar` pour les parts d'un tout, `HistoryChart` pour une évolution, `CleanupRow` pour un élément à cocher, `FinderButton` pour montrer un fichier et `URL.abbreviatedPath` pour afficher un chemin.
-- Une analyse en lecture seule utilise `ScanModel`, gardé dans `NucleusApp` : il garde le résultat, la progression et l'erreur d'une page à l'autre.
+- Compose les listes et les résumés avec les composants communs : `ItemRow` et `RowIcon` (`UI/Components/Rows.swift`), `FilterTiles`, `StatTile`, `CardSection` et `CardRow` (`UI/Components/Tiles.swift`), `SegmentBar` pour les parts d'un tout, `HistoryChart` pour une évolution, `CleanupRow` pour un élément à cocher, `CleanupFilterBar` pour filtrer une liste à cocher (`CleanupItem.category` et `searchTerms`), `FinderButton` pour montrer un fichier et `URL.abbreviatedPath` pour afficher un chemin.
+- Une analyse en lecture seule utilise `ScanModel`, gardé dans `PageModels` : il garde le résultat, la progression et l'erreur d'une page à l'autre.
 - Le résultat d'une suppression s'affiche dans un toast (`UI/Components/Toasts.swift`) : `AppState.clean` l'ajoute déjà, `AppState.showToast(for:)` sert aux autres cas. Réserve les alertes aux erreurs et aux décisions.
+- Un bouton répété dans une liste nomme sa ligne pour VoiceOver avec `accessibilityLabel(_:of:)`. Un bouton sans texte a toujours un nom.
+- Une mesure qui se répète utilise `taskWhileVisible`, pour s'arrêter quand sa fenêtre est cachée.
+- La fenêtre des nouveautés s'ouvre une seule fois au premier lancement d'une nouvelle version (`UpdateController.recordLaunch`), même réduit, sans prendre le focus, et jamais à la première installation.
 - Maintiens la cohérence de la `NavigationSplitView`, du Bilan et de ses 6 groupes repliables, des rubriques masquables, des badges dynamiques, de la recherche globale (`⌘K`) et de la barre d'état basse (espace libérable estimé et action principale).
 
 ### Progression des tâches longues
@@ -80,7 +87,7 @@ Avant toute modification :
 - Un pourcentage doit être honnête : sans total fiable, laisse la barre indéterminée et affiche seulement le nombre d'éléments traités.
 - Une analyse longue doit s'arrêter dès que sa tâche est annulée (`Task.isCancelled`).
 
-- Changer de page n'arrête jamais une tâche : garde son modèle dans l'environnement (`NucleusApp`), pas dans la vue, et déclare-la avec un `BackgroundWork` (`CleanupModel(page:)` s'en charge). La barre latérale montre alors celles qui continuent sur une autre page.
+- Changer de page n'arrête jamais une tâche : garde son modèle dans l'environnement (`PageModels`), pas dans la vue, et déclare-la avec un `BackgroundWork` (`CleanupModel(page:)` s'en charge). La barre latérale montre alors celles qui continuent sur une autre page.
 - Les toasts et les tâches en cours s'empilent avec `CardStack` : une seule carte lisible, les suivantes attendent dessous, un clic déplie la pile, et le minuteur d'un toast démarre quand il passe devant.
 
 ### Journal des opérations
@@ -120,6 +127,7 @@ Le code produit doit être :
 - Écris chaque texte affiché en français dans le code : il sert de clé de traduction. Utilise `LocalizedStringResource`, `Text` ou `String(localized:)`, et réserve `Text(verbatim:)` aux valeurs techniques.
 - Ajoute sa traduction dans `en.lproj/Localizable.strings`, ou dans les deux `Localizable.stringsdict` s'il dépend d'un nombre.
 - N'utilise jamais un texte affiché comme identifiant ou valeur enregistrée.
+- Les noms des services du Finder, déclarés en anglais dans `Info.plist`, sont traduits dans les deux `ServicesMenu.strings`.
 - Lance `Scripts/check-localization.sh` : il échoue si une traduction manque ou ne sert plus.
 
 ## Commentaires
@@ -143,6 +151,10 @@ Nucleus manipule des fichiers système, des binaires, des services et des config
     - respect des niveaux de certitude (100 %, 70 %, 40 %) et règle stricte selon laquelle un fichier orphelin, un doublon, un gros fichier, une police ou un modèle d'IA n'est jamais coché d'avance.
 - **Dev Cleaner** : ne supprime jamais de dépôts Git, fichiers sources ou bases de données locales ; limite strictement le périmètre aux répertoires de build et caches régénérables (`DerivedData`, caches de gestionnaires de paquets, artefacts Docker et Podman inutilisés, simulateurs). Les volumes Docker et Podman sont affichés, jamais supprimés.
 - **Modèles d'IA** : seuls les modèles entiers de Hugging Face et LM Studio peuvent aller dans la Corbeille (`AIModelLibrary.holdsModel`). Ceux d'Ollama partagent leurs fichiers : ils restent verrouillés, avec la commande `ollama rm` à copier.
+- **Conteneurs** : `ContainerInventory` lit seulement (`ps` et `logs`), avec l'identifiant hexadécimal du conteneur, une sortie limitée et des messages passés par `LogRedactor`. Nucleus ne démarre, n'arrête et ne supprime jamais un conteneur.
+- **Diagnostic DNS** : `DNSDiagnostic` n'envoie un domaine validé qu'à la demande, et seulement aux serveurs déjà réglés sur le Mac.
+- **Services du Finder et tâches planifiées** : un service (`ServiceProvider`) ouvre une page, une tâche (`PeriodicTask`) lit et prévient. Aucun des deux ne supprime ni ne modifie rien.
+- **Espace libéré** : `SpaceRecovery` présente une estimation et une mesure de l'espace libre, jamais comme une garantie.
 - **Sauvegardes d'iPhone et d'iPad** : elles sont affichées, jamais supprimées.
 - **Exclusions Time Machine** : seuls les dossiers recréables déjà reconnus par Nucleus peuvent être exclus, après `SafetyGuard.validate`, et l'exclusion doit rester réversible.
 - **Dépôts Git** : lis-les avec les options de `RepositoryInventory`, qui empêchent un dépôt de lancer ses propres commandes ou de contacter un serveur. N'écris jamais dans un dépôt.
@@ -160,6 +172,7 @@ Nucleus manipule des fichiers système, des binaires, des services et des config
 - **Clés et variables** : n'affiche et ne copie jamais le contenu d'une clé privée, et masque les variables qui ressemblent à un secret.
 - **Audit TCC, signatures et quarantaine** : reste strictement en lecture seule sur les bases/états TCC, la vérification `codesign` et la lecture `xattr` ; n'altère jamais silencieusement `com.apple.quarantine` ni les bases TCC sans action explicite, documentée et confirmée de l'utilisateur.
 - Valide et normalise tous les chemins (`URL`, résolution des liens symboliques, prévention des traversées de chemins et échappements hors des répertoires autorisés).
+- Dans le CLI, une commande qui analyse écrit son résultat avec `Output`, en texte et en JSON (`JSONField`). Les clés et les valeurs du JSON sont stables et ne dépendent pas de la langue, sauf les textes destinés à être lus.
 - Évite toute injection de commande lors de l'exécution de processus externes (`Process` pour `brew`, `codesign`, `xattr`, `docker`, `xcrun`, `lsregister`, AppleScript) : passe toujours les arguments sous forme de tableau `[String]`, jamais via une chaîne shell interpolée.
 - Donne un `timeout` à chaque `Command` en lecture seule : un outil qui ne répond pas donne une erreur ou un état inconnu, jamais un état sûr. Une commande qui modifie quelque chose n'en a pas.
 - Ne range jamais un fichier exécutable dans un dossier `.lproj` : macOS 27 refuse de le lancer (`Operation not permitted`). La demande de mot de passe de Homebrew est dans `Resources/askpass-{fr,en}.sh`, et `build-app.sh` vérifie cette règle.
@@ -213,6 +226,6 @@ Avant de considérer la tâche terminée :
 - Vérifie que les helpers, composants `DesignSystem` et garde-fous de sécurité existants ont été réutilisés.
 - Vérifie les cas limites (absence de Homebrew/Docker/Xcode, permissions TCC refusées, apps protégées par SIP, liens symboliques, fichiers verrouillés, espaces dans les chemins, mode simulation).
 - Vérifie la lisibilité en mode Clair et en mode Sombre.
-- Lance `swift test` et `Scripts/check-localization.sh`.
+- Lance `swift test` et `Scripts/check-localization.sh`. Si `xcode-select -p` indique les Command Line Tools, ajoute `SDKROOT=/Library/Developer/CommandLineTools/SDKs/MacOSX26.sdk` devant `swift test`.
 - Essaie les commandes du CLI et les tests dans un vrai terminal ou un pseudo-terminal, pas seulement avec une entrée redirigée.
 - Vérifie que les notes de version, les README et les images décrivent bien le résultat.

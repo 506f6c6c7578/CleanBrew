@@ -88,6 +88,12 @@ struct FinderButton: View {
     }
 }
 
+extension View {
+    func accessibilityLabel(_ action: LocalizedStringResource, of item: String) -> some View {
+        accessibilityLabel(Text(verbatim: "\(String(localized: action)), \(item)"))
+    }
+}
+
 extension URL {
     var abbreviatedPath: String { (path as NSString).abbreviatingWithTildeInPath }
 }

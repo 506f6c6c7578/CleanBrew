@@ -43,7 +43,11 @@ struct ConfigurationHistoryView: View {
             Text(URL(filePath: change.path).abbreviatedPath).font(.technical).foregroundStyle(.tertiary).truncationMode(.middle)
         } trailing: {
             Text(change.date.formatted(date: .abbreviated, time: .shortened)).font(.caption).foregroundStyle(.secondary)
-            if !change.isUndone { Button("Annuler...") { pendingUndo = change }.disabled(state.isBusy) }
+            if !change.isUndone {
+                Button("Annuler...") { pendingUndo = change }
+                    .disabled(state.isBusy)
+                    .accessibilityLabel("Annuler...", of: change.detail)
+            }
         }
     }
 

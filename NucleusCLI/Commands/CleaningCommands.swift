@@ -21,7 +21,7 @@ struct CleaningCommands {
         let total = files.reduce(0) { $0 + size(of: $1, sizes) }
         guard try authorize(files.count, total: total) else { return }
         let outcomes = try await clean(files, origin: String(localized: "Caches"), refused: refused)
-        try report(outcomes)
+        try report(outcomes, sizes: sizes.mapValues(\.1))
     }
 
     func uninstall() async throws {
@@ -69,7 +69,7 @@ struct CleaningCommands {
         let refused = DuplicateFinder.refused(copies, among: files)
         let refusedURLs = Set(refused.map(\.url))
         let outcomes = try await clean(copies.map(\.file).filter { !refusedURLs.contains($0.url) }, origin: String(localized: "Doublons"), refused: refused)
-        try report(outcomes + refused)
+        try report(outcomes + refused, sizes: Dictionary(copies.map { ($0.id, $0.size) }) { first, _ in first })
     }
 
     private var isSimulation: Bool { context.isSimulation(invocation) }
@@ -98,7 +98,7 @@ struct CleaningCommands {
         return try context.authorize(invocation, String(localized: "Supprimer \(count) éléments, \(Terminal.size(total)) ?"))
     }
 
-    private func report(_ outcomes: [CleaningOutcome]) throws {
+    private func report(_ outcomes: [CleaningOutcome], sizes: [String: Int64] = [:]) throws {
         let problems = outcomes.filter { $0.problem != nil }
         for outcome in problems { Terminal.printError("\(outcome.url.path) : \(outcome.problem ?? "")") }
         let count = outcomes.count { $0.result == .trashed || $0.result == .simulated }
@@ -107,6 +107,8 @@ struct CleaningCommands {
                 ? String(localized: "Simulation : \(count) éléments seraient supprimés, rien n'a été modifié.")
                 : String(localized: "\(count) éléments supprimés.")
         )
+        let trashed = outcomes.filter { $0.result == .trashed }.compactMap { sizes[$0.url.path] }.reduce(0, +)
+        if trashed > 0 { print(String(localized: "Environ \(Terminal.size(trashed)) dans la Corbeille : l'espace sera libéré quand vous la viderez.")) }
         if !problems.isEmpty { throw ExitCode.failure }
     }
 }

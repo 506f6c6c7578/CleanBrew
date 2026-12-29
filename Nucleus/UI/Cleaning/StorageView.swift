@@ -100,7 +100,7 @@ private struct CachesView: View {
             scan: { await model.scan(state) },
             clean: { await model.clean(state) }
         ) {
-            ForEach(model.cleanup.items) { item in
+            ForEach(model.cleanup.visibleItems) { item in
                 CleanupRow(item: item, model: model.cleanup, icon: item.users.first.map { .file($0.bundleURL) } ?? .symbol("shippingbox")) {
                     Text(item.users.isEmpty ? String(localized: "Outil ou application inconnue") : item.users.map(\.displayName).joined(separator: ", "))
                 }
@@ -123,7 +123,7 @@ private struct DeveloperCachesView: View {
                 scan: { await model.scan(state) },
                 clean: { await model.clean(state) }
             ) {
-                ForEach(model.cleanup.items) { item in
+                ForEach(model.cleanup.visibleItems) { item in
                     CleanupRow(item: item, model: model.cleanup, icon: .symbol("hammer"), title: String(localized: item.cache.title)) {
                         Text(verbatim: "~/\(item.cache.rawValue)").font(.technical)
                         Text(item.cache.consequence)
@@ -151,7 +151,7 @@ private struct ProjectArtifactsView: View {
                 scan: { await model.scan(state) },
                 clean: { await model.clean(state) }
             ) {
-                ForEach(model.cleanup.items) { item in
+                ForEach(model.cleanup.visibleItems) { item in
                     CleanupRow(item: item, model: model.cleanup, icon: .symbol(item.artifact.symbol), title: item.projectName) {
                         Text(item.file.url.abbreviatedPath)
                             .font(.technical)
@@ -183,7 +183,7 @@ private struct ToolchainsView: View {
             scan: { await model.scan(state) },
             clean: { await model.clean(state) }
         ) {
-            ForEach(model.cleanup.items) { item in
+            ForEach(model.cleanup.visibleItems) { item in
                 CleanupRow(item: item, model: model.cleanup, icon: .symbol("terminal"), title: "\(item.toolchain.title) \(item.name)") {
                     HStack(spacing: 6) {
                         if let lock = item.lock { Badge(text: lock.label, color: .secondary) }

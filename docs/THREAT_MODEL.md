@@ -32,7 +32,8 @@ command. Report a vulnerability as described in [SECURITY.md](../SECURITY.md).
 | A Git repository runs its own commands | Git is run with options that disable them, and such a repository is skipped | Depends on the options that Git offers |
 | A `Brewfile` contains code | Only simple package declarations are accepted | The packages themselves are trusted by the user |
 | A command hangs or floods its output | Read commands have a time limit, and captured output is capped | Homebrew and cleaning commands have no time limit, but can be followed or cancelled |
-| A secret reaches the log or an export | Known formats are masked before writing. The diagnostic report only contains states and titles | An unknown format may not be recognized: read an export before sharing it |
+| A container name, a domain or a file sent by Finder is crafted | Containers are read by their hexadecimal identifier, a domain must have a strict form, and files from Finder go through the same checks as in the window. Container output is capped | None known |
+| A secret reaches the log or an export | Known formats are masked before writing, and in the messages of containers. The diagnostic report only contains states and titles | An unknown format may not be recognized: read an export before sharing it |
 | Private keys are exposed | Only the type, size and fingerprint are shown | None known |
 | Another process uses the permissions of Nucleus | Hardened runtime, and no service left running in the background with administrator rights | Library validation is disabled so that Sparkle can load without a Developer ID |
 | A modified update is installed | Sparkle checks the signature before opening the archive | Losing the private signing key would compromise updates |

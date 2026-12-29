@@ -86,6 +86,13 @@ private struct GeneralSettingsView: View {
                     Text("Une fois par semaine, signale les dépendances des projets non modifiés depuis trois mois. Rien n'est supprimé sans vous.")
                 }
                 .disabled(!settings.watchesRemovals)
+                Picker(selection: $settings.reviewSchedule) {
+                    ForEach(ReviewSchedule.allCases) { Text($0.title).tag($0) }
+                } label: {
+                    Text("Refaire le Bilan")
+                    Text("Nucleus lit l'état de votre Mac sans rien modifier et vous prévient seulement si un nouveau point demande votre attention.")
+                }
+                .disabled(!settings.watchesRemovals)
                 Toggle(isOn: Binding { opensAtLogin } set: { setOpensAtLogin($0) }) {
                     Text("Ouvrir Nucleus à la connexion")
                 }
@@ -125,6 +132,7 @@ private struct GeneralSettingsView: View {
         }
         .formStyle(.grouped)
         .onChange(of: [settings.watchesRemovals, settings.remindsProjects]) { state.updateWatcher() }
+        .onChange(of: settings.reviewSchedule) { state.updateWatcher() }
     }
 
     private func testNotification() async {
@@ -203,6 +211,7 @@ private struct ExclusionsView: View {
                     Button("Retirer", systemImage: "minus.circle") { settings.removeExclusion(rule) }
                         .labelStyle(.iconOnly)
                         .buttonStyle(.borderless)
+                        .accessibilityLabel("Retirer", of: rule.value)
                 }
             }
             .listStyle(.inset)

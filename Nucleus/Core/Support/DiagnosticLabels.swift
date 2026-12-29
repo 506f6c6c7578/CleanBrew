@@ -276,3 +276,36 @@ extension ReviewFinding.Severity {
         }
     }
 }
+
+extension Container.State {
+    package var label: LocalizedStringResource {
+        switch self {
+        case .running: "En cours"
+        case .paused: "En pause"
+        case .restarting: "Redémarre"
+        case .created: "Jamais démarré"
+        case .exited: "Arrêté"
+        case .dead: "Bloqué"
+        case .unknown: "État inconnu"
+        }
+    }
+}
+
+extension DNSReply.Status {
+    package var label: LocalizedStringResource {
+        switch self {
+        case .resolved: "Trouvé"
+        case .noAddress: "Aucune adresse"
+        case .unknownDomain: "Domaine inconnu"
+        case .refused: "Refusé"
+        case .failed: "Erreur du serveur"
+        case .unanswered: "Aucune réponse"
+        }
+    }
+}
+
+extension DNSReply {
+    package var durationLabel: String? {
+        duration.map { "\((Int($0 / .milliseconds(1))).formatted()) ms" }
+    }
+}

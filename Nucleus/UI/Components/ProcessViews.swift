@@ -38,6 +38,7 @@ struct StopButton: View {
                 .buttonStyle(.bordered)
                 .controlSize(.small)
                 .disabled(isDisabled)
+                .accessibilityLabel("Arrêter...", of: "\(process.name) (\(process.pid))")
         }
     }
 }

@@ -78,6 +78,7 @@ struct CrashesView: View {
                 .labelStyle(.iconOnly)
                 .buttonStyle(.borderless)
                 .help("Ouvrir le rapport dans Console")
+                .accessibilityLabel("Ouvrir le rapport", of: report.date.formatted(date: .abbreviated, time: .shortened))
         }
         .font(.callout)
         .lineLimit(1)

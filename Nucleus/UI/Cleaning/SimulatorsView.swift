@@ -105,6 +105,7 @@ struct SimulatorsView: View {
                 .labelStyle(.iconOnly)
                 .buttonStyle(.borderless)
                 .disabled(!canDelete || state.isBusy)
+                .accessibilityLabel("Supprimer", of: name)
         }
     }
 

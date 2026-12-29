@@ -7,6 +7,7 @@ I do safely?
 
 - The Overview and the six groups of the sidebar do not change without a strong reason. A small feature joins an existing page.
 - Each piece of data has one main page. The others show a summary and a link: the Overview never repeats the logic of a page.
+- A finding ignored in one place is ignored everywhere, stays listed under "Ignored findings" and is never shown as safe.
 - The Overview changes nothing. Each finding opens the page that handles it.
 
 ## Wording
@@ -31,7 +32,7 @@ Use the shared components before creating a view.
 | Row of an inventory | `ItemRow`, `RowIcon`, `CleanupRow` when it can be selected |
 | Group of related rows | `CardSection`, `CardRow`, `RowChevron` when the row opens a page |
 | Key figure | `StatTile`, inside `TileButton` when it opens a page |
-| Filter by category | `FilterTiles` |
+| Filter by category | `FilterTiles`, `CleanupFilterBar` for a list with checkboxes |
 | Parts of a whole | `SegmentBar`, always with its legend and values |
 | Change over time | `HistoryChart` |
 | State or confidence | `Badge` |
@@ -52,6 +53,6 @@ Use a chart only when it explains a change or a proportion. No decorative statis
 ## Accessibility
 
 - Every action can be reached with the keyboard. `Esc` closes a sheet.
-- An icon-only button has a label. A repeated button names its row: "Review: Caches".
+- An icon-only button has a label. A repeated button names its row, with `accessibilityLabel(_:of:)`: "Stop..., node".
 - A decorative chart is hidden from VoiceOver when its value is already written.
 - Animations follow the Reduce Motion setting.

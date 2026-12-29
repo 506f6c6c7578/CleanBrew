@@ -28,10 +28,11 @@ Only the latest version receives fixes.
 - Nothing is deleted without confirmation, and each path is checked again right before the action.
 - External programs receive their arguments separately. When macOS requires a shell for an administrator command, each argument is
   quoted.
-- The protections of macOS, permissions, signatures and quarantine marks are read, never changed.
+- The protections of macOS, permissions, signatures, quarantine marks and containers are read, never changed. Only the cleanup you
+  confirm removes unused Docker and Podman data.
 - No administrator right is kept in the background. macOS asks for the password for each action that needs it.
-- No telemetry and no account. Nucleus contacts GitHub to look for updates and, if you turn on domain names in **Network**, your
-  DNS server. Homebrew, Docker and Podman use their own connections when you run them.
+- No telemetry and no account. Nucleus contacts GitHub to look for updates and, if you turn on domain names or run a test in
+  **Network**, your DNS servers. Homebrew, Docker and Podman use their own connections when you run them.
 
 ## What Nucleus does not do
 

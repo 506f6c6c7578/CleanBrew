@@ -61,9 +61,11 @@ struct AssociationsView: View {
             Text(association.typeName).foregroundStyle(.secondary)
             Spacer(minLength: 8)
             if let current = association.current { AppIcon(url: current.url) }
-            Picker("Application", selection: Binding { association.current } set: { change(association, to: $0) }) {
+            Picker(selection: Binding { association.current } set: { change(association, to: $0) }) {
                 if association.current == nil { Text("Aucune").tag(FileAssociation.Handler?.none) }
                 ForEach(association.candidates) { Text($0.name).tag(Optional($0)) }
+            } label: {
+                Text(verbatim: ".\(association.fileExtension)")
             }
             .labelsHidden()
             .frame(width: 220)

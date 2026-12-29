@@ -6,27 +6,7 @@ import SwiftUI
 @main
 struct NucleusApp: App {
     @NSApplicationDelegateAdaptor private var delegate: AppDelegate
-    @State private var orphans = OrphansModel()
-    @State private var caches = CachesModel()
-    @State private var developerCaches = DeveloperCachesModel()
-    @State private var projects = ProjectArtifactsModel()
-    @State private var largeFiles = LargeFilesModel()
-    @State private var toolchains = ToolchainsModel()
-    @State private var fonts = FontsModel()
-    @State private var duplicates = DuplicatesModel()
-    @State private var diskMap = DiskMapModel()
-    @State private var metadata = MetadataModel()
-    @State private var launchItems = LaunchItemsModel()
-    @State private var aiModels = AIModelsModel()
-    @State private var keyboardCleaning = KeyboardCleaningModel()
-    @State private var review = ScanModel<Review>(page: .section(.overview))
-    @State private var breakdown = ScanModel<StorageBreakdown>(page: .storage(.summary))
-    @State private var architectures = ScanModel<[SoftwareArchitecture]>(page: .section(.compatibility))
-    @State private var protections = ScanModel<[ProtectionCheck]>(page: .section(.protection))
-    @State private var crashes = ScanModel<[CrashingProgram]>(page: .section(.crashes))
-    @State private var repositories = ScanModel<[Repository]>(page: .section(.repositories))
-    @State private var backupFolders = ScanModel<[BackupFolder]>(page: .backups(.exclusions))
-    @State private var deviceBackups = ScanModel<[DeviceBackup]>(page: .backups(.devices))
+    @State private var models = PageModels()
 
     var body: some Scene {
         let state = delegate.state
@@ -34,29 +14,7 @@ struct NucleusApp: App {
 
         Window("Nucleus", id: WindowIdentifier.main) {
             MainView()
-                .environment(state)
-                .environment(state.settings)
-                .environment(orphans)
-                .environment(caches)
-                .environment(developerCaches)
-                .environment(projects)
-                .environment(largeFiles)
-                .environment(toolchains)
-                .environment(fonts)
-                .environment(duplicates)
-                .environment(diskMap)
-                .environment(metadata)
-                .environment(launchItems)
-                .environment(aiModels)
-                .environment(keyboardCleaning)
-                .environment(review)
-                .environment(breakdown)
-                .environment(architectures)
-                .environment(protections)
-                .environment(crashes)
-                .environment(repositories)
-                .environment(backupFolders)
-                .environment(deviceBackups)
+                .environment(state, models)
                 .activatesState(state)
                 .background { LaunchVeil(delegate: delegate) }
         }
@@ -111,6 +69,7 @@ struct NucleusApp: App {
         MenuBarExtra(isInserted: $settings.watchesRemovals) {
             MenuBarContent()
                 .environment(state)
+                .environment(state.settings)
         } label: {
             HStack {
                 Image(systemName: "atom").accessibilityLabel("Nucleus")
@@ -118,6 +77,7 @@ struct NucleusApp: App {
             }
             .activatesState(state)
         }
+        .menuBarExtraStyle(.window)
     }
 }
 
@@ -137,12 +97,14 @@ private struct UpdateCommand: View {
 @MainActor
 private final class AppDelegate: NSObject, NSApplicationDelegate {
     let state: AppState
+    private let services: ServiceProvider
     private(set) var isLaunching = true
     private var startsReduced = false
 
     override init() {
         PreferencesMigration.fromCleanBrew.run()
         state = AppState()
+        services = ServiceProvider(state: state)
         super.init()
     }
 
@@ -165,8 +127,9 @@ private final class AppDelegate: NSObject, NSApplicationDelegate {
         } else {
             windows.forEach(finishLaunching)
         }
-        if !startsReduced { state.showUnseenReleaseNotes() }
+        if state.updates.recordLaunch() { state.openReleaseNotes() }
         state.startUpdates()
+        NSApplication.shared.servicesProvider = services
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
@@ -260,6 +223,7 @@ private struct LaunchVeil: NSViewRepresentable {
 
 extension NSWindow {
     var isMainApplicationWindow: Bool { identifier?.rawValue.hasPrefix(WindowIdentifier.main) == true }
+    var isReleaseNotesWindow: Bool { identifier?.rawValue.hasPrefix(WindowIdentifier.releaseNotes) == true }
 }
 
 enum WindowIdentifier {
@@ -287,6 +251,9 @@ private struct StateActivation: ViewModifier {
                 NSApplication.shared.setActivationPolicy(.regular)
                 openWindow(id: WindowIdentifier.main)
                 NSApplication.shared.activate()
+            } showReleaseNotes: {
+                openWindow(id: WindowIdentifier.releaseNotes)
+                Task { NSApplication.shared.windows.first(where: \.isReleaseNotesWindow)?.orderFrontRegardless() }
             }
         }
     }

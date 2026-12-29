@@ -84,7 +84,9 @@ struct CompatibilityView: View {
             Text(item.url.abbreviatedPath).font(.technical).truncationMode(.middle).textSelection(.enabled)
         } trailing: {
             if item.support.needsUpdate, let app = state.applications.first(where: { $0.id == item.id }) {
-                Button("Désinstaller...") { state.review(app, isRemoved: false) }.controlSize(.small)
+                Button("Désinstaller...") { state.review(app, isRemoved: false) }
+                    .controlSize(.small)
+                    .accessibilityLabel("Désinstaller...", of: item.name)
             }
         }
         .contextMenu { FinderButton(url: item.url) }

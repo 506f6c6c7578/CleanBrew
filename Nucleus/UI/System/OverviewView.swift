@@ -12,6 +12,7 @@ extension ScanModel where Value == Review {
             return await ReviewService(safety: state.safety, launchItems: state.launchItems)
                 .review(catalog: state.catalog, inventory: state.inventory, progress: progress)
         }
+        value.map(state.settings.remember)
     }
 }
 
@@ -32,14 +33,15 @@ struct OverviewView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
                     if let review = model.value {
-                        let findings = review.findings.filter { settings.isVisible($0.subject.page.section) }
+                        let findings = state.findings
                         VStack(spacing: 12) {
-                            ReviewStatus(findings: findings, unverified: review.unverified)
+                            ReviewStatus(findings: findings.new, ignoredCount: findings.known.count, unverified: review.unverified)
                             StorageSummary(capacity: review.capacity)
                             OverviewTiles(review: review)
                         }
                         if settings.isVisible(.activity) { RecentActivity() }
-                        if !findings.isEmpty { ReviewFindings(findings: findings) }
+                        if !findings.new.isEmpty { ReviewFindings(findings: findings.new) }
+                        if !findings.known.isEmpty { IgnoredFindings(findings: findings.known) }
                     }
                 }
                 .padding(16)
@@ -62,6 +64,7 @@ struct OverviewView: View {
 private struct ReviewStatus: View {
     @State private var machine: MachineInfo?
     let findings: [ReviewFinding]
+    let ignoredCount: Int
     let unverified: [String]
 
     var body: some View {
@@ -69,8 +72,9 @@ private struct ReviewStatus: View {
             SymbolTile(symbol: findings.isEmpty ? "checkmark" : "list.bullet.clipboard", color: color, length: 48)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(.title3.weight(.semibold))
-                if findings.isEmpty { Text("Aucun des points vérifiés ne demande votre attention.").foregroundStyle(.secondary) }
+                if findings.isEmpty, ignoredCount == 0 { Text("Aucun des points vérifiés ne demande votre attention.").foregroundStyle(.secondary) }
                 Text(description).foregroundStyle(.secondary)
+                IgnoredCount(count: ignoredCount)
                 if !unverified.isEmpty {
                     Label("Non vérifié : \(unverified.formatted(.list(type: .and)))", systemImage: "questionmark.circle")
                         .font(.callout)
@@ -85,7 +89,11 @@ private struct ReviewStatus: View {
         .task { machine = .current() }
     }
 
-    private var title: LocalizedStringResource { findings.isEmpty ? "Rien à signaler" : "\(findings.count) points à examiner" }
+    private var title: LocalizedStringResource {
+        guard findings.isEmpty else { return "\(findings.count) points à examiner" }
+        return ignoredCount > 0 ? "Rien d'autre à signaler" : "Rien à signaler"
+    }
+
     private var color: Color { findings.map(\.severity).min()?.color ?? .safe }
 
     private var description: String {
@@ -100,14 +108,17 @@ private struct ReviewFindings: View {
 
     var body: some View {
         CardSection(title: "À examiner", items: findings) { finding in
-            Button { state.show(finding.subject.page) } label: {
-                CardRow(symbol: finding.subject.symbol, color: finding.severity.color, title: finding.title, detail: finding.detail) {
-                    Badge(text: finding.severity.label, color: finding.severity.color)
-                    RowChevron()
+            HStack(spacing: 0) {
+                Button { state.show(finding.subject.page) } label: {
+                    CardRow(symbol: finding.subject.symbol, color: finding.severity.color, title: finding.title, detail: finding.detail) {
+                        Badge(text: finding.severity.label, color: finding.severity.color)
+                        RowChevron()
+                    }
                 }
+                .buttonStyle(.plain)
+                .accessibilityHint("Ouvre cette section")
+                IgnoreButton(finding: finding).padding(.trailing, 14)
             }
-            .buttonStyle(.plain)
-            .accessibilityHint("Ouvre cette section")
         }
     }
 }
@@ -213,7 +224,7 @@ private struct OverviewTiles: View {
     }
 
     private var activeProtections: Int { review.protections.count { $0.level == .safe } }
-    private var protectionColor: Color { review.protections.contains(where: \.needsAttention) ? .caution : .safe }
+    private var protectionColor: Color { review.protections.contains { $0.needsAttention && !settings.ignoredFindings.covers($0) } ? .caution : .safe }
 
     private func tile(_ section: AppSection, value: String, detail: LocalizedStringResource, color: Color = .brandSoft) -> some View {
         TileButton { state.section = section } tile: {

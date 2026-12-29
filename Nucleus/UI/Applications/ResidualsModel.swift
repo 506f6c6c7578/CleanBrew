@@ -33,18 +33,17 @@ final class ResidualsModel {
             isApplicationRemoved: isApplicationRemoved
         )
         let isSimulation = state.settings.isDryRun
-        let sizes = Dictionary(cleanup.items.map { ($0.id, $0.size) }) { first, _ in first }
-        let applicationSize = state.applications.first { $0.id == app.id }?.size
-        guard let outcomes = await state.uninstall(request) else { return }
+        let applicationSize = state.applications.first { $0.id == app.id }?.size ?? 0
+        let sizes = cleanup.selectedSizes.merging([app.id: applicationSize]) { known, _ in known }
+        guard let outcomes = await state.uninstall(request, sizes: sizes) else { return }
         cleanup.apply(outcomes)
         guard !isSimulation else { return state.showToast(for: outcomes) }
-        let removedPaths = outcomes.filter { $0.result == .trashed }.map(\.url.path)
         completion = UninstallCompletion(
             appName: app.identity.displayName,
             isResidualOnly: isApplicationRemoved,
             isManagedByHomebrew: request.cask != nil,
             outcomes: outcomes,
-            removedSize: removedPaths.compactMap { $0 == app.id ? applicationSize : sizes[$0] ?? nil }.reduce(0, +)
+            removedSize: outcomes.removedSize(sizes)
         )
         if isApplicationRemoved, outcomes.problems.isEmpty { state.acknowledgeRemoval(of: app) }
     }

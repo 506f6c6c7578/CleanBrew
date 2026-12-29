@@ -100,6 +100,21 @@ struct EmptySearchView: View {
     }
 }
 
+struct EmptyFilterView: View {
+    let action: () -> Void
+
+    var body: some View {
+        ContentUnavailableView {
+            Label("Aucun résultat", systemImage: "line.3.horizontal.decrease.circle")
+        } description: {
+            Text("Rien ne correspond à ces filtres.")
+        } actions: {
+            Button("Effacer les filtres", action: action)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
+
 struct EmptyStateView: View {
     let title: LocalizedStringResource
     let symbol: String
@@ -179,12 +194,20 @@ extension [CleaningOutcome] {
 
     var removedCount: Int { count { $0.result == .trashed } }
 
-    var summary: String {
+    func removedSize(_ sizes: [String: Int64]) -> Int64 {
+        filter { $0.result == .trashed }.compactMap { sizes[$0.url.path] }.reduce(0, +)
+    }
+
+    func summary(sizes: [String: Int64] = [:]) -> String {
         let simulated = count { $0.result == .simulated }
         let result = simulated > 0
             ? String(localized: "Simulation : \(simulated) éléments à supprimer")
             : String(localized: "\(removedCount) éléments supprimés")
-        guard !problems.isEmpty else { return result }
-        return [result, String(localized: "\(problems.count) conservés")].joined(separator: ", ")
+        let size = removedSize(sizes)
+        let details = [
+            size > 0 ? String(localized: "environ \(size.formatted(.byteCount(style: .file))) dans la Corbeille") : nil,
+            problems.isEmpty ? nil : String(localized: "\(problems.count) conservés"),
+        ]
+        return ([result] + details.compactMap { $0 }).joined(separator: ", ")
     }
 }

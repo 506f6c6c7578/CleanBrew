@@ -30,7 +30,7 @@ native, l'entretien du disque, le suivi du système, Homebrew, des outils de dé
 
 Nucleus s'ouvre sur un **Bilan** : la place disponible, les protections actives, les mises à jour, les dernières opérations et
 ce qui mérite votre attention, avec un lien vers la bonne page. Il montre des faits, sans donner de note, dit ce qu'il n'a pas pu
-vérifier et ne modifie rien. **Diagnostic...** prépare un résumé anonyme à joindre à une demande d'aide.
+vérifier et ne modifie rien. Vous pouvez ignorer un point : il revient s'il s'aggrave ou concerne un nouvel élément. **Diagnostic...** prépare un résumé anonyme à joindre à une demande d'aide.
 
 <div align="center">
 
@@ -54,7 +54,7 @@ vérifier et ne modifie rien. **Diagnostic...** prépare un résumé anonyme à 
 
 | Section | Ce qu'elle fait |
 | --- | --- |
-| **Espace disque** | Montre comment votre disque est utilisé et ce qui peut être recréé. Nettoie les caches des applications, de Xcode, npm, pnpm, pip, Cargo, Go ou Gradle, ceux de Docker et de Podman, et les dépendances de vos projets. Retrouve aussi les gros fichiers, les versions de Node et Python installées par nvm et pyenv, les modèles d'IA de Hugging Face, LM Studio et Ollama, et les simulateurs Xcode. Peut noter chaque jour la place disponible |
+| **Espace disque** | Montre comment votre disque est utilisé et ce qui peut être recréé. Nettoie les caches des applications, de Xcode, npm, pnpm, pip, Cargo, Go ou Gradle, ceux de Docker et de Podman, et les dépendances de vos projets. Retrouve aussi les gros fichiers, les versions de Node et Python installées par nvm et pyenv, les modèles d'IA de Hugging Face, LM Studio et Ollama, et les simulateurs Xcode. Compare ensuite l'estimation à l'espace vraiment libéré, et peut noter chaque jour la place disponible |
 | **Carte du disque** | Dessine ce qui prend de la place dans un dossier ou sur tout le disque. Cliquez sur un dossier pour y entrer |
 | **Doublons** | Retrouve les fichiers identiques, quel que soit leur nom, et garde toujours un exemplaire |
 | **Sauvegardes** | Supprime les instantanés Time Machine, exclut de vos sauvegardes les dossiers recréables et montre la place prise par celles d'iPhone et d'iPad |
@@ -84,7 +84,7 @@ vérifier et ne modifie rien. **Diagnostic...** prépare un résumé anonyme à 
 | **Éléments de démarrage** | Montre qui a publié ce qui se lance en arrière-plan, signale les ajouts et permet de les désactiver. Explique quand chacun se lance et permet de modifier vos propres agents |
 | **Processus actifs** | Montre ce qui sollicite le processeur, la mémoire et le disque, et permet d'arrêter un programme |
 | **Plantages** | Montre quelles applications ont planté, quand et pourquoi |
-| **Réseau** | Montre quel programme occupe un port, permet de l'arrêter et liste les serveurs auxquels vos applications sont connectées |
+| **Réseau** | Montre quel programme occupe un port, permet de l'arrêter liste les serveurs auxquels vos applications sont connectées et teste vos serveurs DNS |
 | **Batterie et veille** | Montre l'usure, les cycles et la température de la batterie, et les applications qui empêchent la mise en veille |
 | **Extensions et polices** | Liste les modules ajoutés au Finder, à Safari, à Coup d'œil ou au système, et les polices que vous avez ajoutées, doublons compris |
 | **Spotlight** | Montre si vos disques sont indexés et reconstruit l'index quand la recherche oublie des fichiers |
@@ -122,6 +122,7 @@ vérifier et ne modifie rien. **Diagnostic...** prépare un résumé anonyme à 
 | Section | Ce qu'elle fait |
 | --- | --- |
 | **Dépôts Git** | Signale les modifications et les commits qui n'existent que sur ce Mac |
+| **Conteneurs** | Montre l'état de vos conteneurs Docker et Podman et leurs derniers messages, sans rien y changer |
 | **Environnement** | Vérifie le `PATH` de votre terminal, montre quel fichier définit chaque variable et retire les dossiers introuvables ou en double |
 | **Fichier hosts** | Active ou désactive des lignes de `/etc/hosts`, une par une ou par profil |
 | **Clés et certificats** | Liste vos clés SSH et les certificats qui expirent bientôt |
@@ -148,11 +149,16 @@ vérifier et ne modifie rien. **Diagnostic...** prépare un résumé anonyme à 
 ### Au quotidien
 
 Avec `⌘K`, vous trouvez une section, une application ou un paquet. Les flèches à côté du titre reviennent aux pages
-précédentes. Avec `⌘?`, l'aide présente chaque fonctionnalité. Pendant
-une longue analyse, une barre de progression montre où elle en est.
+précédentes. Avec `⌘?`, l'aide présente chaque fonctionnalité. Les listes à cocher se cherchent et se filtrent. Pendant une
+longue analyse, une barre de progression montre où elle en est.
 
-Depuis la barre des menus, Nucleus propose un nettoyage quand vous supprimez une application dans le Finder. Il peut aussi
-vous rappeler, une fois par semaine au plus, les projets inactifs dont les dépendances occupent de la place.
+La barre des menus montre la place disponible, le processeur, la mémoire et les points à examiner. Nucleus y propose un
+nettoyage quand vous supprimez une application dans le Finder. Il peut aussi refaire le Bilan chaque jour ou chaque semaine et
+vous prévenir seulement d'un nouveau point, ou vous rappeler, une fois par semaine au plus, les projets inactifs dont les
+dépendances occupent de la place. Il ne supprime jamais rien de lui-même.
+
+Dans le Finder, un clic droit sur une application propose de la désinstaller avec Nucleus, et sur une photo, une vidéo, un PDF
+ou un texte, d'en retirer les métadonnées.
 
 Nucleus est disponible en français et en anglais, et suit la langue et le thème de votre Mac. Dans les réglages, vous pouvez
 en choisir d'autres, masquer les rubriques qui ne vous servent pas et décider si Nucleus s'ouvre réduit au démarrage du Mac.
@@ -167,6 +173,8 @@ nucleus check
 nucleus status
 nucleus trust "Nom de l'application"
 nucleus report
+nucleus containers
+nucleus dns example.com
 nucleus clean --dry-run
 nucleus uninstall "Nom de l'application"
 nucleus duplicates ~/Downloads --dry-run
@@ -175,8 +183,8 @@ nucleus log
 ```
 
 Elle suit les exclusions et le mode simulation de l'application, et demande une confirmation avant de supprimer ou de
-modifier quoi que ce soit. Dans un script, il faut préciser `--dry-run` ou `--yes`. Les autres commandes sont dans la section
-**Aide** et dans `nucleus help`.
+modifier quoi que ce soit. Dans un script, il faut préciser `--dry-run` ou `--yes`, et `--json` donne le résultat des analyses
+dans un format facile à lire par un programme. Les autres commandes sont dans la section **Aide** et dans `nucleus help`.
 
 macOS accorde l'accès complet au disque à chaque application : celui de Nucleus ne s'étend pas à votre terminal. La commande
 fonctionne sans, mais ses analyses peuvent être incomplètes. L'accorder au terminal le donne aussi à tout ce que vous y
@@ -202,7 +210,7 @@ Elles sont toutes facultatives.
 | Accès complet au disque | Nettoyer les conteneurs d'applications, lire les autorisations accordées et les sauvegardes d'iPhone et d'iPad |
 | Accessibilité | Bloquer le clavier, le trackpad et la souris pendant le **Nettoyage du clavier** |
 | Automatisation | Laisser Homebrew fermer une application pendant sa désinstallation |
-| Notifications | Signaler une application supprimée depuis le Finder, des projets inactifs ou une mise à jour de Nucleus |
+| Notifications | Signaler une application supprimée depuis le Finder, un nouveau point du Bilan, des projets inactifs ou une mise à jour de Nucleus |
 | Bureau, Documents, Téléchargements | Y chercher les gros fichiers, les doublons, les dépôts Git et les dépendances de vos projets |
 
 Le mot de passe administrateur n'est demandé que pour les actions qui l'exigent, comme reconstruire l'index Spotlight,
@@ -226,6 +234,7 @@ Nucleus supprime des fichiers : la prudence passe avant l'exhaustivité.
   supprimer les autres.
 - Les modèles d'Ollama partagent leurs fichiers : Nucleus ne les supprime pas et donne la commande à utiliser.
 - Les sauvegardes d'iPhone et d'iPad sont affichées, jamais supprimées.
+- Un élément coché, puis masqué par une recherche ou un filtre, est conservé.
 - Une version de Node ou Python en cours d'utilisation, par défaut ou contenant des environnements pyenv est verrouillée.
 
 **Pendant une suppression**
@@ -248,6 +257,8 @@ Nucleus supprime des fichiers : la prudence passe avant l'exhaustivité.
 
 - Les protections de macOS, les autorisations, les signatures, la quarantaine, les connexions, les rapports de plantage, les clés
   SSH et les certificats sont lus, jamais modifiés. Le contenu d'une clé privée n'est jamais affiché.
+- Un point ignoré reste visible dans sa propre liste. Une protection ignorée n'est jamais comptée comme active.
+- Les conteneurs et leurs messages sont lus, jamais modifiés. Les mots de passe et les jetons reconnus y sont masqués.
 - Les dépôts Git sont lus sans contacter de serveur. Un dépôt qui lance ses propres commandes n'est pas analysé.
 - Exclure un dossier des sauvegardes ajoute seulement une marque que Time Machine sait lire. Vous pouvez la retirer au même
   endroit.
@@ -267,7 +278,7 @@ Nucleus supprime des fichiers : la prudence passe avant l'exhaustivité.
   vous les désactivez.
 - Un outil de macOS qui ne répond pas est arrêté après un délai, et ce qu'il devait vérifier s'affiche comme inconnu.
 - Aucune donnée n'est collectée. Nucleus ne contacte que GitHub, pour chercher ses mises à jour. Si vous activez
-  l'affichage des domaines dans **Réseau**, il interroge aussi votre serveur DNS.
+  l'affichage des domaines ou lancez un test dans **Réseau**, il interroge aussi vos serveurs DNS.
 
 [SECURITY.md](SECURITY.md) explique comment signaler une faille, et le [modèle de menaces](docs/THREAT_MODEL.md) ce que Nucleus
 ne peut pas empêcher (en anglais).

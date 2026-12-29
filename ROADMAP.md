@@ -24,6 +24,7 @@ A feature that adds complexity, permissions or risk without solving a concrete p
 - [x] Turn off every switch that changes something in simulation mode.
 - [x] Run the tests, the translation check and a build on every pull request.
 - [x] Document the supported versions: macOS 14 or later, Apple Silicon.
+- [x] Test the interface: navigation, filters, settings, updates and accessibility of each page.
 - [ ] Test the sensitive functions. File associations and keyboard blocking have no automated test, because they act on the
       session of the person running the tests.
 - [ ] Sign with a Developer ID and notarize. This requires a paid Apple Developer account:
@@ -38,7 +39,9 @@ A feature that adds complexity, permissions or risk without solving a concrete p
 - [x] Say what could not be checked instead of leaving it out.
 - [x] Export an anonymous diagnostic report, shown in full before it is saved.
 - [x] Share the same rows, tiles, cards and charts between pages.
-- [ ] Check every page with VoiceOver and the keyboard alone. Labels exist, the full manual check has not been done.
+- [x] Ignore a finding, everywhere at once, until it gets worse or involves a new item.
+- [ ] Check every page with VoiceOver and the keyboard alone. Tests check the names of the buttons of each page, the full
+      manual check has not been done.
 
 **Exit criteria:** a user understands the state of the Mac and knows where to act.
 
@@ -58,8 +61,9 @@ A feature that adds complexity, permissions or risk without solving a concrete p
 - [x] Show how the disk is used, by category.
 - [x] Bring the cleanup opportunities together, and keep what can be recreated apart from personal files.
 - [x] Keep an optional local history of the available space.
-- [ ] Filter by category, size and location in every list.
-- [ ] Compare the estimated space with the space really freed after a cleanup.
+- [ ] Filter by category, size and location in every list. Lists with checkboxes have a search and filters by category and size. The
+      other lists only have a search, and there is no filter by location.
+- [x] Compare the estimated space with the space really freed after a cleanup.
 - [ ] Measure the processor, memory and disk cost of each scan on large disks.
 - [ ] Test very large folders and special files.
 
@@ -67,18 +71,18 @@ A feature that adds complexity, permissions or risk without solving a concrete p
 
 ## Phase 4: Network and development
 
-- [ ] Diagnose DNS: server used, answer and duration.
+- [x] Diagnose DNS: server used, answer and duration.
 - [ ] Test connectivity and latency, only on request.
 - [ ] Show network interfaces and routes.
-- [ ] Show Docker and Podman containers and their logs, read-only.
+- [x] Show Docker and Podman containers and their logs, read-only.
 - [ ] Point out conflicts between installed runtimes.
 
 **Exit criteria:** optional tools stay optional, and their absence never blocks the rest of the application.
 
 ## Phase 5: Limited automation
 
-- [ ] Scheduled diagnostics, read-only.
-- [ ] Configurable reminders. Only the reminder about inactive projects exists today.
+- [x] Scheduled diagnostics, read-only: the Overview can run every day or every week, and only reports new findings.
+- [ ] Configurable reminders. The one about inactive projects can only be turned on or off.
 - [ ] Local periodic reports.
 - [ ] History and cancellation of scheduled tasks.
 

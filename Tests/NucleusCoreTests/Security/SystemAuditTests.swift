@@ -2,6 +2,7 @@ import Foundation
 @testable import NucleusCore
 import SQLite3
 import Testing
+import TestSupport
 
 @Suite struct SystemAuditTests {
     @Test func parsesThirdPartyExtensionsOnly() throws {

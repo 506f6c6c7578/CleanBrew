@@ -15,7 +15,7 @@ struct AIModelsView: View {
             scan: { await model.scan(state) },
             clean: { await model.clean(state) }
         ) {
-            ForEach(model.cleanup.items) { item in
+            ForEach(model.cleanup.visibleItems) { item in
                 HStack(spacing: 10) {
                     CleanupRow(item: item, model: model.cleanup, icon: .symbol("brain"), title: item.name) {
                         HStack(spacing: 6) {

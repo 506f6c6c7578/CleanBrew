@@ -8,6 +8,7 @@ struct CopyButton: View {
     @State private var isCopied = false
     let title: LocalizedStringResource
     let text: String
+    var item: String?
 
     var body: some View {
         Button(action: copy) {
@@ -19,7 +20,7 @@ struct CopyButton: View {
         }
         .controlSize(.small)
         .help(Text(label))
-        .accessibilityLabel(Text(label))
+        .accessibilityLabel(Text(verbatim: [String(localized: label), item].compactMap { $0 }.joined(separator: ", ")))
         .animates(isCopied)
         .task(id: copyCount) {
             guard isCopied, (try? await Task.sleep(for: Self.confirmationDuration)) != nil else { return }
