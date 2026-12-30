@@ -10,10 +10,18 @@ package struct QuarantineRecord: Hashable, Sendable {
     package let agent: String?
 
     package init?(url: URL) {
-        var buffer = [UInt8](repeating: 0, count: Self.maximumLength)
-        let length = getxattr(url.path, Self.attribute, &buffer, buffer.count, 0, XATTR_NOFOLLOW)
-        guard length > 0 else { return nil }
-        self.init(String(decoding: buffer.prefix(length), as: UTF8.self))
+        guard let value = Self.value(of: url) else { return nil }
+        self.init(String(decoding: value, as: UTF8.self))
+    }
+
+    static func value(of url: URL) -> [UInt8]? {
+        var buffer = [UInt8](repeating: 0, count: maximumLength)
+        let length = getxattr(url.path, attribute, &buffer, buffer.count, 0, XATTR_NOFOLLOW)
+        return length > 0 ? Array(buffer.prefix(length)) : nil
+    }
+
+    static func write(_ value: [UInt8], to path: String) -> Bool {
+        setxattr(path, attribute, value, value.count, 0, XATTR_NOFOLLOW) == 0
     }
 
     init?(_ value: String) {

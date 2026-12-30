@@ -18,6 +18,7 @@ Only the latest version receives fixes.
 ## What matters most
 
 - Deleting or changing a file outside the allowed locations, for example with a symbolic link or a path that changed after the scan.
+- Writing outside the chosen folder, or losing the quarantine mark, when an archive is extracted.
 - Running a command from a path, a file name, a `Brewfile`, a Git repository or a shell profile.
 - Obtaining administrator rights through Nucleus.
 - Installing an update that was not signed by the maintainer.
@@ -30,6 +31,7 @@ Only the latest version receives fixes.
   quoted.
 - The protections of macOS, permissions, signatures, quarantine marks and containers are read, never changed. Only the cleanup you
   confirm removes unused Docker and Podman data.
+- Extracting or creating an archive never replaces a file. The tool that reads it is isolated and has no network access.
 - No administrator right is kept in the background. macOS asks for the password for each action that needs it.
 - No telemetry and no account. Nucleus contacts GitHub to look for updates and, if you turn on domain names or run a test in
   **Network**, your DNS servers. Homebrew, Docker and Podman use their own connections when you run them.

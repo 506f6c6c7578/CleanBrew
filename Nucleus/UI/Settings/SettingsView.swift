@@ -121,6 +121,7 @@ private struct GeneralSettingsView: View {
                 }
                 LabeledContent("Homebrew", value: state.brew.executable?.path ?? String(localized: "Introuvable"))
             }
+            if FinderExtensionRow.isAvailable { Section("Finder") { FinderExtensionRow() } }
             if CommandLineToolRow.isAvailable {
                 Section("Terminal") {
                     CommandLineToolRow()

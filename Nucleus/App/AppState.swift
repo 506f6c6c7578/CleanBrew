@@ -27,6 +27,7 @@ final class AppState {
     let updates = UpdateController()
     let overview = ScanModel<Review>(page: .section(.overview))
     let metadata = MetadataModel()
+    let archives = ArchivesModel()
 
     var section: AppSection
     var packageSearch = ""
@@ -115,6 +116,7 @@ final class AppState {
     var safety: SafetyGuard { SafetyGuard(layout: layout, exclusions: settings.exclusions) }
     var isCleaning: Bool { activity != nil }
     var isBusy: Bool { isCleaning || console.isRunning }
+    var hasUnfinishedWork: Bool { isBusy || archives.isWorking }
     var storageTabs: [StorageTab] { StorageTab.allCases.filter { $0 != .simulators || simulators != nil } }
     var isBrewInstalled: Bool { brew.executable != nil }
 
@@ -200,6 +202,18 @@ final class AppState {
         section = .metadata
         openMainWindow()
         await metadata.add(files, self)
+    }
+
+    func openArchives(_ urls: [URL]) async {
+        section = .archives
+        openMainWindow()
+        await archives.open(urls, self)
+    }
+
+    func prepareArchive(of urls: [URL]) {
+        section = .archives
+        openMainWindow()
+        archives.prepareArchive(of: urls)
     }
 
     private func application(at url: URL) -> InstalledApp? {
@@ -530,6 +544,8 @@ final class AppState {
     ) async -> Result? {
         do {
             return try await log.record(category, subject, isSimulation: isSimulation, operation)
+        } catch is CancellationError {
+            return nil
         } catch {
             show(error, title: title)
             return nil
@@ -542,7 +558,7 @@ final class AppState {
     }
 
     private var canRestartUnattended: Bool {
-        NSApplication.shared.isInMenuBar && !isBusy && !isLoading && removedApplications.isEmpty
+        NSApplication.shared.isInMenuBar && !hasUnfinishedWork && !isLoading && removedApplications.isEmpty
     }
 
     private nonisolated static func readBattery() async -> BatteryStatus? { .current() }

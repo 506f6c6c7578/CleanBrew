@@ -1,6 +1,7 @@
 # Contributing to Nucleus
 
-Nucleus is written in Swift 6 and SwiftUI. Its only dependency is Sparkle, for updates.
+Nucleus is written in Swift 6 and SwiftUI. It depends on Sparkle, for updates, and bundles the official
+`7zz` program of 7-Zip, for archives.
 
 ## Propose a change
 
@@ -13,6 +14,9 @@ a fork or a new branch, then open the pull request against `main`.
 Scripts/build-app.sh
 open build/Nucleus.app
 ```
+
+The first build downloads 7-Zip with `Scripts/fetch-7zip.sh`, which checks its SHA-256 checksum. To change its version, update both in
+this script: [Decision 4](docs/DECISIONS/0004-bundle-7-zip.md).
 
 The Command Line Tools are enough. Without Xcode, the script uses the macOS 26 SDK, because the 27 SDK requires SwiftUI macros
 that only ship with Xcode.
@@ -31,9 +35,12 @@ CODESIGN_IDENTITY="Nucleus" Scripts/build-app.sh
 ## Test
 
 ```sh
+Scripts/fetch-7zip.sh
 swift test
 Scripts/check-localization.sh
 ```
+
+The tests that read or create real archives are skipped when 7-Zip has not been fetched.
 
 Without Xcode, or when `xcode-select -p` points to the Command Line Tools, add
 `SDKROOT=/Library/Developer/CommandLineTools/SDKs/MacOSX26.sdk` before `swift test`.
@@ -42,8 +49,8 @@ Without Xcode, or when `xcode-select -p` points to the Command Line Tools, add
 temporary folders and fake commands, and checks the navigation, the models, the settings and the accessibility of each page. Both
 use the fakes of `TestSupport`.
 
-`swift run nucleus-cli help` lists the terminal commands. `clean`, `uninstall`, `duplicates`, `stop`, `hosts` and
-`sanitize` act on your Mac: add `--dry-run` while testing.
+`swift run nucleus-cli help` lists the terminal commands. `clean`, `uninstall`, `duplicates`, `stop`, `hosts`,
+`sanitize`, `extract` and `compress` act on your Mac: add `--dry-run` while testing.
 
 ## Organization
 
@@ -54,6 +61,7 @@ use the fakes of `TestSupport`.
 | `Nucleus/UI` | SwiftUI views |
 | `Nucleus/Resources` | Icon, permissions and texts in each language |
 | `NucleusCLI` | `nucleus` command, shipped in the application as `nucleus-cli` |
+| `NucleusFinder` | Button in the Finder toolbar, an extension that only calls the Finder services of Nucleus |
 | `Tests` | Tests of `Nucleus/Core` (`NucleusCoreTests`) and of the application (`NucleusTests`), with their shared fakes (`TestSupport`) |
 | `ReleaseNotes` | What is new in each version, in each language |
 | `docs` | [Architecture](docs/ARCHITECTURE.md), [interface guidelines](docs/UX_GUIDELINES.md), [threat model](docs/THREAT_MODEL.md) and [decisions](docs/DECISIONS) |
@@ -68,7 +76,7 @@ use the fakes of `TestSupport`.
 | `Cleaning` | Caches, projects, large files, AI models, simulators, backups, Trash and history of deletions |
 | `System` | Overview, diagnostic report, system load, startup items, processes, crashes, battery, extensions, fonts, Spotlight and keyboard cleaning |
 | `Network` | Ports, connections and DNS |
-| `Files` | Disk map, storage breakdown and history, duplicates and metadata |
+| `Files` | Disk map, storage breakdown and history, duplicates, archives and metadata |
 | `Developer` | Git repositories, containers, hosts file, environment, SSH keys and certificates |
 | `Homebrew` | Packages, services, taps and profiles |
 | `Security` | `SafetyGuard`, macOS protections, permissions, signatures, trust sheet and quarantine |

@@ -39,6 +39,7 @@ struct NucleusCLI {
         let context = Context()
         let cleaning = CleaningCommands(context: context, invocation: invocation)
         let tools = ToolCommands(context: context, invocation: invocation)
+        let archives = ArchiveCommands(context: context, invocation: invocation)
         let audit = AuditCommands(context: context, output: invocation.output)
         let inventories = InventoryCommands(context: context, output: invocation.output)
         switch invocation.command {
@@ -68,6 +69,9 @@ struct NucleusCLI {
         case .stop: try await tools.stop()
         case .hosts: try await tools.hosts()
         case .sanitize: try await tools.sanitize()
+        case .archive: try await archives.list()
+        case .extract: try await archives.extract()
+        case .compress: try await archives.compress()
         case .projects: try await inventories.projects()
         case .log: try await inventories.log(matching: invocation.name)
         case .ports: try await tools.ports()

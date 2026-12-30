@@ -19,6 +19,18 @@ final class ServiceProvider: NSObject {
         Task { await state.prepareForSharing(files) }
     }
 
+    @objc func extractArchives(_ pasteboard: NSPasteboard, userData: String, error: AutoreleasingUnsafeMutablePointer<NSString>) {
+        let files = Self.files(in: pasteboard)
+        guard !files.isEmpty else { return }
+        Task { await state.openArchives(files) }
+    }
+
+    @objc func compressFiles(_ pasteboard: NSPasteboard, userData: String, error: AutoreleasingUnsafeMutablePointer<NSString>) {
+        let files = Self.files(in: pasteboard)
+        guard !files.isEmpty else { return }
+        state.prepareArchive(of: files)
+    }
+
     static func files(in pasteboard: NSPasteboard) -> [URL] {
         let options: [NSPasteboard.ReadingOptionKey: Any] = [.urlReadingFileURLsOnly: true]
         return pasteboard.readObjects(forClasses: [NSURL.self], options: options) as? [URL] ?? []

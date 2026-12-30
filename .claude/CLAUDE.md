@@ -9,6 +9,7 @@ Nucleus est un centre de contrôle système et de sécurité natif pour macOS (m
 - `Nucleus/UI/` : vues SwiftUI, navigation (`Navigation/`), composants communs (`Components/`) et `DesignSystem/`.
 - `Nucleus/Resources/{fr,en}.lproj/` : traductions de l'application et du CLI.
 - `NucleusCLI/` : commande `nucleus` (`Commands/` et `Support/`).
+- `NucleusFinder/` : bouton dans la barre du Finder, une extension isolée qui appelle seulement les services du Finder de Nucleus.
 - `Tests/NucleusCoreTests/` : tests unitaires et d'intégration de `Nucleus/Core`.
 - `Tests/NucleusTests/` : tests de l'application (navigation, modèles, réglages, mises à jour et accessibilité), sans jamais toucher aux réglages ni aux fichiers réels.
 - `Tests/TestSupport/` : faux services et dossiers temporaires partagés par les deux cibles de tests.
@@ -16,8 +17,8 @@ Nucleus est un centre de contrôle système et de sécurité natif pour macOS (m
 - `docs/images/{fr,en}/` : images des README, en clair et en sombre.
 - `docs/` : architecture et liste des opérations (`ARCHITECTURE.md`), règles d'interface (`UX_GUIDELINES.md`), menaces (`THREAT_MODEL.md`) et décisions (`DECISIONS/`).
 - `ROADMAP.md` : seule source sur l'avancement. `SECURITY.md` : signalement des failles et garanties.
-- `Scripts/` : construction, vérification des traductions, publication et désinstallation.
-- `Package.swift` : manifeste Swift Package Manager et dépendances (Sparkle uniquement).
+- `Scripts/` : construction, vérification des traductions, publication et désinstallation. `fetch-7zip.sh` télécharge 7-Zip et vérifie son empreinte.
+- `Package.swift` : manifeste Swift Package Manager et dépendances (Sparkle uniquement). 7-Zip n'est pas une dépendance du paquet : son programme `7zz` est copié dans l'application.
 
 `Core`, `UI` et `Tests/NucleusCoreTests` partagent les mêmes sous-dossiers, un par domaine. Range chaque nouveau fichier dans le sien :
 
@@ -27,7 +28,7 @@ Nucleus est un centre de contrôle système et de sécurité natif pour macOS (m
 | `Cleaning` | Caches, projets, gros fichiers, versions de Node et Python, modèles d'IA, Docker et Podman, simulateurs, instantanés, exclusions Time Machine, sauvegardes d'iPhone, Corbeille et historique |
 | `System` | Bilan, diagnostic à partager, charge du Mac, éléments de démarrage, processus, plantages, batterie, extensions, polices, Spotlight, nettoyage du clavier et `ConfigurationService` |
 | `Network` | Ports, connexions et diagnostic DNS |
-| `Files` | Carte, répartition et historique du disque, doublons et métadonnées |
+| `Files` | Carte, répartition et historique du disque, doublons, archives et métadonnées |
 | `Developer` | Dépôts Git, conteneurs, fichier hosts, environnement, clés SSH et certificats |
 | `Homebrew` | Paquets, services, dépôts et profils |
 | `Security` | `SafetyGuard`, protections de macOS, autorisations, signatures, fiche de confiance et quarantaine |
@@ -39,7 +40,7 @@ Nucleus est un centre de contrôle système et de sécurité natif pour macOS (m
 La barre latérale commence par le **Bilan** (`ReviewService`), qui rassemble les constats des autres rubriques sans jamais donner de note. Les groupes, repliables, suivent `AppSectionGroup`, dans cet ordre :
 
 1. **Applications** : désinstalleur avec score de certitude (100 %, 70 %, 40 %), fichiers orphelins, compatibilité (logiciels Intel et Rosetta), associations UTI et réinitialisation de Launch Services.
-2. **Stockage** : espace disque (résumé, caches, Dev Cleaner, Docker et Podman, projets, gros fichiers, Node et Python, modèles d'IA, simulateurs), carte du disque, doublons et sauvegardes (instantanés, dossiers exclus, iPhone et iPad).
+2. **Stockage** : espace disque (résumé, caches, Dev Cleaner, Docker et Podman, projets, gros fichiers, Node et Python, modèles d'IA, simulateurs), carte du disque, doublons, archives (ouvrir, vérifier, extraire, créer) et sauvegardes (instantanés, dossiers exclus, iPhone et iPad).
 3. **Système et démarrage** : `LaunchAgents`, `LaunchDaemons` et éléments de session, processus actifs, plantages, réseau (ports, connexions, DNS), batterie et veille, extensions et polices, Spotlight, nettoyage du clavier.
 4. **Homebrew** : paquets et casks, dépendances, services et dépôts tiers, profils `Brewfile`.
 5. **Développement** : dépôts Git, conteneurs Docker et Podman (état et derniers messages), environnement du terminal (`PATH` et variables), fichier hosts, clés SSH et certificats.
@@ -153,9 +154,10 @@ Nucleus manipule des fichiers système, des binaires, des services et des config
     - respect des niveaux de certitude (100 %, 70 %, 40 %) et règle stricte selon laquelle un fichier orphelin, un doublon, un gros fichier, une police ou un modèle d'IA n'est jamais coché d'avance.
 - **Dev Cleaner** : ne supprime jamais de dépôts Git, fichiers sources ou bases de données locales ; limite strictement le périmètre aux répertoires de build et caches régénérables (`DerivedData`, caches de gestionnaires de paquets, artefacts Docker et Podman inutilisés, simulateurs). Les volumes Docker et Podman sont affichés, jamais supprimés.
 - **Modèles d'IA** : seuls les modèles entiers de Hugging Face et LM Studio peuvent aller dans la Corbeille (`AIModelLibrary.holdsModel`). Ceux d'Ollama partagent leurs fichiers : ils restent verrouillés, avec la commande `ollama rm` à copier.
+- **Archives** : tout passe par `ArchiveService`. `ArchiveTool` lance `7zz` ou `bsdtar` avec `sandbox-exec`, sans réseau, sans autre processus et sans écrire hors de `ArchiveWorkspace` : ne lance jamais ces outils autrement. Une extraction ne remplace rien, retire les liens qui mènent à l'extérieur et copie la quarantaine sur chaque fichier. Une archive créée est relue avant d'être gardée. Le mot de passe passe par `Command.input`, jamais par les arguments ni le journal. Nucleus ne se déclare jamais application par défaut.
 - **Conteneurs** : `ContainerInventory` lit seulement (`ps` et `logs`), avec l'identifiant hexadécimal du conteneur, une sortie limitée et des messages passés par `LogRedactor`. Nucleus ne démarre, n'arrête et ne supprime jamais un conteneur.
 - **Diagnostic DNS** : `DNSDiagnostic` n'envoie un domaine validé qu'à la demande, et seulement aux serveurs déjà réglés sur le Mac.
-- **Services du Finder et tâches planifiées** : un service (`ServiceProvider`) ouvre une page, une tâche (`PeriodicTask`) lit et prévient. Aucun des deux ne supprime ni ne modifie rien.
+- **Services du Finder et tâches planifiées** : un service (`ServiceProvider`, `FinderService`) ouvre une page, l'extension `NucleusFinder` appelle seulement ces services, une tâche (`PeriodicTask`) lit et prévient. Aucun des trois ne supprime ni ne modifie rien.
 - **Espace libéré** : `SpaceRecovery` présente une estimation et une mesure de l'espace libre, jamais comme une garantie.
 - **Sauvegardes d'iPhone et d'iPad** : elles sont affichées, jamais supprimées.
 - **Exclusions Time Machine** : seuls les dossiers recréables déjà reconnus par Nucleus peuvent être exclus, après `SafetyGuard.validate`, et l'exclusion doit rester réversible.
@@ -228,6 +230,6 @@ Avant de considérer la tâche terminée :
 - Vérifie que les helpers, composants `DesignSystem` et garde-fous de sécurité existants ont été réutilisés.
 - Vérifie les cas limites (absence de Homebrew/Docker/Xcode, permissions TCC refusées, apps protégées par SIP, liens symboliques, fichiers verrouillés, espaces dans les chemins, mode simulation).
 - Vérifie la lisibilité en mode Clair et en mode Sombre.
-- Lance `swift test` et `Scripts/check-localization.sh`. Si `xcode-select -p` indique les Command Line Tools, ajoute `SDKROOT=/Library/Developer/CommandLineTools/SDKs/MacOSX26.sdk` devant `swift test`.
+- Lance `Scripts/fetch-7zip.sh`, sans lequel les tests des archives sont ignorés, puis `swift test` et `Scripts/check-localization.sh`. Si `xcode-select -p` indique les Command Line Tools, ajoute `SDKROOT=/Library/Developer/CommandLineTools/SDKs/MacOSX26.sdk` devant `swift test`.
 - Essaie les commandes du CLI et les tests dans un vrai terminal ou un pseudo-terminal, pas seulement avec une entrée redirigée.
 - Vérifie que les notes de version, les README et les images décrivent bien le résultat.

@@ -17,6 +17,10 @@ enum InvocationError: DescribedError {
     case unknownHost(String)
     case unknownLaunchItem(String)
     case invalidHostsArguments
+    case missingArchive
+    case unknownArchiveFormat(String)
+    case passwordUnsupported
+    case differentPasswords
 
     var message: LocalizedStringResource {
         switch self {
@@ -35,6 +39,10 @@ enum InvocationError: DescribedError {
         case let .unknownHost(name): "aucun nom ni profil modifiable : \(name)"
         case let .unknownLaunchItem(name): "agent ou démon introuvable : \(name)"
         case .invalidHostsArguments: "utilisez hosts, hosts enable <nom> ou hosts disable <nom>"
+        case .missingArchive: "indiquez une archive"
+        case let .unknownArchiveFormat(name): "format d'archive inconnu : \(name). Utilisez zip, 7z, tar, tar.gz, tar.bz2 ou tar.xz"
+        case .passwordUnsupported: "seuls les formats zip et 7z acceptent un mot de passe"
+        case .differentPasswords: "les deux mots de passe sont différents"
         case .confirmationRequired: "sans terminal interactif, ajoutez --yes pour confirmer ou --dry-run pour simuler"
         }
     }
@@ -46,6 +54,7 @@ struct Invocation {
     let isJSON: Bool
     let isDryRun: Bool
     let isConfirmed: Bool
+    let asksPassword: Bool
 
     init(_ arguments: [String]) throws {
         let text = arguments.first ?? CommandLineCommand.help.rawValue
@@ -60,6 +69,7 @@ struct Invocation {
         isJSON = options.contains(CommandLineOption.json.rawValue)
         isDryRun = options.contains(CommandLineOption.simulation.rawValue)
         isConfirmed = options.contains(CommandLineOption.confirmation.rawValue)
+        asksPassword = options.contains(CommandLineOption.password.rawValue)
     }
 
     var output: Output { Output(isJSON: isJSON) }

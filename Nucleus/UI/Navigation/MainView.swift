@@ -99,6 +99,7 @@ struct SectionContent: View {
         case .privacy: PrivacyView()
         case .integrity: IntegrityView()
         case .metadata: MetadataView()
+        case .archives: ArchivesView()
         case .activity: ActivityView()
         case .settings: SettingsView()
         case .help: HelpView()

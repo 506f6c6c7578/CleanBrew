@@ -42,6 +42,7 @@ fi
 
 source "$root/Scripts/select-sdk.sh"
 "$root/Scripts/check-localization.sh" || fail "Some texts are not translated: nothing was published."
+"$root/Scripts/fetch-7zip.sh" >/dev/null || fail "7-Zip could not be fetched: nothing was published."
 swift test --package-path "$root" || fail "The tests fail: nothing was published."
 
 "$root/Scripts/build-dmg.sh"

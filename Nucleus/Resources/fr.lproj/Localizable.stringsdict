@@ -50,6 +50,70 @@
             <string>%lld derniers messages au plus. Les mots de passe et les jetons reconnus sont masqués.</string>
         </dict>
     </dict>
+    <key>%lld fichiers</key>
+    <dict>
+        <key>NSStringLocalizedFormatKey</key>
+        <string>%#@count@</string>
+        <key>count</key>
+        <dict>
+            <key>NSStringFormatSpecTypeKey</key>
+            <string>NSStringPluralRuleType</string>
+            <key>NSStringFormatValueTypeKey</key>
+            <string>lld</string>
+            <key>one</key>
+            <string>%lld fichier</string>
+            <key>other</key>
+            <string>%lld fichiers</string>
+        </dict>
+    </dict>
+    <key>%lld fichiers extraits dans %@</key>
+    <dict>
+        <key>NSStringLocalizedFormatKey</key>
+        <string>%1$#@count@ %2$@</string>
+        <key>count</key>
+        <dict>
+            <key>NSStringFormatSpecTypeKey</key>
+            <string>NSStringPluralRuleType</string>
+            <key>NSStringFormatValueTypeKey</key>
+            <string>lld</string>
+            <key>one</key>
+            <string>%lld fichier extrait dans</string>
+            <key>other</key>
+            <string>%lld fichiers extraits dans</string>
+        </dict>
+    </dict>
+    <key>%lld fichiers, %@ une fois extraits</key>
+    <dict>
+        <key>NSStringLocalizedFormatKey</key>
+        <string>%1$#@count@, %2$@ une fois extraits</string>
+        <key>count</key>
+        <dict>
+            <key>NSStringFormatSpecTypeKey</key>
+            <string>NSStringPluralRuleType</string>
+            <key>NSStringFormatValueTypeKey</key>
+            <string>lld</string>
+            <key>one</key>
+            <string>%lld fichier</string>
+            <key>other</key>
+            <string>%lld fichiers</string>
+        </dict>
+    </dict>
+    <key>%lld fichiers, %@ une fois extraits, %@ dans l'archive</key>
+    <dict>
+        <key>NSStringLocalizedFormatKey</key>
+        <string>%1$#@count@, %2$@ une fois extraits, %3$@ dans l'archive</string>
+        <key>count</key>
+        <dict>
+            <key>NSStringFormatSpecTypeKey</key>
+            <string>NSStringPluralRuleType</string>
+            <key>NSStringFormatValueTypeKey</key>
+            <string>lld</string>
+            <key>one</key>
+            <string>%lld fichier</string>
+            <key>other</key>
+            <string>%lld fichiers</string>
+        </dict>
+    </dict>
     <key>%lld masqués, conservés</key>
     <dict>
         <key>NSStringLocalizedFormatKey</key>
@@ -80,6 +144,22 @@
             <string>%lld nouveau point à examiner</string>
             <key>other</key>
             <string>%lld nouveaux points à examiner</string>
+        </dict>
+    </dict>
+    <key>%lld parties</key>
+    <dict>
+        <key>NSStringLocalizedFormatKey</key>
+        <string>%#@count@</string>
+        <key>count</key>
+        <dict>
+            <key>NSStringFormatSpecTypeKey</key>
+            <string>NSStringPluralRuleType</string>
+            <key>NSStringFormatValueTypeKey</key>
+            <string>lld</string>
+            <key>one</key>
+            <string>%lld partie</string>
+            <key>other</key>
+            <string>%lld parties</string>
         </dict>
     </dict>
     <key>%lld points ignorés</key>
@@ -496,6 +576,22 @@
             <string>%lld élément supprimé.</string>
             <key>other</key>
             <string>%lld éléments supprimés.</string>
+        </dict>
+    </dict>
+    <key>%lld éléments à compresser</key>
+    <dict>
+        <key>NSStringLocalizedFormatKey</key>
+        <string>%#@count@</string>
+        <key>count</key>
+        <dict>
+            <key>NSStringFormatSpecTypeKey</key>
+            <string>NSStringPluralRuleType</string>
+            <key>NSStringFormatValueTypeKey</key>
+            <string>lld</string>
+            <key>one</key>
+            <string>%lld élément à compresser</string>
+            <key>other</key>
+            <string>%lld éléments à compresser</string>
         </dict>
     </dict>
     <key>Attention : %lld éléments à vérifier dans votre sélection.</key>

@@ -130,6 +130,12 @@ private final class AppDelegate: NSObject, NSApplicationDelegate {
         if state.updates.recordLaunch() { state.openReleaseNotes() }
         state.startUpdates()
         NSApplication.shared.servicesProvider = services
+        NSUpdateDynamicServices()
+    }
+
+    func application(_ application: NSApplication, open urls: [URL]) {
+        let files = urls.filter(\.isFileURL)
+        if !files.isEmpty { Task { await state.openArchives(files) } }
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
@@ -147,7 +153,7 @@ private final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
-        guard state.isBusy else { return .terminateNow }
+        guard state.hasUnfinishedWork else { return .terminateNow }
         let alert = NSAlert()
         alert.messageText = String(localized: "Une opération est en cours")
         alert.informativeText = String(localized: "Quitter maintenant peut la laisser inachevée.")

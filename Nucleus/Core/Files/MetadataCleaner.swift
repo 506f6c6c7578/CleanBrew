@@ -81,10 +81,7 @@ package struct MetadataCleaner: Sendable {
 
     package func plannedCopy(of url: URL) -> URL {
         let name = String(localized: "\(url.deletingPathExtension().lastPathComponent) sans métadonnées")
-        let folder = url.deletingLastPathComponent()
-        let candidates = [name] + (2 ... 999).map { "\(name) \($0)" }
-        let file = candidates.first { !FileInspector.exists(folder.appending(path: $0).path + "." + url.pathExtension) } ?? UUID().uuidString
-        return folder.appending(path: file + "." + url.pathExtension)
+        return FileInspector.availableURL(named: name, suffix: "." + url.pathExtension, in: url.deletingLastPathComponent())
     }
 
     package func makeCleanCopy(of url: URL) throws -> URL {

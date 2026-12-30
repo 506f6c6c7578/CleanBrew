@@ -19,9 +19,9 @@ package enum CommandLineCommand: String, CaseIterable, Identifiable, Sendable {
     }
 
     case status, check, apps, scan, orphans, rosetta, projects, models, launch, processes, crashes, ports, battery, disk
-    case env, keys, repos, containers, dns, protection, trust, report, brew, log, help
+    case env, keys, repos, containers, dns, protection, trust, archive, report, brew, log, help
     case clean, uninstall, duplicates
-    case stop, hosts, sanitize
+    case stop, hosts, sanitize, extract, compress
 
     package static let program = "nucleus"
 
@@ -30,6 +30,7 @@ package enum CommandLineCommand: String, CaseIterable, Identifiable, Sendable {
     package var options: [CommandLineOption] {
         switch self {
         case .report, .help: []
+        case .compress: CommandLineOption.Scope.action.options + CommandLineOption.Scope.archive.options
         default: CommandLineOption.Scope(purpose).options
         }
     }
@@ -37,9 +38,9 @@ package enum CommandLineCommand: String, CaseIterable, Identifiable, Sendable {
     package var purpose: Purpose {
         switch self {
         case .clean, .uninstall, .duplicates: .cleaning
-        case .stop, .hosts, .sanitize: .action
+        case .stop, .hosts, .sanitize, .extract, .compress: .action
         case .status, .check, .apps, .scan, .orphans, .rosetta, .projects, .models, .launch, .processes, .crashes, .ports, .battery, .disk,
-             .env, .keys, .repos, .containers, .dns, .protection, .trust, .report, .brew, .log, .help: .analysis
+             .env, .keys, .repos, .containers, .dns, .protection, .trust, .archive, .report, .brew, .log, .help: .analysis
         }
     }
 
@@ -55,6 +56,9 @@ package enum CommandLineCommand: String, CaseIterable, Identifiable, Sendable {
         case .stop: "\(rawValue) <PID>"
         case .hosts: "\(rawValue) [enable|disable <\(String(localized: "nom"))>]"
         case .sanitize: "\(rawValue) <\(String(localized: "fichier"))>..."
+        case .archive: "\(rawValue) <\(String(localized: "archive"))>"
+        case .extract: "\(rawValue) <\(String(localized: "archive"))>..."
+        case .compress: "\(rawValue) <\(String(localized: "archive"))> <\(String(localized: "fichier"))>..."
         case .status, .check, .apps, .orphans, .rosetta, .projects, .models, .processes, .crashes, .ports, .battery, .env, .keys, .repos,
              .protection, .report, .brew, .help, .clean: rawValue
         }
@@ -93,6 +97,9 @@ package enum CommandLineCommand: String, CaseIterable, Identifiable, Sendable {
         case .stop: "Arrête un processus"
         case .hosts: "Affiche le fichier hosts, active ou désactive un nom ou un profil"
         case .sanitize: "Crée des copies sans métadonnées personnelles"
+        case .archive: "Liste le contenu d'une archive et ce qui mérite votre attention"
+        case .extract: "Extrait des archives dans le dossier courant, sans rien remplacer"
+        case .compress: "Crée une archive au format indiqué par son nom : zip, 7z, tar, tar.gz, tar.bz2 ou tar.xz"
         }
     }
 }
@@ -101,6 +108,7 @@ package enum CommandLineOption: String, CaseIterable, Identifiable, Sendable {
     package enum Scope: String, CaseIterable, Identifiable, Sendable {
         case analysis
         case action
+        case archive
 
         init(_ purpose: CommandLineCommand.Purpose) {
             self = purpose == .analysis ? .analysis : .action
@@ -112,6 +120,7 @@ package enum CommandLineOption: String, CaseIterable, Identifiable, Sendable {
             switch self {
             case .analysis: "Option des commandes qui analysent"
             case .action: "Options des commandes qui nettoient ou agissent"
+            case .archive: "Option de la commande compress"
             }
         }
 
@@ -119,6 +128,7 @@ package enum CommandLineOption: String, CaseIterable, Identifiable, Sendable {
             switch self {
             case .analysis: [.json]
             case .action: [.simulation, .confirmation]
+            case .archive: [.password]
             }
         }
     }
@@ -126,6 +136,7 @@ package enum CommandLineOption: String, CaseIterable, Identifiable, Sendable {
     case json = "--json"
     case simulation = "--dry-run"
     case confirmation = "--yes"
+    case password = "--password"
 
     package static let note: LocalizedStringResource = "Les exclusions, les points ignorés et le mode simulation de l'application s'appliquent aussi dans le terminal."
 
@@ -136,6 +147,7 @@ package enum CommandLineOption: String, CaseIterable, Identifiable, Sendable {
         case .json: "Donne le résultat en JSON, pour un script"
         case .simulation: "Montre ce qui serait fait, sans rien modifier"
         case .confirmation: "Ne demande pas de confirmation"
+        case .password: "Demande un mot de passe et chiffre l'archive, en zip ou en 7z"
         }
     }
 }

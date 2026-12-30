@@ -17,6 +17,7 @@ package enum LogCategory: String, CaseIterable, Codable, Identifiable, Sendable 
     case backups
     case spotlight
     case metadata
+    case archives
     case commandLine
     case error
 
@@ -117,6 +118,7 @@ extension LogCategory {
         case .backups: "Exclusions Time Machine"
         case .spotlight: "Spotlight"
         case .metadata: "Métadonnées"
+        case .archives: "Archives"
         case .commandLine: "Commande du terminal"
         case .error: "Erreur"
         }

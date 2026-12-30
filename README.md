@@ -57,6 +57,7 @@ does not change anything. You can ignore a finding: it comes back if it gets wor
 | **Disk Space** | Shows how your disk is used and what can be recreated. Cleans the caches of applications, Xcode, npm, pnpm, pip, Cargo, Go or Gradle, those of Docker and Podman, and your project dependencies. Also finds large files, Node and Python versions installed by nvm and pyenv, Hugging Face, LM Studio and Ollama AI models, and Xcode simulators. Then compares the estimate with the space really freed, and can keep a daily reading of the available space |
 | **Disk Map** | Draws what takes up space in a folder or on the whole disk. Click a folder to open it |
 | **Duplicates** | Finds identical files, whatever their names, and always keeps one copy |
+| **Archives** | Opens, browses, checks and extracts ZIP, 7z, RAR, tar and many other archives, without ever replacing a file. Creates ZIP, 7z and tar archives, with a password or in several parts |
 | **Backups** | Deletes Time Machine snapshots, excludes from your backups the folders that can be recreated and shows the space taken by iPhone and iPad backups |
 
 <div align="center">
@@ -73,6 +74,15 @@ does not change anything. You can ignore a finding: it comes back if it gets wor
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/en/storage-dark.png">
   <img src="docs/images/en/storage-light.png" width="860" alt="Disk space: how the disk is used and what can be recreated">
+</picture>
+
+</div>
+
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/en/archives-dark.png">
+  <img src="docs/images/en/archives-light.png" width="860" alt="Archives: the contents of a ZIP file, with a warning about the program it contains">
 </picture>
 
 </div>
@@ -157,7 +167,8 @@ you delete an application in Finder. It can also repeat the Overview every day o
 or remind you, once a week at most, of inactive projects whose dependencies take up space. It never deletes anything by itself.
 
 In Finder, a right click on an application offers to uninstall it with Nucleus, and on a photo, a video, a PDF or a text file, to
-remove its metadata.
+remove its metadata. On any file, it offers to compress it, and on an archive, to extract it. A button in the Finder toolbar, to turn
+on in the settings, brings the actions for the selected files together.
 
 Nucleus is available in English and French, and follows the language and the theme of your Mac. In the settings, you can choose
 others, hide the sections you do not use and decide whether Nucleus opens minimized when the Mac starts.
@@ -177,6 +188,9 @@ nucleus dns example.com
 nucleus clean --dry-run
 nucleus uninstall "Application name"
 nucleus duplicates ~/Downloads --dry-run
+nucleus archive photos.zip
+nucleus extract photos.zip
+nucleus compress photos.7z Photos --password
 nucleus hosts
 nucleus log
 ```
@@ -256,6 +270,9 @@ Nucleus deletes files: caution comes before completeness.
 - Containers and their messages are read, never changed. Recognized passwords and tokens are hidden in them.
 - Git repositories are read without contacting any server. A repository that runs its own commands is not scanned.
 - Excluding a folder from backups only adds a mark that Time Machine can read. You can remove it in the same place.
+- An archive is read by an isolated tool, without network access, that only writes in a temporary folder. Links that lead outside are
+  not extracted, nothing is replaced, and Nucleus stops before filling the disk. The files keep the quarantine mark of the archive.
+- Passwords of archives stay in memory until the archive is closed. They are neither saved nor written to the log.
 - Metadata is removed from a copy: the original stays intact. Programs, archives and installers are refused, so that this tool
   cannot be used to bypass the checks of macOS. The copy of a PDF is read again before it is kept. A PDF that is signed,
   encrypted or whose structure is not recognized is refused.
@@ -301,5 +318,6 @@ Ideas, bug reports and contributions are welcome in the
 
 ## License
 
-Nucleus is distributed under the [MIT license](LICENSE). Updates use [Sparkle](https://sparkle-project.org), whose license is
-included in the application. Nucleus is not affiliated with Homebrew, Docker, Podman or Apple.
+Nucleus is distributed under the [MIT license](LICENSE). Updates use [Sparkle](https://sparkle-project.org) and
+archives [7-Zip](https://www.7-zip.org), under the LGPL with a restriction on the RAR code. Their licenses are included in the
+application. Nucleus is not affiliated with Homebrew, Docker, Podman or Apple.

@@ -5,12 +5,16 @@ package struct Command: Hashable, Sendable {
     package let arguments: [String]
     package let environment: [String: String]
     package let timeout: Duration?
+    package let input: Data?
 
-    package init(executable: URL, arguments: [String], environment: [String: String] = [:], timeout: Duration? = nil) {
+    package init(
+        executable: URL, arguments: [String], environment: [String: String] = [:], timeout: Duration? = nil, input: Data? = nil
+    ) {
         self.executable = executable
         self.arguments = arguments
         self.environment = environment
         self.timeout = timeout
+        self.input = input
     }
 }
 
@@ -122,12 +126,13 @@ package struct ProcessRunner: CommandRunning {
             let process = Process()
             let output = Pipe()
             let error = Pipe()
+            let input = command.input.map { _ in Pipe() }
             let completion = DispatchGroup()
 
             process.executableURL = command.executable
             process.arguments = command.arguments
             process.environment = command.environment
-            process.standardInput = FileHandle.nullDevice
+            process.standardInput = input ?? FileHandle.nullDevice
             process.standardOutput = output
             process.standardError = error
             process.terminationHandler = { _ in completion.leave() }
@@ -141,6 +146,7 @@ package struct ProcessRunner: CommandRunning {
                 return
             }
 
+            if let input, let data = command.input { Self.send(data, to: input.fileHandleForWriting) }
             Self.forward(output.fileHandleForReading, in: completion) { continuation.yield(.output($0)) }
             Self.forward(error.fileHandleForReading, in: completion) { continuation.yield(.error($0)) }
 
@@ -158,6 +164,14 @@ package struct ProcessRunner: CommandRunning {
                     continuation.finish(throwing: CommandError.timedOut(command.executable.lastPathComponent))
                 }
             }
+        }
+    }
+
+    private static func send(_ data: Data, to handle: FileHandle) {
+        _ = fcntl(handle.fileDescriptor, F_SETNOSIGPIPE, 1)
+        queue.async {
+            try? handle.write(contentsOf: data)
+            try? handle.close()
         }
     }
 

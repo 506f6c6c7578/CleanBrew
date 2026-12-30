@@ -32,6 +32,7 @@ extension View {
             .environment(state.settings)
             .environment(state.overview)
             .environment(state.metadata)
+            .environment(state.archives)
             .environment(models.orphans)
             .environment(models.caches)
             .environment(models.developerCaches)

@@ -44,6 +44,18 @@ import TestSupport
         expectDistinctNames(controls(on: .section(.overview)), containing: ["Points ignorés", findings[1].title])
     }
 
+    @Test func archiveRowsHaveNames() async throws {
+        let runner = RecordingRunner { _ in CommandResult(output: Data("Path = a.txt\nSize = 1\n\nPath = b.txt\nSize = 2\n".utf8)) }
+        let model = ArchivesModel(service: ArchiveService(sevenZip: URL(filePath: "/bin/ls"), runner: runner))
+        let archive = try fixture.sandbox.makeFile(fixture.sandbox.layout.home.appending(path: "a.zip"))
+        await model.open([archive], fixture.state)
+        let controls = AccessibleElement.all(in: ArchivesView().environment(model).environment(fixture.state, models)).filter(\.isControl)
+        #expect(controls.allSatisfy { !$0.name.isEmpty }, "\(controls)")
+        for name in ["Vérifier", "Fermer l'archive", "Tout extraire"] { #expect(controls.contains { $0.name == name }, "\(controls.map(\.name))") }
+        let sheet = AccessibleElement.all(in: ArchiveCreationView(draft: .init(sources: [archive])).environment(model).environment(fixture.state, models))
+        #expect(sheet.filter(\.isControl).allSatisfy { !$0.name.isEmpty }, "\(sheet.filter(\.isControl))")
+    }
+
     @Test func containersCanBeToldApart() async {
         let containers = ["base", "cache"].map { Container(id: $0, name: $0, image: "", state: .running, status: "", ports: "") }
         await models.containers.scan(fixture.state) { _ in [ContainerInventory(engine: .docker, containers: containers)] }

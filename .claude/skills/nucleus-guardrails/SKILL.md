@@ -19,6 +19,7 @@ description: Garde-fous de securite, architecture Swift 6, Design System Pollux 
 - **Audit TCC, signatures et quarantaine** : reste en lecture seule sur les etats TCC, `codesign -dv --verbose=4` et `xattr`. Ne retire jamais `com.apple.quarantine` sans demande explicite et confirmee de l'utilisateur.
 - **Doublons** : garde toujours un exemplaire verrouille et verifie qu'il est intact juste avant de supprimer les copies (`DuplicateFinder.refused`).
 - **Modeles d'IA** : seuls les modeles entiers de Hugging Face et LM Studio vont dans la Corbeille. Ceux d'Ollama restent verrouilles (fichiers partages), avec la commande `ollama rm` a copier.
+- **Archives** : passe uniquement par `ArchiveService` : outil isolé par `sandbox-exec`, dossier temporaire, aucun fichier remplace, liens exterieurs retires, quarantaine copiee, archive creee relue. Le mot de passe passe par l'entree standard, jamais par les arguments ni le journal.
 - **Conteneurs** : lecture seule (`ps` et `logs`) avec l'identifiant hexadecimal, sortie limitee et secrets masques. Jamais demarres, arretes ni supprimes.
 - **Diagnostic DNS** : domaine valide par `DNSDiagnostic.domain`, envoye a la demande et seulement aux serveurs du Mac.
 - **Points ignores** : `ReviewMemory` est la seule source (Bilan, Protection du Mac, barre des menus, CLI). Un point ignore ne devient jamais sur et revient s'il s'aggrave.

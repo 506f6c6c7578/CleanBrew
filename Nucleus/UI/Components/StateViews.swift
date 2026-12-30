@@ -5,6 +5,7 @@ struct Activity {
     let title: LocalizedStringResource
     var detail: String?
     var progress: WorkProgress?
+    var cancel: (() -> Void)?
 }
 
 extension View {
@@ -47,6 +48,7 @@ private struct LoadingCard: View {
             }
             .multilineTextAlignment(.center)
             if let progress = activity.progress { WorkProgressView(progress: progress).frame(width: 260) }
+            if let cancel = activity.cancel { Button("Interrompre", action: cancel) }
         }
         .frame(minWidth: 190, maxWidth: 300)
         .fixedSize(horizontal: true, vertical: false)
@@ -56,7 +58,7 @@ private struct LoadingCard: View {
         .overlay { RoundedRectangle(cornerRadius: 18).strokeBorder(.separator) }
         .shadow(color: .black.opacity(0.18), radius: 24, y: 8)
         .padding(20)
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: activity.cancel == nil ? .combine : .contain)
     }
 }
 

@@ -9,6 +9,7 @@ enum AppSection: String, CaseIterable, Identifiable {
     case storage
     case diskMap
     case duplicates
+    case archives
     case backups
     case launchItems
     case processes
@@ -48,6 +49,7 @@ enum AppSection: String, CaseIterable, Identifiable {
         case .storage: "Espace disque"
         case .diskMap: "Carte du disque"
         case .duplicates: "Doublons"
+        case .archives: "Archives"
         case .backups: "Sauvegardes"
         case .launchItems: "Éléments de démarrage"
         case .processes: "Processus actifs"
@@ -87,6 +89,7 @@ enum AppSection: String, CaseIterable, Identifiable {
         case .storage: "internaldrive"
         case .diskMap: "square.grid.3x3.square"
         case .duplicates: "square.on.square"
+        case .archives: "doc.zipper"
         case .backups: "clock.arrow.2.circlepath"
         case .launchItems: "power"
         case .processes: "cpu"
@@ -126,6 +129,7 @@ enum AppSection: String, CaseIterable, Identifiable {
         case .storage: "Libère de la place : caches, projets, Docker, Podman, gros fichiers, versions de Node et Python, modèles d'IA et simulateurs."
         case .diskMap: "Dessine ce qui prend de la place dans un dossier ou sur tout le disque."
         case .duplicates: "Retrouve les fichiers identiques et garde toujours un exemplaire."
+        case .archives: "Ouvre, vérifie et extrait les archives ZIP, 7z, RAR, tar et bien d'autres, et en crée, avec mot de passe ou en plusieurs parties."
         case .backups: "Supprime les instantanés Time Machine, choisit les dossiers à ne plus sauvegarder et montre les sauvegardes d'iPhone et d'iPad."
         case .launchItems: "Montre ce qui se lance en arrière-plan et permet de le désactiver."
         case .processes: "Montre ce qui sollicite le processeur, la mémoire et le disque, et permet d'arrêter un programme."
@@ -186,7 +190,7 @@ enum AppSectionGroup: String, CaseIterable, Identifiable {
     var sections: [AppSection] {
         switch self {
         case .applications: [.uninstaller, .orphans, .compatibility, .associations]
-        case .storage: [.storage, .diskMap, .duplicates, .backups]
+        case .storage: [.storage, .diskMap, .duplicates, .archives, .backups]
         case .system: [.launchItems, .processes, .crashes, .network, .battery, .extensions, .spotlight, .keyboardCleaning]
         case .homebrew: [.packages, .dependencies, .services, .profiles]
         case .developer: [.repositories, .containers, .environment, .hosts, .keys]

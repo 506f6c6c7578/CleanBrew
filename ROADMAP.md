@@ -64,6 +64,8 @@ A feature that adds complexity, permissions or risk without solving a concrete p
 - [ ] Filter by category, size and location in every list. Lists with checkboxes have a search and filters by category and size. The
       other lists only have a search, and there is no filter by location.
 - [x] Compare the estimated space with the space really freed after a cleanup.
+- [x] Open, check, extract and create archives, with an isolated tool: [Decision 4](docs/DECISIONS/0004-bundle-7-zip.md).
+- [ ] Edit an existing archive, by adding or removing files.
 - [ ] Measure the processor, memory and disk cost of each scan on large disks.
 - [ ] Test very large folders and special files.
 

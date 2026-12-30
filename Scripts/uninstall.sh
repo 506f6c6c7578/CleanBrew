@@ -14,6 +14,7 @@ for identifier in "${identifiers[@]}"; do
         "$library/Caches/$identifier"
         "$library/HTTPStorages/$identifier"
         "$library/Saved Application State/$identifier.savedState"
+        "$library/Containers/$identifier.finder"
     )
 done
 

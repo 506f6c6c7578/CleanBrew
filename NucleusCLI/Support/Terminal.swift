@@ -5,6 +5,7 @@ enum Terminal {
     private static let clearedLine = "\r\u{1B}[K"
     private static let refreshInterval = Duration.milliseconds(100)
     private static let barLength = 24
+    private static let maximumPasswordLength = 1024
 
     static var isInteractive: Bool { isatty(STDIN_FILENO) == 1 }
 
@@ -24,6 +25,15 @@ enum Terminal {
         print(question + " " + String(localized: "[o/N]") + " ", terminator: "")
         fflush(stdout)
         return ["o", "oui", "y", "yes"].contains(readLine()?.trimmingCharacters(in: .whitespaces).lowercased() ?? "")
+    }
+
+    static func password(_ question: String) -> String? {
+        guard isInteractive else { return nil }
+        var buffer = [CChar](repeating: 0, count: maximumPasswordLength)
+        defer { buffer.withUnsafeMutableBytes { _ = memset_s($0.baseAddress, $0.count, 0, $0.count) } }
+        guard readpassphrase(question + " ", &buffer, buffer.count, RPP_REQUIRE_TTY) != nil else { return nil }
+        let password = buffer.withUnsafeBufferPointer { $0.baseAddress.map { String(cString: $0) } }
+        return password.flatMap { $0.isEmpty ? nil : $0 }
     }
 
     static func tracking<Output>(_ progress: WorkProgress..., operation: () async throws -> Output) async rethrows -> Output {

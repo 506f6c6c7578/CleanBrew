@@ -108,6 +108,12 @@ package enum FileInspector {
         return total
     }
 
+    package static func availableURL(named name: String, suffix: String = "", in folder: URL) -> URL {
+        let candidates = [name] + (2 ... 999).map { "\(name) \($0)" }
+        let available = candidates.first { !exists(folder.appending(path: $0 + suffix).path) } ?? UUID().uuidString
+        return folder.appending(path: available + suffix)
+    }
+
     package static func isPath(_ path: String, inside directory: String) -> Bool {
         path.lowercased().hasPrefix(directory.lowercased() + "/")
     }

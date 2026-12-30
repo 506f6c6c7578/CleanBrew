@@ -7,6 +7,7 @@ let package = Package(
     products: [
         .executable(name: "Nucleus", targets: ["Nucleus"]),
         .executable(name: "nucleus-cli", targets: ["NucleusCLI"]),
+        .executable(name: "NucleusFinder", targets: ["NucleusFinder"]),
     ],
     dependencies: [
         .package(url: "https://github.com/sparkle-project/Sparkle", exact: "2.11.1"),
@@ -21,6 +22,13 @@ let package = Package(
             sources: ["App", "UI"]
         ),
         .executableTarget(name: "NucleusCLI", dependencies: ["NucleusCore"], path: "NucleusCLI"),
+        .executableTarget(
+            name: "NucleusFinder",
+            dependencies: ["NucleusCore"],
+            path: "NucleusFinder",
+            exclude: ["Resources"],
+            linkerSettings: [.linkedFramework("FinderSync")]
+        ),
         .target(name: "TestSupport", dependencies: ["NucleusCore"], path: "Tests/TestSupport"),
         .testTarget(name: "NucleusCoreTests", dependencies: ["NucleusCore", "TestSupport"], path: "Tests/NucleusCoreTests"),
         .testTarget(name: "NucleusTests", dependencies: ["Nucleus", "NucleusCore", "TestSupport"], path: "Tests/NucleusTests"),

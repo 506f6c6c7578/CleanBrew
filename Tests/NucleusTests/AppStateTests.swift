@@ -147,7 +147,9 @@ import TestSupport
         let data = try Data(contentsOf: root.appending(path: "Nucleus/Resources/Info.plist"))
         let information = try #require(try PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any])
         let services = try #require(information["NSServices"] as? [[String: Any]])
-        #expect(services.count == 2)
+        #expect(services.count == 4)
+        let names = services.compactMap { ($0["NSMenuItem"] as? [String: String])?["default"] }
+        #expect(FinderService.allCases.allSatisfy { names.contains($0.rawValue) })
         for message in services.compactMap({ $0["NSMessage"] as? String }) {
             #expect(provider.responds(to: NSSelectorFromString("\(message):userData:error:")))
         }
