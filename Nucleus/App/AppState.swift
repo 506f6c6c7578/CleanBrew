@@ -50,6 +50,7 @@ final class AppState {
     private(set) var backgroundWork: [BackgroundWork] = []
     private(set) var history = NavigationHistory()
     private(set) var inventory = BrewInventory.empty
+    private(set) var lastHomebrewUpdate: Date?
     private(set) var catalog = AppCatalog.empty
     private(set) var applications: [InstalledApp] = []
     private(set) var removedApplications: [InstalledApp] = []
@@ -76,7 +77,9 @@ final class AppState {
     @ObservationIgnored private let permissions: PermissionManager
     @ObservationIgnored private let notifier = RemovalNotifier()
     @ObservationIgnored private let projectReminder = PeriodicTask(name: "projects", interval: ProjectReminder.checkInterval)
-    @ObservationIgnored private let scheduledReview = PeriodicTask(name: "review", interval: ReviewSchedule.checkInterval)
+    @ObservationIgnored private let scheduledReview = PeriodicTask(name: "review", interval: CheckSchedule.checkInterval)
+    @ObservationIgnored private let packageCheck = PeriodicTask(name: "packages", interval: CheckSchedule.checkInterval)
+    @ObservationIgnored private var lastFailedPackageCheck: Date?
     @ObservationIgnored private var watchers: [ApplicationWatcher] = []
     @ObservationIgnored private var launchTracker: LaunchItemTracker
     @ObservationIgnored private var sizeTask: Task<Void, Never>?
@@ -119,6 +122,7 @@ final class AppState {
     var hasUnfinishedWork: Bool { isBusy || archives.isWorking }
     var storageTabs: [StorageTab] { StorageTab.allCases.filter { $0 != .simulators || simulators != nil } }
     var isBrewInstalled: Bool { brew.executable != nil }
+    var isPackageListStale: Bool { PeriodicTask.isDue(since: lastHomebrewUpdate, every: CheckSchedule.staleAge) }
 
     var findings: (new: [ReviewFinding], known: [ReviewFinding]) {
         settings.ignoredFindings.split((overview.value?.findings ?? []).filter { settings.isVisible($0.subject.page.section) })
@@ -262,8 +266,12 @@ final class AppState {
         watchers = []
         projectReminder.stop()
         scheduledReview.stop()
+        packageCheck.stop()
         guard settings.watchesRemovals else { return }
         if settings.reviewSchedule != .never { scheduledReview.start { [weak self] in await self?.reviewOnSchedule() } }
+        if settings.packageSchedule != .never, isBrewInstalled {
+            packageCheck.start { [weak self] in await self?.checkPackagesOnSchedule() }
+        }
         if settings.remindsProjects { projectReminder.start { [weak self] in await self?.remindInactiveProjects() } }
         Task { await notifier.requestAuthorization() }
         let folders = FileSystemLayout.system.applicationDirectories
@@ -573,12 +581,14 @@ final class AppState {
         alert = AlertContent(title: title, reason: error.localizedDescription)
     }
 
+    @discardableResult
     private func startCommand(
-        _ name: String, _ category: LogCategory, _ subject: String, isSimulation: Bool,
+        _ name: String, _ category: LogCategory, _ subject: String, isSimulation: Bool, scheduledOn scheduledPage: AppPage? = nil,
         _ operation: @escaping @MainActor (@escaping @Sendable (String) async -> Void) async throws -> Void
-    ) {
-        let work = BackgroundWork(page: page, command: name)
-        console.start { [console, log] in
+    ) -> Task<Bool, Never>? {
+        let work = BackgroundWork(page: scheduledPage ?? page, command: name)
+        let isScheduled = scheduledPage != nil
+        return console.start(inBackground: isScheduled) { [console, log] in
             self.begin(work)
             do {
                 try await log.record(category, subject, isSimulation: isSimulation) { log in
@@ -587,7 +597,7 @@ final class AppState {
                         await console.append(line)
                     }
                 }
-                self.end(work, with: Toast(message: String(localized: "\(name) : commande terminée")))
+                self.end(work, with: isScheduled ? nil : Toast(message: String(localized: "\(name) : commande terminée")))
             } catch {
                 self.end(work, with: error is CancellationError ? nil : Toast(message: error.localizedDescription, isProblem: true))
                 throw error
@@ -642,6 +652,7 @@ final class AppState {
         updatePermissions()
         if isBrewInstalled {
             do { inventory = try await brew.inventory() } catch { report(error, title: "Inventaire Homebrew indisponible") }
+            lastHomebrewUpdate = await brew.lastUpdate()
         }
         catalog = await discovery.catalog(brew: inventory)
         let knownSizes = Dictionary(applications.map { ($0.id, $0) }) { first, _ in first }
@@ -694,6 +705,25 @@ final class AppState {
         if !findings.isEmpty { notifier.notifyFindings(findings) }
     }
 
+    func checkPackagesOnSchedule(now: Date = .now) async {
+        guard let period = settings.packageSchedule.period, isBrewInstalled, !settings.isDryRun, !isBusy,
+              PeriodicTask.isDue(since: settings.lastPackageCheck, every: period, now: now),
+              PeriodicTask.isDue(since: lastFailedPackageCheck, every: CheckSchedule.retryInterval, now: now) else { return }
+        let command = startCommand(
+            "Homebrew", .homebrew, String(localized: "Recherche planifiée"), isSimulation: false, scheduledOn: .packages(.updates)
+        ) { [brew] onLine in try await brew.perform(.update, onLine: onLine) }
+        guard let command else { return }
+        if await command.value {
+            settings.lastPackageCheck = now
+            lastFailedPackageCheck = nil
+        } else {
+            lastFailedPackageCheck = now
+        }
+        await refreshAfterChange()
+        let names = settings.announce(ReviewService.packageFindings(inventory)).flatMap(\.items).map(\.name)
+        if !names.isEmpty { notifier.notifyPackageUpdates(names) }
+    }
+
     static func unseen(_ findings: [ReviewFinding], since seen: ReviewMemory?) -> [ReviewFinding] {
         guard let seen else { return [] }
         return seen.split(findings).new.filter { $0.severity <= .attention }
@@ -726,6 +756,8 @@ final class AppState {
             show(.projects)
         case .review:
             section = .overview
+        case .packages:
+            show(.packages(.updates))
         case .general:
             break
         }

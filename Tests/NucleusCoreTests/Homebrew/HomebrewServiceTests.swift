@@ -95,6 +95,20 @@ import TestSupport
         await #expect(throws: HomebrewError.self) { try await service(runner).perform(.cleanup) { _ in } }
     }
 
+    @Test func readsTheDateOfTheLastUpdate() async throws {
+        let sandbox = try Sandbox()
+        let cache = sandbox.library("Caches/Homebrew")
+        let service = HomebrewService(executable: Self.brew, runner: RecordingRunner(), cache: cache)
+        #expect(await service.lastUpdate() == nil)
+        let files = ["api/formula.jws.json": 100.0, "api/internal/packages.arm64_test.jws.json": 200, "api/cask_names.txt": 300]
+        for (path, date) in files {
+            let file = try sandbox.makeFile(cache.appending(path: path))
+            try FileManager.default.setAttributes([.modificationDate: Date(timeIntervalSinceReferenceDate: date)], ofItemAtPath: file.path)
+        }
+        #expect(await service.lastUpdate() == Date(timeIntervalSinceReferenceDate: 200))
+        #expect(await HomebrewService(executable: nil, runner: RecordingRunner(), cache: cache).lastUpdate() == nil)
+    }
+
     @Test func reportsMissingInstallation() async {
         let service = HomebrewService(executable: nil, runner: RecordingRunner())
         await #expect(throws: HomebrewError.notInstalled) { try await service.inventory() }

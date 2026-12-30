@@ -34,7 +34,8 @@ Only the latest version receives fixes.
 - Extracting or creating an archive never replaces a file. The tool that reads it is isolated and has no network access.
 - No administrator right is kept in the background. macOS asks for the password for each action that needs it.
 - No telemetry and no account. Nucleus contacts GitHub to look for updates and, if you turn on domain names or run a test in
-  **Network**, your DNS servers. Homebrew, Docker and Podman use their own connections when you run them.
+  **Network**, your DNS servers. Homebrew, Docker and Podman use their own connections when you run them. If you turn on the
+  scheduled check, Homebrew also looks for new versions every day or every week, without updating any package.
 
 ## What Nucleus does not do
 

@@ -113,7 +113,7 @@ does not change anything. You can ignore a finding: it comes back if it gets wor
 
 | Section | What it does |
 | --- | --- |
-| **Packages and Casks** | Installs, updates and uninstalls, without the command line |
+| **Packages and Casks** | Installs, updates and uninstalls, without the command line. Can look for new versions every day or every week |
 | **Dependencies** | Shows why a package is installed and what needs it |
 | **Services and Taps** | Starts and stops services, adds and removes third-party taps |
 | **Profiles** | Exports and imports a `Brewfile` to get your software back on another Mac |
@@ -164,7 +164,8 @@ far it has got. If it finishes while you are on another page, a notification tak
 
 The menu bar shows the available space, the processor, the memory and the findings to review. Nucleus offers a cleanup there when
 you delete an application in Finder. It can also repeat the Overview every day or every week and only notify you of a new finding,
-or remind you, once a week at most, of inactive projects whose dependencies take up space. It never deletes anything by itself.
+or remind you, once a week at most, of inactive projects whose dependencies take up space. If you turn it on, it also looks for
+Homebrew updates and tells you which packages are concerned, without installing any. It never deletes anything by itself.
 
 In Finder, a right click on an application offers to uninstall it with Nucleus, and on a photo, a video, a PDF or a text file, to
 remove its metadata. On any file, it offers to compress it, and on an archive, to extract it. A button in the Finder toolbar, to turn
@@ -223,7 +224,7 @@ They are all optional.
 | Full Disk Access | Clean application containers, read the permissions you have granted and iPhone and iPad backups |
 | Accessibility | Block the keyboard, trackpad and mouse during **Keyboard Cleaning** |
 | Automation | Let Homebrew quit an application while uninstalling it |
-| Notifications | Report an application deleted from Finder, a new finding of the Overview, inactive projects or a Nucleus update |
+| Notifications | Report an application deleted from Finder, a new finding of the Overview, inactive projects, Homebrew packages to update or a Nucleus update |
 | Desktop, Documents, Downloads | Look for large files, duplicates, Git repositories and your project dependencies there |
 
 The administrator password is only requested for the actions that need it, such as rebuilding the Spotlight index, changing
@@ -290,7 +291,8 @@ Nucleus deletes files: caution comes before completeness.
   turn them off.
 - A macOS tool that does not answer is stopped after a delay, and what it should have checked is shown as unknown.
 - No data is collected. Nucleus only contacts GitHub, to look for its updates. If you turn on the display of domains or run a
-  test in **Network**, it also queries your DNS servers.
+  test in **Network**, it also queries your DNS servers. Homebrew uses its own connection, when you run it or for the automatic
+  check you have chosen.
 
 [SECURITY.md](SECURITY.md) explains how to report a vulnerability, and the [threat model](docs/THREAT_MODEL.md) what Nucleus
 cannot prevent.

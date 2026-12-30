@@ -18,6 +18,9 @@ final class SettingsStore {
         static let hiddenSections = "hiddenSections"
         static let collapsedGroups = "collapsedGroups"
         static let reviewSchedule = "reviewSchedule"
+        static let packageSchedule = "packageSchedule"
+        static let lastPackageCheck = "lastPackageCheck"
+        static let announcedPackages = "announcedPackages"
         static let lastReview = "lastReview"
         static let seenFindings = "seenFindings"
     }
@@ -27,7 +30,10 @@ final class SettingsStore {
     var watchesRemovals: Bool { didSet { defaults.set(watchesRemovals, forKey: Key.watchesRemovals) } }
     var remindsProjects: Bool { didSet { defaults.set(remindsProjects, forKey: Key.remindsProjects) } }
     var lastProjectReminder: Date? { didSet { defaults.set(lastProjectReminder, forKey: Key.lastProjectReminder) } }
-    var reviewSchedule: ReviewSchedule { didSet { defaults.set(reviewSchedule.rawValue, forKey: Key.reviewSchedule) } }
+    var reviewSchedule: CheckSchedule { didSet { defaults.set(reviewSchedule.rawValue, forKey: Key.reviewSchedule) } }
+    var packageSchedule: CheckSchedule { didSet { defaults.set(packageSchedule.rawValue, forKey: Key.packageSchedule) } }
+    var lastPackageCheck: Date? { didSet { defaults.set(lastPackageCheck, forKey: Key.lastPackageCheck) } }
+    private(set) var announcedPackages: ReviewMemory { didSet { defaults.set(announcedPackages.data, forKey: Key.announcedPackages) } }
     private(set) var lastReview: Date? { didSet { defaults.set(lastReview, forKey: Key.lastReview) } }
     private(set) var seenFindings: ReviewMemory? { didSet { defaults.set(seenFindings?.data, forKey: Key.seenFindings) } }
     private(set) var ignoredFindings: ReviewMemory {
@@ -75,7 +81,10 @@ final class SettingsStore {
         watchesRemovals = defaults.bool(forKey: Key.watchesRemovals)
         remindsProjects = defaults.bool(forKey: Key.remindsProjects)
         lastProjectReminder = defaults.object(forKey: Key.lastProjectReminder) as? Date
-        reviewSchedule = defaults.string(forKey: Key.reviewSchedule).flatMap(ReviewSchedule.init) ?? .never
+        reviewSchedule = defaults.string(forKey: Key.reviewSchedule).flatMap(CheckSchedule.init) ?? .never
+        packageSchedule = defaults.string(forKey: Key.packageSchedule).flatMap(CheckSchedule.init) ?? .never
+        lastPackageCheck = defaults.object(forKey: Key.lastPackageCheck) as? Date
+        announcedPackages = ReviewMemory(data: defaults.data(forKey: Key.announcedPackages))
         lastReview = defaults.object(forKey: Key.lastReview) as? Date
         seenFindings = defaults.data(forKey: Key.seenFindings).map(ReviewMemory.init)
         ignoredFindings = ReviewMemory(data: defaults.data(forKey: StoredPreferences.Key.ignoredFindings))
@@ -124,6 +133,14 @@ final class SettingsStore {
     func remember(_ review: Review) {
         lastReview = review.date
         seenFindings = (seenFindings ?? ReviewMemory()).updated(with: review)
+    }
+
+    func announce(_ packages: [ReviewFinding]) -> [ReviewFinding] {
+        let new = announcedPackages.split(ignoredFindings.split(packages).new).new
+        var memory = ReviewMemory()
+        packages.forEach { memory.add($0) }
+        announcedPackages = memory
+        return new
     }
 
     func addExclusion(_ value: String) -> Bool {

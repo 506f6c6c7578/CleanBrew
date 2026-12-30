@@ -113,7 +113,7 @@ vérifier et ne modifie rien. Vous pouvez ignorer un point : il revient s'il s'a
 
 | Section | Ce qu'elle fait |
 | --- | --- |
-| **Paquets et casks** | Installe, met à jour et désinstalle, sans ligne de commande |
+| **Paquets et casks** | Installe, met à jour et désinstalle, sans ligne de commande. Peut chercher les nouvelles versions chaque jour ou chaque semaine |
 | **Dépendances** | Montre pourquoi un paquet est installé et ce qui en a besoin |
 | **Services et dépôts** | Démarre et arrête les services, ajoute et retire les dépôts tiers |
 | **Profils** | Exporte et importe un `Brewfile` pour retrouver vos logiciels sur un autre Mac |
@@ -166,7 +166,8 @@ notification vous y ramène en un clic.
 La barre des menus montre la place disponible, le processeur, la mémoire et les points à examiner. Nucleus y propose un
 nettoyage quand vous supprimez une application dans le Finder. Il peut aussi refaire le Bilan chaque jour ou chaque semaine et
 vous prévenir seulement d'un nouveau point, ou vous rappeler, une fois par semaine au plus, les projets inactifs dont les
-dépendances occupent de la place. Il ne supprime jamais rien de lui-même.
+dépendances occupent de la place. Si vous l'activez, il cherche aussi les mises à jour Homebrew et vous dit quels paquets sont
+concernés, sans en installer aucune. Il ne supprime jamais rien de lui-même.
 
 Dans le Finder, un clic droit sur une application propose de la désinstaller avec Nucleus, et sur une photo, une vidéo, un PDF
 ou un texte, d'en retirer les métadonnées. Sur n'importe quel fichier, il propose de le compresser, et sur une archive, de
@@ -225,7 +226,7 @@ Elles sont toutes facultatives.
 | Accès complet au disque | Nettoyer les conteneurs d'applications, lire les autorisations accordées et les sauvegardes d'iPhone et d'iPad |
 | Accessibilité | Bloquer le clavier, le trackpad et la souris pendant le **Nettoyage du clavier** |
 | Automatisation | Laisser Homebrew fermer une application pendant sa désinstallation |
-| Notifications | Signaler une application supprimée depuis le Finder, un nouveau point du Bilan, des projets inactifs ou une mise à jour de Nucleus |
+| Notifications | Signaler une application supprimée depuis le Finder, un nouveau point du Bilan, des projets inactifs, des paquets Homebrew à mettre à jour ou une mise à jour de Nucleus |
 | Bureau, Documents, Téléchargements | Y chercher les gros fichiers, les doublons, les dépôts Git et les dépendances de vos projets |
 
 Le mot de passe administrateur n'est demandé que pour les actions qui l'exigent, comme reconstruire l'index Spotlight,
@@ -298,7 +299,8 @@ Nucleus supprime des fichiers : la prudence passe avant l'exhaustivité.
   vous les désactivez.
 - Un outil de macOS qui ne répond pas est arrêté après un délai, et ce qu'il devait vérifier s'affiche comme inconnu.
 - Aucune donnée n'est collectée. Nucleus ne contacte que GitHub, pour chercher ses mises à jour. Si vous activez
-  l'affichage des domaines ou lancez un test dans **Réseau**, il interroge aussi vos serveurs DNS.
+  l'affichage des domaines ou lancez un test dans **Réseau**, il interroge aussi vos serveurs DNS. Homebrew utilise sa
+  propre connexion, quand vous le lancez ou selon la recherche automatique que vous avez choisie.
 
 [SECURITY.md](SECURITY.md) explique comment signaler une faille, et le [modèle de menaces](docs/THREAT_MODEL.md) ce que Nucleus
 ne peut pas empêcher (en anglais).

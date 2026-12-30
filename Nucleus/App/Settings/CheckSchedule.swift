@@ -1,11 +1,13 @@
 import Foundation
 
-enum ReviewSchedule: String, CaseIterable, Identifiable {
+enum CheckSchedule: String, CaseIterable, Identifiable {
     case never
     case daily
     case weekly
 
     static let checkInterval: TimeInterval = 3600
+    static let retryInterval: TimeInterval = 6 * 3600
+    static let staleAge: TimeInterval = 7 * 86400
 
     var id: Self { self }
 

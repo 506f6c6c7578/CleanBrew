@@ -76,13 +76,29 @@ struct PackagesView: View {
             EmptySearchView(search: Binding { search } set: { state.packageSearch = $0 })
         } else if matches.isEmpty, !state.isLoading {
             EmptyStateView(
-                title: tab == .updates ? "Tout est à jour" : "Aucun paquet",
+                title: tab == .updates ? updatesTitle : "Aucun paquet",
                 symbol: tab == .updates ? "checkmark.circle" : "shippingbox",
-                message: tab == .updates ? "D'après la dernière recherche. Vous pouvez la relancer depuis la barre d'outils." : nil
+                message: tab == .updates ? lastUpdate : nil
             )
         } else {
-            PackageList(packages: matches, explanation: tab.explanation)
+            PackageList(packages: matches, explanation: explanation)
         }
+    }
+
+    private var explanation: LocalizedStringResource {
+        guard tab == .updates, let date = state.lastHomebrewUpdate else { return tab.explanation }
+        return "Une version plus récente de ces paquets est disponible. Dernière recherche : \(date.formatted(date: .abbreviated, time: .shortened))."
+    }
+
+    private var updatesTitle: LocalizedStringResource {
+        state.isPackageListStale ? "Aucune mise à jour connue" : "Tout est à jour"
+    }
+
+    private var lastUpdate: LocalizedStringResource {
+        guard let date = state.lastHomebrewUpdate else {
+            return "La date de la dernière recherche est inconnue. Lancez-en une depuis la barre d'outils."
+        }
+        return "Dernière recherche : \(date.formatted(date: .abbreviated, time: .shortened)). Vous pouvez la relancer depuis la barre d'outils."
     }
 
     @ToolbarContentBuilder

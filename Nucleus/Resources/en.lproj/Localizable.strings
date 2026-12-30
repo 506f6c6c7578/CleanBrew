@@ -207,6 +207,7 @@
 "Aucune exclusion" = "No exclusions";
 "Aucune extension tierce" = "No third-party extensions";
 "Aucune information" = "No information";
+"Aucune mise à jour connue" = "No known updates";
 "Aucune mise à jour en attente. Dernière recherche le %@." = "No pending updates. Last checked on %@.";
 "Aucune modification système" = "No System Changes";
 "Aucune note de version" = "No release notes";
@@ -393,7 +394,6 @@
 "Créer l'archive" = "Create Archive";
 "Créer les copies" = "Make Copies";
 "Cycles" = "Cycles";
-"D'après la dernière recherche. Vous pouvez la relancer depuis la barre d'outils." = "Based on the last check. You can run it again from the toolbar.";
 "Dans l'archive" = "In Archive";
 "Dans un ZIP, le mot de passe ne peut contenir que des lettres sans accent, des chiffres et des symboles courants, 99 au plus" = "In a ZIP, the password can only contain unaccented letters, digits and common symbols, up to 99";
 "Dates" = "Dates";
@@ -406,6 +406,8 @@
 "Demande un mot de passe et chiffre l'archive, en zip ou en 7z" = "Asks for a password and encrypts the archive, as zip or 7z";
 "Dernière lecture à %@. Nucleus lit l'état de votre Mac sans rien modifier." = "Last read at %@. Nucleus reads the state of your Mac without changing anything.";
 "Dernière recherche : %@" = "Last check: %@";
+"Dernière recherche : %@. Vous pouvez la relancer depuis la barre d'outils." = "Last checked: %@. You can check again from the toolbar.";
+"Dernière recherche Homebrew" = "Last Homebrew check";
 "Dernière recherche réussie le %@." = "Last successful check on %@.";
 "Dernières opérations" = "Latest operations";
 "Des adresses différentes sont fréquentes : beaucoup de sites répondent selon l'endroit. La réponse du Mac peut venir de sa mémoire, et un VPN ou un profil DNS chiffré peut passer par un autre serveur." = "Different addresses are common: many sites answer according to location. The Mac's answer may come from its cache, and a VPN or an encrypted DNS profile may use another server.";
@@ -497,6 +499,7 @@
 "En double" = "Duplicate";
 "En erreur" = "Error";
 "En pause" = "Paused";
+"En pause pendant le mode simulation." = "Paused while simulation mode is on.";
 "Encore dans la Corbeille" = "Still in the Trash";
 "Enregistrement de l'écran" = "Screen recording";
 "Enregistrer" = "Save";
@@ -673,6 +676,7 @@
 "L'élément n'existe plus" = "The item no longer exists";
 "La Corbeille est inaccessible" = "The Trash cannot be accessed";
 "La courbe apparaîtra dès le deuxième jour. Nucleus fait un relevé par jour, quand il est ouvert." = "The curve will appear from the second day. Nucleus takes one reading per day, when it is open.";
+"La date de la dernière recherche est inconnue. Lancez-en une depuis la barre d'outils." = "The date of the last check is unknown. Run one from the toolbar.";
 "La fenêtre de Nucleus est réduite dans le Dock." = "The Nucleus window is minimized to the Dock.";
 "La ligne %lld contient une instruction que Nucleus ne sait pas vérifier. Rien n'a été installé." = "Line %lld contains an instruction Nucleus cannot verify. Nothing was installed.";
 "La ligne serait supprimée après sauvegarde du fichier." = "The line would be deleted after a backup of the file.";
@@ -829,6 +833,7 @@
 "Mesurer la répartition" = "Measure Usage";
 "Mesurer à nouveau" = "Measure Again";
 "Mesures actualisées en continu tant que cette section est ouverte. 100 % correspond à un cœur du processeur." = "Measurements refresh continuously while this section is open. 100% is one processor core.";
+"Met à jour Homebrew et la liste des nouvelles versions, puis vous prévient si des paquets sont concernés. Aucun paquet n'est mis à jour sans vous." = "Updates Homebrew and its list of new versions, then notifies you if any of your packages are concerned. No package is updated without you.";
 "Met à la Corbeille les caches des applications fermées et des outils de développement" = "Moves the caches of closed applications and development tools to the Trash";
 "Met à la Corbeille les copies identiques d'un dossier, en gardant la plus ancienne" = "Moves identical copies in a folder to the Trash, keeping the oldest";
 "Mettre à jour" = "Update";
@@ -1103,7 +1108,9 @@
 "Recherche des dépôts..." = "Looking for repositories...";
 "Recherche des fichiers..." = "Looking for files...";
 "Recherche en cours..." = "Checking...";
+"Recherche planifiée" = "Scheduled check";
 "Rechercher les mises à jour" = "Check for Updates";
+"Rechercher les mises à jour Homebrew" = "Check for Homebrew updates";
 "Rechercher les mises à jour..." = "Check for Updates...";
 "Rechercher partout" = "Search everywhere";
 "Rechercher partout..." = "Search Everywhere...";
@@ -1332,6 +1339,7 @@
 "Une fois par semaine, signale les dépendances des projets non modifiés depuis trois mois. Rien n'est supprimé sans vous." = "Once a week, reports the dependencies of projects not modified for three months. Nothing is deleted without you.";
 "Une opération est en cours" = "An operation is running";
 "Une version plus récente de ces paquets est disponible." = "A newer version of these packages is available.";
+"Une version plus récente de ces paquets est disponible. Dernière recherche : %@." = "A newer version of these packages is available. Last checked: %@.";
 "Universelle" = "Universal";
 "Universels" = "Universal";
 "Usage : %@ <commande>" = "Usage: %@ <command>";
@@ -1431,6 +1439,8 @@
 "ignoré" = "skipped";
 "indiquez une archive" = "enter an archive";
 "les deux mots de passe sont différents" = "the two passwords are different";
+"mises à jour connues, à vérifier" = "known updates, check again";
+"mises à jour, liste du %@" = "updates, as of %@";
 "point ignoré" = "ignored";
 "inconnue" = "unknown";
 "indiquez au moins un fichier" = "provide at least one file";

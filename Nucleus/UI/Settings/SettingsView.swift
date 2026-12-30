@@ -87,12 +87,22 @@ private struct GeneralSettingsView: View {
                 }
                 .disabled(!settings.watchesRemovals)
                 Picker(selection: $settings.reviewSchedule) {
-                    ForEach(ReviewSchedule.allCases) { Text($0.title).tag($0) }
+                    ForEach(CheckSchedule.allCases) { Text($0.title).tag($0) }
                 } label: {
                     Text("Refaire le Bilan")
                     Text("Nucleus lit l'état de votre Mac sans rien modifier et vous prévient seulement si un nouveau point demande votre attention.")
                 }
                 .disabled(!settings.watchesRemovals)
+                if state.isBrewInstalled {
+                    Picker(selection: $settings.packageSchedule) {
+                        ForEach(CheckSchedule.allCases) { Text($0.title).tag($0) }
+                    } label: {
+                        Text("Rechercher les mises à jour Homebrew")
+                        Text("Met à jour Homebrew et la liste des nouvelles versions, puis vous prévient si des paquets sont concernés. Aucun paquet n'est mis à jour sans vous.")
+                        if settings.isDryRun, settings.packageSchedule != .never { Text("En pause pendant le mode simulation.") }
+                    }
+                    .disabled(!settings.watchesRemovals)
+                }
                 Toggle(isOn: Binding { opensAtLogin } set: { setOpensAtLogin($0) }) {
                     Text("Ouvrir Nucleus à la connexion")
                 }
@@ -133,7 +143,7 @@ private struct GeneralSettingsView: View {
         }
         .formStyle(.grouped)
         .onChange(of: [settings.watchesRemovals, settings.remindsProjects]) { state.updateWatcher() }
-        .onChange(of: settings.reviewSchedule) { state.updateWatcher() }
+        .onChange(of: [settings.reviewSchedule, settings.packageSchedule]) { state.updateWatcher() }
     }
 
     private func testNotification() async {

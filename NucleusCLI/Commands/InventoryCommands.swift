@@ -12,15 +12,18 @@ struct InventoryCommands {
         let sizes = Dictionary(applicationCaches.map { ($0.id, $0.size) } + developerCaches.map { ($0.id, $0.size) }) { first, _ in first }
         let caches = sizes.values.reduce(0, +)
         let capacity = VolumeCapacity.current()
+        let lastUpdate = await context.brew.lastUpdate()
         try output.write(.object([
             "availableBytes": JSONField(capacity?.available), "totalBytes": JSONField(capacity?.total), "cacheBytes": .integer(caches),
             "applicationCount": JSONField(catalog.applications.count), "outdatedPackageCount": JSONField(inventory.outdated.count),
+            "lastHomebrewUpdate": JSONField(lastUpdate),
             "hasFullDiskAccess": .boolean(context.hasFullDiskAccess), "isSimulation": .boolean(context.preferences.isDryRun),
         ])) {
             if let capacity { Terminal.printColumns(String(localized: "Espace disponible"), Terminal.size(capacity.available)) }
             Terminal.printColumns(String(localized: "Caches"), Terminal.size(caches))
             Terminal.printColumns(String(localized: "Applications"), "\(catalog.applications.count)")
             Terminal.printColumns(String(localized: "Mises à jour Homebrew"), "\(inventory.outdated.count)")
+            if let lastUpdate { Terminal.printColumns(String(localized: "Dernière recherche Homebrew"), Self.moment(lastUpdate)) }
             Terminal.printColumns(String(localized: "Accès complet au disque du terminal"), Self.answer(context.hasFullDiskAccess))
             Terminal.printColumns(String(localized: "Mode simulation"), Self.answer(context.preferences.isDryRun))
             if !context.hasFullDiskAccess {
@@ -87,6 +90,7 @@ struct InventoryCommands {
 
     func packages() async throws {
         let inventory = try await context.inventory()
+        let lastUpdate = await context.brew.lastUpdate()
         try output.write(.object([
             "formulae": JSONField(inventory.formulae.map(\.token)), "casks": JSONField(inventory.casks.map(\.token)),
             "outdated": .list(inventory.outdated.map { package in
@@ -95,8 +99,10 @@ struct InventoryCommands {
                     "latestVersion": .text(package.latestVersion),
                 ])
             }),
+            "lastHomebrewUpdate": JSONField(lastUpdate),
         ])) {
             print("\(inventory.formulae.count) formulae, \(inventory.casks.count) casks")
+            if let lastUpdate { print(String(localized: "Dernière recherche : \(Self.moment(lastUpdate))")) }
             for package in inventory.outdated { Terminal.printColumns(package.token, package.installedVersion, package.latestVersion) }
         }
     }
@@ -106,6 +112,10 @@ struct InventoryCommands {
         try output.write(.list(records.reversed().map { $0.json() })) {
             print(records.isEmpty ? String(localized: "Aucune opération enregistrée.") : LogReport.text(of: records.reversed()))
         }
+    }
+
+    private static func moment(_ date: Date) -> String {
+        date.formatted(date: .abbreviated, time: .shortened)
     }
 
     private static func answer(_ value: Bool) -> String {

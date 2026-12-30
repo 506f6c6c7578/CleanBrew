@@ -15,7 +15,7 @@ final class BrewConsole {
     private(set) var isRunning = false
     var isExpanded = false
     private var nextID = 0
-    @ObservationIgnored private var currentTask: Task<Void, Never>?
+    @ObservationIgnored private var currentTask: Task<Bool, Never>?
 
     func append(_ text: String) {
         lines.append(Line(id: nextID, text: text))
@@ -28,13 +28,16 @@ final class BrewConsole {
         isExpanded = false
     }
 
-    func start(_ operation: @escaping @MainActor () async throws -> Void) {
-        guard !isRunning else { return }
+    @discardableResult
+    func start(inBackground: Bool = false, _ operation: @escaping @MainActor () async throws -> Void) -> Task<Bool, Never>? {
+        guard !isRunning else { return nil }
         isRunning = true
-        isExpanded = true
-        currentTask = Task {
+        if !inBackground { isExpanded = true }
+        let task = Task {
+            var hasSucceeded = false
             do {
                 try await operation()
+                hasSucceeded = true
                 append(String(localized: "Terminé"))
             } catch is CancellationError {
                 append(String(localized: "Opération interrompue"))
@@ -42,7 +45,10 @@ final class BrewConsole {
                 append(String(localized: "Erreur : \(error.localizedDescription)"))
             }
             isRunning = false
+            return hasSucceeded
         }
+        currentTask = task
+        return task
     }
 
     func cancel() {

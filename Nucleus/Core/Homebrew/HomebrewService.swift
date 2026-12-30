@@ -92,15 +92,18 @@ package actor HomebrewService {
     package nonisolated let executable: URL?
     private let runner: any CommandRunning
     private let askpass: URL?
+    private let cache: URL
 
     package init(
         executable: URL? = HomebrewService.locateExecutable(),
         runner: any CommandRunning = ProcessRunner(),
-        askpass: URL? = HomebrewService.locateAskpass()
+        askpass: URL? = HomebrewService.locateAskpass(),
+        cache: URL = FileSystemLayout.system.userLibrary.appending(path: "Caches/Homebrew")
     ) {
         self.executable = executable
         self.runner = runner
         self.askpass = askpass
+        self.cache = cache
     }
 
     package static func locateExecutable() -> URL? {
@@ -113,6 +116,16 @@ package actor HomebrewService {
 
     package func inventory() async throws -> BrewInventory {
         try BrewInventoryParser.parse(await output(["info", "--json=v2", "--installed"]))
+    }
+
+    package func lastUpdate() -> Date? {
+        guard executable != nil else { return nil }
+        let folder = cache.appending(path: "api")
+        return [folder, folder.appending(path: "internal")]
+            .flatMap { (try? FileManager.default.contentsOfDirectory(at: $0, includingPropertiesForKeys: [.contentModificationDateKey])) ?? [] }
+            .filter { $0.lastPathComponent.hasSuffix(".jws.json") }
+            .compactMap { try? $0.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate }
+            .max()
     }
 
     package func services() async throws -> [BrewServiceItem] {

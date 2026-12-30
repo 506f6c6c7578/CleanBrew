@@ -53,4 +53,26 @@ import Testing
         #expect(relaunched.lastReview == review.date)
         #expect(relaunched.seenFindings != nil)
     }
+
+    @Test func announcesEachPackageUpdateOnce() throws {
+        let settings = fixture.state.settings
+        func packages(_ names: String...) -> [ReviewFinding] {
+            ReviewService.packageFindings(BrewInventory(
+                formulae: names.map {
+                    BrewPackage(kind: .formula, token: $0, name: $0, installedVersion: "1", latestVersion: "2", isOutdated: true)
+                },
+                casks: []
+            ))
+        }
+        func names(_ findings: [ReviewFinding]) -> [String] { findings.flatMap(\.items).map(\.name) }
+
+        #expect(settings.packageSchedule == .never)
+        #expect(names(settings.announce(packages("git"))) == ["git"])
+        #expect(settings.announce(packages("git")).isEmpty)
+        #expect(names(relaunched.announce(packages("git", "wget"))) == ["wget"])
+        #expect(settings.announce(packages()).isEmpty)
+        #expect(names(settings.announce(packages("git"))) == ["git"])
+        settings.ignore(try #require(packages("node").first))
+        #expect(names(settings.announce(packages("git", "node"))).isEmpty)
+    }
 }

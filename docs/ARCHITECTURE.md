@@ -62,7 +62,7 @@ hide a fact.
 | Button in the Finder toolbar (`NucleusFinder`) | Call one of these services with the selected files, or open Nucleus. The user turns it on in System Settings |
 | Opening an archive from Finder | Show its contents. Nothing is extracted. Nucleus declares itself as an alternative, never as the default |
 | Menu bar | Show measurements while it is open, open a page or run the Overview |
-| `PeriodicTask` | Run the Overview or look for inactive projects, read-only, then send a notification |
+| `PeriodicTask` | Run the Overview or look for inactive projects, read-only, then send a notification. If the user turns it on, run `brew update`, which never updates a package: [Decision 5](DECISIONS/0005-scheduled-homebrew-check.md) |
 | First launch after an update | Open the release notes once, without taking the focus |
 
 ## Operations
@@ -80,6 +80,7 @@ In simulation mode, each of these actions is either simulated or turned off.
 | --- | --- | --- |
 | Uninstall, clean caches and projects, delete orphans, duplicates, large files, fonts or AI models | `UninstallService`, `SafeCleanerService` | Restore from the history until the Trash is emptied |
 | Uninstall or update a package, clean the Homebrew cache | `HomebrewService` | None, reinstall |
+| Look for Homebrew updates, on request or on a schedule | `HomebrewService` | None. Only Homebrew itself and its list of versions change |
 | Clean Docker and Podman | `ContainerService` | None. Volumes are never deleted |
 | Delete a simulator | `SimulatorService` | None |
 | Delete a Time Machine snapshot | `TimeMachineSnapshotService` | None |
@@ -106,6 +107,7 @@ Everything is in `~/Library/Application Support/CleanBrew`, the former name of t
 | Copies of changed system files | The latest 200 |
 | Battery history | One sample per day |
 | Ignored findings and findings already seen | In the settings, until they are removed or replaced by the next review |
+| Date of the last scheduled Homebrew check and packages already announced | In the settings, replaced by the next check |
 | Available space history | One sample per day, for up to 365 days, only if it is turned on. Turning it off deletes it |
 
 ## Permissions

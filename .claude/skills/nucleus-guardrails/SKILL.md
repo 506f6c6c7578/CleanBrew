@@ -23,7 +23,7 @@ description: Garde-fous de securite, architecture Swift 6, Design System Pollux 
 - **Conteneurs** : lecture seule (`ps` et `logs`) avec l'identifiant hexadecimal, sortie limitee et secrets masques. Jamais demarres, arretes ni supprimes.
 - **Diagnostic DNS** : domaine valide par `DNSDiagnostic.domain`, envoye a la demande et seulement aux serveurs du Mac.
 - **Points ignores** : `ReviewMemory` est la seule source (Bilan, Protection du Mac, barre des menus, CLI). Un point ignore ne devient jamais sur et revient s'il s'aggrave.
-- **Services du Finder et taches planifiees** : ouvrent une page ou previennent, sans rien supprimer ni modifier.
+- **Services du Finder et taches planifiees** : ouvrent une page ou previennent, sans rien supprimer ni modifier. Seule exception, desactivee par defaut : `brew update`, qui n'installe et ne met a jour aucun paquet, jamais en mode simulation.
 - **Sauvegardes d'iPhone et d'iPad** : affichees, jamais supprimees.
 - **Exclusions Time Machine** : limitees aux dossiers recreables reconnus, apres `SafetyGuard.validate`, toujours reversibles.
 - **Depots Git** : lecture seule avec les options de `RepositoryInventory`, sans serveur contacte ni commande du depot lancee.

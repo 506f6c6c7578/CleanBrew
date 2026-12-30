@@ -84,6 +84,7 @@ A feature that adds complexity, permissions or risk without solving a concrete p
 ## Phase 5: Limited automation
 
 - [x] Scheduled diagnostics, read-only: the Overview can run every day or every week, and only reports new findings.
+- [x] Scheduled Homebrew check, off by default, that never updates a package: [Decision 5](docs/DECISIONS/0005-scheduled-homebrew-check.md).
 - [ ] Configurable reminders. The one about inactive projects can only be turned on or off.
 - [ ] Local periodic reports.
 - [ ] History and cancellation of scheduled tasks.

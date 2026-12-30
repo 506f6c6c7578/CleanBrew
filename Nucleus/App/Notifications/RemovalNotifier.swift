@@ -9,12 +9,14 @@ final class RemovalNotifier: NSObject, UNUserNotificationCenterDelegate {
         case launchItem(LaunchItem.ID)
         case projects
         case review
+        case packages
         case general
 
         private static let removalKey = "removal"
         private static let launchItemKey = "launchItem"
         private static let projectsKey = "projects"
         private static let reviewKey = "review"
+        private static let packagesKey = "packages"
 
         init(userInfo: [AnyHashable: Any]) {
             if let id = userInfo[Self.launchItemKey] as? String {
@@ -23,6 +25,8 @@ final class RemovalNotifier: NSObject, UNUserNotificationCenterDelegate {
                 self = .projects
             } else if userInfo[Self.reviewKey] != nil {
                 self = .review
+            } else if userInfo[Self.packagesKey] != nil {
+                self = .packages
             } else {
                 self = userInfo[Self.removalKey] == nil ? .general : .removal
             }
@@ -34,6 +38,7 @@ final class RemovalNotifier: NSObject, UNUserNotificationCenterDelegate {
             case let .launchItem(id): [Self.launchItemKey: id]
             case .projects: [Self.projectsKey: ""]
             case .review: [Self.reviewKey: ""]
+            case .packages: [Self.packagesKey: ""]
             case .general: [:]
             }
         }
@@ -83,6 +88,14 @@ final class RemovalNotifier: NSObject, UNUserNotificationCenterDelegate {
             title: String(localized: "\(findings.count) nouveaux points à examiner"),
             body: findings.map(\.title).formatted(.list(type: .and)),
             subject: .review
+        )
+    }
+
+    func notifyPackageUpdates(_ names: [String]) {
+        deliver(
+            title: String(localized: "\(names.count) paquets Homebrew à mettre à jour"),
+            body: names.formatted(.list(type: .and)),
+            subject: .packages
         )
     }
 

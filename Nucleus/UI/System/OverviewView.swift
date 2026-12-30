@@ -215,12 +215,21 @@ private struct OverviewTiles: View {
             if settings.isVisible(.processes) { TileButton { state.section = .processes } tile: { SystemLoadTile() } }
             if settings.isVisible(.packages), state.isBrewInstalled {
                 let outdated = state.inventory.outdated.count
-                tile(.packages, value: outdated.formatted(), detail: "mises à jour Homebrew", color: outdated > 0 ? .caution : .safe)
+                tile(
+                    .packages, value: outdated.formatted(), detail: packageDetail,
+                    color: outdated > 0 ? .caution : state.isPackageListStale ? .brandSoft : .safe
+                )
             }
             if settings.isVisible(.battery), let battery = review.battery {
                 tile(.battery, value: battery.healthLabel, detail: "de sa capacité d'origine")
             }
         }
+    }
+
+    private var packageDetail: LocalizedStringResource {
+        guard state.isPackageListStale else { return "mises à jour Homebrew" }
+        guard let date = state.lastHomebrewUpdate else { return "mises à jour connues, à vérifier" }
+        return "mises à jour, liste du \(date.formatted(.dateTime.day().month(.abbreviated)))"
     }
 
     private var activeProtections: Int { review.protections.count { $0.level == .safe } }

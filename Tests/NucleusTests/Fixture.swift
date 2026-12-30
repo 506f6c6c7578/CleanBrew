@@ -10,7 +10,7 @@ final class Fixture {
     let state: AppState
     private let suite = "NucleusTests-\(UUID().uuidString)"
 
-    init(isDryRun: Bool = false) throws {
+    init(isDryRun: Bool = false, brew: HomebrewService? = nil) throws {
         sandbox = try Sandbox()
         guard let defaults = UserDefaults(suiteName: suite) else { throw CocoaError(.coderInvalidValue) }
         self.defaults = defaults
@@ -18,7 +18,7 @@ final class Fixture {
         settings.watchesRemovals = false
         settings.isDryRun = isDryRun
         state = AppState(
-            settings: settings, layout: sandbox.layout, brew: HomebrewService(executable: nil, runner: RecordingRunner()),
+            settings: settings, layout: sandbox.layout, brew: brew ?? HomebrewService(executable: nil, runner: RecordingRunner()),
             runtime: StubRuntime(), trash: FolderTrash(directory: sandbox.trashDirectory)
         )
     }

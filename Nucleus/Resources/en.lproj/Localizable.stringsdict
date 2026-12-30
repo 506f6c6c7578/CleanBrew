@@ -146,6 +146,22 @@
             <string>%lld new findings to review</string>
         </dict>
     </dict>
+    <key>%lld paquets Homebrew à mettre à jour</key>
+    <dict>
+        <key>NSStringLocalizedFormatKey</key>
+        <string>%#@count@</string>
+        <key>count</key>
+        <dict>
+            <key>NSStringFormatSpecTypeKey</key>
+            <string>NSStringPluralRuleType</string>
+            <key>NSStringFormatValueTypeKey</key>
+            <string>lld</string>
+            <key>one</key>
+            <string>%lld Homebrew package to update</string>
+            <key>other</key>
+            <string>%lld Homebrew packages to update</string>
+        </dict>
+    </dict>
     <key>%lld parties</key>
     <dict>
         <key>NSStringLocalizedFormatKey</key>

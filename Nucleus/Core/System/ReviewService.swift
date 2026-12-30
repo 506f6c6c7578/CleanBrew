@@ -160,7 +160,7 @@ package struct ReviewService: Sendable {
         return findings
     }
 
-    static func packageFindings(_ inventory: BrewInventory) -> [ReviewFinding] {
+    package static func packageFindings(_ inventory: BrewInventory) -> [ReviewFinding] {
         [ReviewFinding(.packages, .information, "Mises à jour Homebrew", items: inventory.outdated.map { .init(id: $0.id, name: $0.name) })].compactMap { $0 }
     }
 

@@ -104,13 +104,75 @@ import TestSupport
         #expect(PeriodicTask.isDue(since: nil, every: 60, now: now))
         #expect(PeriodicTask.isDue(since: now.addingTimeInterval(-60), every: 60, now: now))
         #expect(!PeriodicTask.isDue(since: now.addingTimeInterval(-59), every: 60, now: now))
-        #expect(ReviewSchedule.never.period == nil)
+        #expect(CheckSchedule.never.period == nil)
     }
 
     @Test func doesNotReviewWhenNothingIsScheduled() async throws {
         let fixture = try Fixture()
         await fixture.state.reviewOnSchedule()
         #expect(fixture.state.overview.value == nil)
+    }
+
+    private func homebrew(updateStatus: Int32 = 0) -> (service: HomebrewService, runner: RecordingRunner) {
+        let json = """
+        {"formulae": [{"name": "git", "full_name": "git", "versions": {"stable": "2"}, "revision": 0, "outdated": true, "pinned": false,
+          "dependencies": [], "installed": [{"version": "1", "installed_on_request": true, "runtime_dependencies": []}]}], "casks": []}
+        """
+        let runner = RecordingRunner { command in
+            command.arguments == ["update"] ? CommandResult(status: updateStatus) : CommandResult(output: Data(json.utf8))
+        }
+        let cache = FileManager.default.temporaryDirectory.appending(path: "NucleusTests-\(UUID().uuidString)")
+        return (HomebrewService(executable: URL(filePath: "/opt/homebrew/bin/brew"), runner: runner, cache: cache), runner)
+    }
+
+    private func changes(_ runner: RecordingRunner) -> [[String]] {
+        runner.commands.map(\.arguments).filter { $0.first != "info" }
+    }
+
+    @Test func looksForPackageUpdatesWithoutInstallingThem() async throws {
+        let (brew, runner) = homebrew()
+        let state = try Fixture(brew: brew).state
+        let now = Date.now
+        state.settings.packageSchedule = .daily
+        await state.checkPackagesOnSchedule(now: now)
+        #expect(changes(runner) == [["update"]])
+        #expect(state.settings.lastPackageCheck == now)
+        #expect(state.inventory.outdated.map(\.name) == ["git"])
+        #expect(state.settings.announce(ReviewService.packageFindings(state.inventory)).isEmpty)
+        #expect(!state.console.isExpanded)
+        #expect(state.toasts.isEmpty)
+        #expect(state.backgroundWork.isEmpty)
+        await state.checkPackagesOnSchedule(now: now.addingTimeInterval(3600))
+        #expect(changes(runner).count == 1)
+        await state.checkPackagesOnSchedule(now: now.addingTimeInterval(86400))
+        #expect(changes(runner) == [["update"], ["update"]])
+    }
+
+    @Test func waitsBeforeRetryingAFailedPackageCheck() async throws {
+        let (brew, runner) = homebrew(updateStatus: 1)
+        let state = try Fixture(brew: brew).state
+        let now = Date.now
+        state.settings.packageSchedule = .daily
+        await state.checkPackagesOnSchedule(now: now)
+        #expect(state.settings.lastPackageCheck == nil)
+        #expect(state.toasts.map(\.isProblem) == [true])
+        await state.checkPackagesOnSchedule(now: now.addingTimeInterval(3600))
+        #expect(changes(runner).count == 1)
+        await state.checkPackagesOnSchedule(now: now.addingTimeInterval(CheckSchedule.retryInterval))
+        #expect(changes(runner).count == 2)
+    }
+
+    @Test func neverLooksForPackageUpdatesUnlessAllowed() async throws {
+        let (brew, runner) = homebrew()
+        await (try Fixture(brew: brew)).state.checkPackagesOnSchedule()
+        let simulated = try Fixture(isDryRun: true, brew: brew).state
+        simulated.settings.packageSchedule = .weekly
+        await simulated.checkPackagesOnSchedule()
+        #expect(runner.commands.isEmpty)
+        let withoutHomebrew = try Fixture().state
+        withoutHomebrew.settings.packageSchedule = .daily
+        await withoutHomebrew.checkPackagesOnSchedule()
+        #expect(withoutHomebrew.settings.lastPackageCheck == nil)
     }
 
     @Test func explainsAnApplicationThatCannotBeUninstalled() async throws {
